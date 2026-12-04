@@ -1,6 +1,7 @@
 target/
 .docs/
 agents/
+!docs/agents/
 tests/s
 marketing/
 .vscode/

@@ -244,11 +244,11 @@ notice (SSA §4.D). How likely that is can't be judged from the text.
 
 ## 4. Keeping this review current (9.5)
 
-The review is part of the release checklist (ARCHITECTURE.md §12). Rerun it
+The review is part of the release checklist (ARCHITECTURE.md §17). Rerun it
 before a release when a rule in §1 has a new version, or when a feature
 that talks to Steam or another online service was added or changed since
 the review date at the top of this page. Smaller changes keep their §2 row
-up to date as they land (ARCHITECTURE.md §10).
+up to date as they land (ARCHITECTURE.md §15).
 
 To rerun it:
 

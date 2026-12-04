@@ -121,7 +121,7 @@ C crypto library and is the slowest crate to compile.
 ## The three-level matrix
 
 CI runs build, clippy, tests and docs at three levels (see `ARCHITECTURE.md`
-§1.4 and §8):
+§1.4 and §11):
 
 | Level   | Flag                    | What it validates                                    |
 | ------- | ----------------------- | ---------------------------------------------------- |
