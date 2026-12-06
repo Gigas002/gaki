@@ -7,9 +7,12 @@ pub mod achievements;
 pub mod actions;
 #[cfg(feature = "versioning")]
 pub mod branches;
+#[cfg(feature = "collections")]
+pub mod collections;
 #[cfg(any(feature = "install", feature = "social"))]
 pub mod confirm;
 pub mod dlc;
+pub mod game_config;
 #[cfg(feature = "install")]
 pub mod install_picker;
 #[cfg(feature = "inventory")]
@@ -24,6 +27,8 @@ pub mod relocate;
 pub mod running;
 #[cfg(test)]
 pub(crate) mod test_support;
+#[cfg(feature = "versioning")]
+pub mod versions;
 #[cfg(feature = "inventory")]
 pub mod wallet;
 

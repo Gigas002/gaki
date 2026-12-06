@@ -25,37 +25,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     } = lib;
     #[cfg(feature = "versioning")]
     if browser.show_versions {
-        // Versions & pinning overlay. When prompting for a
-        // downgrade manifest id, keys edit that input instead.
-        if browser.versions_input.is_some() {
-            match input {
-                KeyCode::Esc => browser.cancel_downgrade_input(),
-                KeyCode::Char('\n') | KeyCode::Enter => browser.start_downgrade(),
-                KeyCode::Backspace => browser.versions_input_pop(),
-                KeyCode::Char(c) => browser.versions_input_push(c),
-                _ => {}
-            }
-        } else {
-            use crate::keymap::VersionsAction as V;
-            match own::<V>(key, None) {
-                _ if input == KeyCode::Esc => browser.close_versions(),
-                Some(V::Pin) => browser.pin_current(),
-                Some(V::Unpin) => browser.unpin_current(),
-                Some(V::Downgrade) => browser.begin_downgrade_input(),
-                Some(V::SteamDb) => {
-                    if let Some(m) = browser.selected_manifest() {
-                        let id = m.depot_id as i32;
-                        browser.open_link(crate::app::browser::Link::SteamDbDepot, id);
-                    }
-                }
-                None => match common(key) {
-                    Some(O::Close) => browser.close_versions(),
-                    Some(O::Down) => browser.versions_next(),
-                    Some(O::Up) => browser.versions_previous(),
-                    _ => {}
-                },
-            }
-        }
+        crate::screens::versions::key(browser, key);
         return Ok(true);
     }
     if browser.show_launch_targets {
@@ -63,65 +33,12 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
         return Ok(true);
     }
     if browser.show_game_config {
-        // Typing a text row (Args, Env, Shader cache): keys edit the text.
-        if browser.game_config_input.is_some() {
-            match input {
-                KeyCode::Esc => browser.game_config_input_cancel(),
-                KeyCode::Char('\n') | KeyCode::Enter => browser.game_config_input_submit(),
-                KeyCode::Backspace => browser.game_config_input_pop(),
-                KeyCode::Char(c) => browser.game_config_input_push(c),
-                _ => {}
-            }
-            return Ok(true);
-        }
-        use crate::keymap::GameSettingsAction as Gs;
-        match own::<Gs>(key, None) {
-            _ if input == KeyCode::Esc => browser.close_game_config(),
-            Some(Gs::Edit) => browser.game_config_activate(),
-            None => match common(key) {
-                Some(O::Close) => browser.close_game_config(),
-                Some(O::Down) => browser.game_config_next(),
-                Some(O::Up) => browser.game_config_previous(),
-                _ => {}
-            },
-        }
+        crate::screens::game_config::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "collections")]
     if browser.show_collections {
-        // Collections overlay. In the create/rename prompt, keys edit
-        // the name; the delete confirm takes y/n.
-        if browser.collections_delete.is_some() {
-            browser.answer_collection_delete(matches!(input, KeyCode::Char('y' | 'Y')));
-        } else if browser.collections_input.is_some() {
-            match input {
-                KeyCode::Esc => browser.cancel_collection_input(),
-                KeyCode::Char('\n') | KeyCode::Enter => browser.commit_collection_input(),
-                KeyCode::Backspace => browser.collections_input_pop(),
-                KeyCode::Char(c) => browser.collections_input_push(c),
-                _ => {}
-            }
-        } else if input == KeyCode::Esc {
-            browser.close_collections();
-        } else {
-            use crate::keymap::CollectionsAction as C;
-            match own::<C>(key, None) {
-                Some(C::Add) => browser.add_game_to_selected_collection(),
-                Some(C::Remove) => browser.remove_game_from_selected_collection(),
-                Some(C::New) => browser.begin_collection_create(),
-                Some(C::Rename) => browser.begin_collection_rename(),
-                Some(C::Delete) => browser.begin_collection_delete(),
-                Some(C::Pull) => browser.collections_pull(),
-                Some(C::Push) => browser.collections_push(),
-                Some(C::Sync) => browser.collections_sync(),
-                None => match common(key) {
-                    Some(O::Close) => browser.close_collections(),
-                    Some(O::Down) => browser.collections_next(),
-                    Some(O::Up) => browser.collections_previous(),
-                    _ => {}
-                },
-            }
-        }
+        crate::screens::collections::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "cloud")]

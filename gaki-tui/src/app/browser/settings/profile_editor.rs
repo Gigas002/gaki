@@ -9,8 +9,8 @@ use libgaki::config::{Profile, Runner, ShaderCache, SteamIntegration};
 
 use super::{ProfilesTab, SettingsView};
 use crate::app::browser::Browser;
-use crate::app::browser::game_config::{cycle, join_words, parse_env, split_words};
 use crate::app::steam;
+use crate::screens::game_config::{cycle, join_words, parse_env, split_words};
 
 /// The editor's rows, in order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

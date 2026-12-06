@@ -9,12 +9,9 @@
 mod chat;
 #[cfg(feature = "cloud")]
 pub mod cloud;
-#[cfg(feature = "collections")]
-mod collections;
 pub mod depots;
 #[cfg(feature = "social")]
 mod friends;
-pub(crate) mod game_config;
 pub mod game_info;
 mod help;
 #[cfg(feature = "install")]
@@ -35,8 +32,6 @@ pub mod shop;
 pub mod store;
 #[cfg(feature = "social")]
 pub mod user_profile;
-#[cfg(feature = "versioning")]
-mod versions;
 #[cfg(feature = "workshop")]
 pub mod workshop;
 
@@ -428,7 +423,7 @@ pub struct Browser {
     pub versions_index: usize,
     /// The app id the versions overlay is showing.
     #[cfg(feature = "versioning")]
-    versions_app_id: i32,
+    pub(crate) versions_app_id: i32,
     /// A transient status line for the versions overlay (pin/unpin/downgrade).
     pub versions_status: String,
     /// When `Some`, the overlay is prompting for a manifest id to downgrade the
@@ -447,7 +442,7 @@ pub struct Browser {
     /// The highlighted settings row.
     pub game_config_index: usize,
     /// The app id the settings overlay is showing.
-    game_config_app_id: i32,
+    pub(crate) game_config_app_id: i32,
     /// A transient status line for the settings overlay.
     pub game_config_status: String,
     /// When `Some`, the highlighted text row (Args, Env, Shader cache) is
@@ -465,7 +460,7 @@ pub struct Browser {
     pub collections_status: String,
     /// The game the overlay adds to / removes from the highlighted collection.
     #[cfg(feature = "collections")]
-    collections_app_id: i32,
+    pub(crate) collections_app_id: i32,
     /// The inline text-entry buffer for creating a collection (None = not
     /// prompting).
     pub collections_input: Option<String>,

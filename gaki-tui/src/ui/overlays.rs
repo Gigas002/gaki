@@ -148,14 +148,22 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_versions {
         let area = ui::centered_rect(72, 78, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::versions::versions(browser), area);
+        crate::screens::versions::view::draw(
+            frame,
+            area,
+            &crate::screens::versions::view_model::build(browser),
+        );
     }
 
     // Per-game settings overlay floats above everything.
     if browser.show_game_config {
         let area = ui::centered_rect(64, 55, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::game_config::game_config(browser), area);
+        crate::screens::game_config::view::draw(
+            frame,
+            area,
+            &crate::screens::game_config::view_model::build(browser),
+        );
     }
 
     // Collections overlay floats above everything.
@@ -163,7 +171,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_collections {
         let area = ui::centered_rect(58, 62, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::collections::collections(browser), area);
+        crate::screens::collections::view::draw(
+            frame,
+            area,
+            &crate::screens::collections::view_model::build(browser),
+        );
     }
 
     // Launch targets ("Play as…") overlay floats above everything.

@@ -193,7 +193,10 @@ fn versions_overlay_renders_pin_and_manifest() {
         pinned_manifests: pinned,
     });
     let text = render(80, 20, |f| {
-        f.render_widget(ui::versions::versions(&browser), Rect::new(0, 0, 80, 20));
+        {
+            let vm = gaki_tui::screens::versions::view_model::build(&browser);
+            gaki_tui::screens::versions::view::draw(f, Rect::new(0, 0, 80, 20), &vm)
+        };
     });
     assert!(text.contains("PINNED"), "pinned banner renders");
     assert!(text.contains("12345"), "the depot manifest id renders");
@@ -226,10 +229,10 @@ fn game_settings_overlay_renders_rows() {
         effective_shader_cache: Some("/cache/shaders".into()),
     });
     let text = render(70, 16, |f| {
-        f.render_widget(
-            ui::game_config::game_config(&browser),
-            Rect::new(0, 0, 70, 16),
-        );
+        {
+            let vm = gaki_tui::screens::game_config::view_model::build(&browser);
+            gaki_tui::screens::game_config::view::draw(f, Rect::new(0, 0, 70, 16), &vm)
+        };
     });
     assert!(
         text.contains("Profile: (default: proton)"),
@@ -261,10 +264,10 @@ fn game_settings_overlay_renders_rows() {
     browser.game_config_index = 3;
     browser.game_config_input = Some(r#"-dx11 "My Save""#.to_string());
     let text = render(70, 16, |f| {
-        f.render_widget(
-            ui::game_config::game_config(&browser),
-            Rect::new(0, 0, 70, 16),
-        );
+        {
+            let vm = gaki_tui::screens::game_config::view_model::build(&browser);
+            gaki_tui::screens::game_config::view::draw(f, Rect::new(0, 0, 70, 16), &vm)
+        };
     });
     assert!(
         text.contains(r#"Arguments: -dx11 "My Save"_"#),
@@ -366,10 +369,10 @@ fn collections_overlay_renders_list() {
         app_ids: vec![1, 2, 3],
     }];
     let text = render(70, 12, |f| {
-        f.render_widget(
-            ui::collections::collections(&browser),
-            Rect::new(0, 0, 70, 12),
-        );
+        {
+            let vm = gaki_tui::screens::collections::view_model::build(&browser);
+            gaki_tui::screens::collections::view::draw(f, Rect::new(0, 0, 70, 12), &vm)
+        };
     });
     assert!(text.contains("Collections"), "overlay title renders");
     assert!(text.contains("Favourites"), "collection name renders");
@@ -404,10 +407,10 @@ fn collection_rename_prompt() {
     assert_eq!(browser.collections_renaming.as_deref(), Some("Favourites"));
     let draw = |browser: &Browser| {
         render(80, 12, |f| {
-            f.render_widget(
-                ui::collections::collections(browser),
-                Rect::new(0, 0, 80, 12),
-            );
+            {
+                let vm = gaki_tui::screens::collections::view_model::build(browser);
+                gaki_tui::screens::collections::view::draw(f, Rect::new(0, 0, 80, 12), &vm)
+            };
         })
     };
     let text = draw(&browser);
@@ -443,10 +446,10 @@ fn collection_delete_asks_first() {
     browser.begin_collection_delete();
     assert_eq!(browser.collections_delete.as_deref(), Some("Favourites"));
     let text = render(90, 12, |f| {
-        f.render_widget(
-            ui::collections::collections(&browser),
-            Rect::new(0, 0, 90, 12),
-        );
+        {
+            let vm = gaki_tui::screens::collections::view_model::build(&browser);
+            gaki_tui::screens::collections::view::draw(f, Rect::new(0, 0, 90, 12), &vm)
+        };
     });
     assert!(
         text.contains("Delete the collection \"Favourites\"?"),

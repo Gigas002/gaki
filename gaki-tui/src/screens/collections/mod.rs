@@ -1,7 +1,25 @@
-//! The collections overlay.
+//! The collections overlay: the account's collections with their sizes; keys add or
+//! remove the highlighted game, create, rename or delete a collection (with a prompt
+//! for the name and a yes/no for deleting), and pull, push or sync with Steam.
+//!
+//! ```text
+//! ╭Collections───────────────────────────────────╮
+//! │▶ Favourites  12 games                        │
+//! │  Co-op  3 games · dynamic                    │
+//! │                                              │
+//! │[a] add game  [r] remove game  [n] new  …     │
+//! ╰──────────────────────────────────────────────╯
+//! ```
 
-use super::Browser;
+pub mod view;
+pub mod view_model;
+
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 
 impl Browser {
     /// Fetch the account's collections and open the overlay for `app_id` (the
@@ -190,6 +208,45 @@ impl Browser {
         self.refresh_collections();
         if let Some(i) = self.collections.iter().position(|c| c.name == name) {
             self.collections_index = i;
+        }
+    }
+}
+
+/// Keys in the collections overlay: the name prompt and the delete question take
+/// their own keys; otherwise the collection actions, move, close.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    // Collections overlay. In the create/rename prompt, keys edit
+    // the name; the delete confirm takes y/n.
+    if browser.collections_delete.is_some() {
+        browser.answer_collection_delete(matches!(input, KeyCode::Char('y' | 'Y')));
+    } else if browser.collections_input.is_some() {
+        match input {
+            KeyCode::Esc => browser.cancel_collection_input(),
+            KeyCode::Char('\n') | KeyCode::Enter => browser.commit_collection_input(),
+            KeyCode::Backspace => browser.collections_input_pop(),
+            KeyCode::Char(c) => browser.collections_input_push(c),
+            _ => {}
+        }
+    } else if input == KeyCode::Esc {
+        browser.close_collections();
+    } else {
+        use crate::keymap::CollectionsAction as C;
+        match own::<C>(key, None) {
+            Some(C::Add) => browser.add_game_to_selected_collection(),
+            Some(C::Remove) => browser.remove_game_from_selected_collection(),
+            Some(C::New) => browser.begin_collection_create(),
+            Some(C::Rename) => browser.begin_collection_rename(),
+            Some(C::Delete) => browser.begin_collection_delete(),
+            Some(C::Pull) => browser.collections_pull(),
+            Some(C::Push) => browser.collections_push(),
+            Some(C::Sync) => browser.collections_sync(),
+            None => match common(key) {
+                Some(O::Close) => browser.close_collections(),
+                Some(O::Down) => browser.collections_next(),
+                Some(O::Up) => browser.collections_previous(),
+                _ => {}
+            },
         }
     }
 }

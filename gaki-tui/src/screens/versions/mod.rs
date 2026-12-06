@@ -1,10 +1,30 @@
-//! The versions and pinning overlay.
+//! The versions and pinning overlay: whether the highlighted game's updates are held,
+//! and each depot's manifest (pinned ones marked); keys pin or unpin the game,
+//! downgrade the highlighted depot to a manifest id typed in, or open SteamDB.
+//!
+//! ```text
+//! ╭Versions & pinning────────────────────────────╮
+//! │Version pin: not pinned                       │
+//! │Installed at: /games/Portal 2                 │
+//! │                                              │
+//! │▶ Content (621)  manifest 7130  1.2 GB        │
+//! │                                              │
+//! │[p] pin  [u] unpin  [d] downgrade selected  … │
+//! ╰──────────────────────────────────────────────╯
+//! ```
+
+pub mod view;
+pub mod view_model;
 
 use std::sync::Arc;
 use std::thread;
 
-use super::Browser;
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 
 impl Browser {
     /// Fetch the game's per-depot current manifests and pin/install state and
@@ -144,5 +164,42 @@ impl Browser {
             .unwrap()
             .as_ref()
             .map(|s| s.state.clone())
+    }
+}
+
+/// Keys in the versions overlay: the manifest id prompt takes its own keys; otherwise
+/// pin, unpin, downgrade, SteamDB, move, close.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    // Versions & pinning overlay. When prompting for a
+    // downgrade manifest id, keys edit that input instead.
+    if browser.versions_input.is_some() {
+        match input {
+            KeyCode::Esc => browser.cancel_downgrade_input(),
+            KeyCode::Char('\n') | KeyCode::Enter => browser.start_downgrade(),
+            KeyCode::Backspace => browser.versions_input_pop(),
+            KeyCode::Char(c) => browser.versions_input_push(c),
+            _ => {}
+        }
+    } else {
+        use crate::keymap::VersionsAction as V;
+        match own::<V>(key, None) {
+            _ if input == KeyCode::Esc => browser.close_versions(),
+            Some(V::Pin) => browser.pin_current(),
+            Some(V::Unpin) => browser.unpin_current(),
+            Some(V::Downgrade) => browser.begin_downgrade_input(),
+            Some(V::SteamDb) => {
+                if let Some(m) = browser.selected_manifest() {
+                    let id = m.depot_id as i32;
+                    browser.open_link(crate::app::browser::Link::SteamDbDepot, id);
+                }
+            }
+            None => match common(key) {
+                Some(O::Close) => browser.close_versions(),
+                Some(O::Down) => browser.versions_next(),
+                Some(O::Up) => browser.versions_previous(),
+                _ => {}
+            },
+        }
     }
 }

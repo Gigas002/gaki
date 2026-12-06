@@ -9,8 +9,6 @@ pub mod artwork;
 pub mod chat;
 #[cfg(feature = "cloud")]
 pub mod cloud;
-#[cfg(feature = "collections")]
-pub mod collections;
 pub mod config;
 pub mod depots;
 pub mod detail;
@@ -18,7 +16,6 @@ pub mod detail;
 pub mod friend_add;
 #[cfg(feature = "social")]
 pub mod friends;
-pub mod game_config;
 pub mod game_info;
 pub mod help;
 #[cfg(feature = "install")]
@@ -38,8 +35,6 @@ pub mod tabs;
 pub mod theme;
 #[cfg(feature = "social")]
 pub mod user_profile;
-#[cfg(feature = "versioning")]
-pub mod versions;
 #[cfg(feature = "workshop")]
 pub mod workshop;
 

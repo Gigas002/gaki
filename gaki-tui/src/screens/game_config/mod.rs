@@ -1,9 +1,33 @@
-//! The per-game settings overlay.
+//! The per-game settings overlay: the highlighted game's `games.toml` settings, what
+//! each falls back to, and its wrappers; up and down pick a row, the edit key cycles a
+//! choice or opens a text prompt for the arguments, variables and shader cache.
+//!
+//! ```text
+//! ╭Game settings─────────────────────────────────╮
+//! │▶ Profile: (default: proton)                  │
+//! │  Platform: (auto)                            │
+//! │  Steam: (profile: host)                      │
+//! │  Arguments: (none)                           │
+//! │  Environment: (none)                         │
+//! │  Shader cache: (profile: off)                │
+//! │  Wrappers: (none)                            │
+//! │  edit with: gaki-cli config game <id> --wrap…│
+//! │                                              │
+//! │[Enter] change  [Esc] close                   │
+//! ╰──────────────────────────────────────────────╯
+//! ```
+
+pub mod view;
+pub mod view_model;
 
 use std::collections::BTreeMap;
 
-use super::Browser;
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 
 /// The next value in `None → values[0] → … → values[last] → None`.
 pub(crate) fn cycle<'a, S: AsRef<str>>(current: Option<&str>, values: &'a [S]) -> Option<&'a str> {
@@ -275,3 +299,31 @@ impl Browser {
 
 #[cfg(test)]
 mod tests;
+
+/// Keys in the game settings overlay: the text prompt takes its own keys; otherwise
+/// change the highlighted row, move, close.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    // Typing a text row (Args, Env, Shader cache): keys edit the text.
+    if browser.game_config_input.is_some() {
+        match input {
+            KeyCode::Esc => browser.game_config_input_cancel(),
+            KeyCode::Char('\n') | KeyCode::Enter => browser.game_config_input_submit(),
+            KeyCode::Backspace => browser.game_config_input_pop(),
+            KeyCode::Char(c) => browser.game_config_input_push(c),
+            _ => {}
+        }
+        return;
+    }
+    use crate::keymap::GameSettingsAction as Gs;
+    match own::<Gs>(key, None) {
+        _ if input == KeyCode::Esc => browser.close_game_config(),
+        Some(Gs::Edit) => browser.game_config_activate(),
+        None => match common(key) {
+            Some(O::Close) => browser.close_game_config(),
+            Some(O::Down) => browser.game_config_next(),
+            Some(O::Up) => browser.game_config_previous(),
+            _ => {}
+        },
+    }
+}
