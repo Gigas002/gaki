@@ -384,7 +384,8 @@ read of the CLI's output path and the `unwrap`/`expect` left outside tests. Gate
 three feature levels (825, 1012 and 1206 tests); `scripts/stress.sh 20`: 20 × 44 binaries,
 0 failures; `cargo deny check` passes. Coverage: 46.40 % of lines (`scripts/coverage.sh` with
 `LLVM_COV=/usr/bin/llvm-cov LLVM_PROFDATA=/usr/bin/llvm-profdata`, the system's LLVM matching
-rustc's); most of what is left uncovered talks to Steam's servers.
+rustc's). The files with the most uncovered lines are the Steam client
+(`libgaki::steam_client`, `gaki-tui`'s `app::steam`) and the commands that drive it.
 
 Not covered: anything against the real Steam account.
 
