@@ -303,7 +303,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_depots {
         let area = ui::centered_rect(70, 80, frame.area());
         frame.render_widget(Cover, area);
-        ui::depots::draw(frame, area, browser);
+        crate::screens::depots::view::draw(
+            frame,
+            area,
+            &crate::screens::depots::view_model::build(&browser.depots),
+        );
     }
 
     // Move (relocate install) prompt floats above everything.

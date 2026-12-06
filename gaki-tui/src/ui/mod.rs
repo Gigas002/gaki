@@ -8,7 +8,6 @@ pub mod artwork;
 #[cfg(feature = "social")]
 pub mod chat;
 pub mod config;
-pub mod depots;
 pub mod detail;
 pub mod game_info;
 pub mod help;

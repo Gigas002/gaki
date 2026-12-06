@@ -7,7 +7,6 @@
 
 #[cfg(feature = "social")]
 mod chat;
-pub mod depots;
 pub mod game_info;
 mod help;
 #[cfg(feature = "install")]
@@ -256,7 +255,7 @@ pub struct Browser {
     /// Whether the depots overlay is open.
     pub show_depots: bool,
     /// The depots overlay's list (and, with `depot`, its file view).
-    pub depots: depots::DepotsView,
+    pub depots: crate::screens::depots::DepotsView,
     /// The Game info overlay (`n`), when open.
     pub game_info: Option<game_info::GameInfoView>,
     /// The user profile overlay (`v` / `/` in the Friends panel), when open.
@@ -577,7 +576,7 @@ impl Browser {
             #[cfg(feature = "versioning")]
             branch_app_id: 0,
             show_depots: false,
-            depots: depots::DepotsView::default(),
+            depots: crate::screens::depots::DepotsView::default(),
             game_info: None,
             #[cfg(feature = "social")]
             user_profile: None,

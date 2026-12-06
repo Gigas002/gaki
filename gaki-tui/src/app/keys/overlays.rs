@@ -280,33 +280,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
         return Ok(true);
     }
     if browser.show_depots {
-        #[cfg(feature = "depot")]
-        if browser.depots.files.is_some() {
-            depot_files_key(browser, key);
-            return Ok(true);
-        }
-        // Depots overlay: Esc/q close, j/k move, Enter opens the files,
-        // Z opens the depot's manifest history on SteamDB.
-        use crate::keymap::DepotsAction as D;
-        match own::<D>(key, None) {
-            _ if input == KeyCode::Esc => browser.close_depots(),
-            Some(D::SteamDb) => {
-                if let Some(depot) = browser.depots.selected_depot() {
-                    let id = depot.id as i32;
-                    browser.open_link(crate::app::browser::Link::SteamDbDepot, id);
-                }
-            }
-            #[cfg(feature = "depot")]
-            Some(D::Files) => browser.open_depot_files(),
-            #[cfg(not(feature = "depot"))]
-            Some(D::Files) => {}
-            None => match common(key) {
-                Some(O::Close) => browser.close_depots(),
-                Some(O::Down) => browser.depots_next(),
-                Some(O::Up) => browser.depots_previous(),
-                _ => {}
-            },
-        }
+        crate::screens::depots::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "install")]
@@ -453,38 +427,6 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
         return Ok(true);
     }
     Ok(false)
-}
-
-/// Keys in the depot file view. With a prompt open they type into it;
-/// otherwise Esc/q go back to the depot list.
-#[cfg(feature = "depot")]
-fn depot_files_key(browser: &mut crate::app::browser::Browser, key: Key) {
-    let input = key.code;
-    if browser.depot_input_open() {
-        match input {
-            KeyCode::Esc => browser.cancel_depot_input(),
-            KeyCode::Char('\n') | KeyCode::Enter => browser.submit_depot_input(),
-            KeyCode::Backspace => browser.depot_input_pop(),
-            KeyCode::Char(c) => browser.depot_input_push(c),
-            _ => {}
-        }
-        return;
-    }
-    use crate::keymap::DepotFilesAction as F;
-    match own::<F>(key, None) {
-        _ if input == KeyCode::Esc => browser.close_depot_files(),
-        Some(F::Filter) => browser.begin_depot_filter(),
-        Some(F::Branch) => browser.begin_depot_branch(),
-        Some(F::Download) => browser.begin_depot_download(),
-        None => match common(key) {
-            Some(O::Close) => browser.close_depot_files(),
-            Some(O::Down) => browser.depot_files_move(1),
-            Some(O::Up) => browser.depot_files_move(-1),
-            Some(O::PageDown) => browser.depot_files_move(10),
-            Some(O::PageUp) => browser.depot_files_move(-10),
-            _ => {}
-        },
-    }
 }
 
 /// The Steam Store overlay or the per-game Store overlay is open.

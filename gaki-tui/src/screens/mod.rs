@@ -13,6 +13,7 @@ pub mod cloud;
 pub mod collections;
 #[cfg(any(feature = "install", feature = "social"))]
 pub mod confirm;
+pub mod depots;
 pub mod dlc;
 #[cfg(feature = "social")]
 pub mod friend_add;

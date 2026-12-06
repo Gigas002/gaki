@@ -4,9 +4,9 @@
 //! Transfer tab exports the library to a file and imports one.
 
 use ratatui::Frame;
-use ratatui::layout::Rect;
+use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::ListItem;
+use ratatui::widgets::{List, ListItem, ListState, Paragraph};
 
 use gaki_app::install::InstallRow;
 
@@ -15,7 +15,6 @@ use crate::app::browser::installs::{DuplicatesTab, InstallsTab, InstallsView, Ro
 use crate::app::browser::job::Load;
 use crate::app::steam::DuplicateRow;
 use crate::keymap::{self, InstallsAction as I, OverlayAction as O, hints, key_of, pair};
-use crate::ui::depots::draw_list;
 use crate::ui::theme;
 use crate::ui::{date_time, empty_list_rows, selection_marker};
 use crate::utils::bytes::convert;
@@ -359,5 +358,32 @@ fn draw_transfer(frame: &mut Frame, area: Rect, view: &InstallsView) {
         items,
         selected,
         transfer_footer(tab),
+    );
+}
+
+/// A framed list over a footer, scrolled so `selected` stays visible.
+fn draw_list(
+    frame: &mut Frame,
+    area: Rect,
+    title: String,
+    items: Vec<ListItem<'static>>,
+    selected: Option<usize>,
+    footer: Vec<Line<'static>>,
+) {
+    let block = theme::panel(title);
+    let inner = block.inner(area);
+    frame.render_widget(Paragraph::new("").block(block).style(theme::base()), area);
+    let [list_area, footer_area] = Layout::vertical([
+        Constraint::Min(1),
+        Constraint::Length(footer.len() as u16 + 1),
+    ])
+    .areas(inner);
+    let mut state = ListState::default().with_selected(selected);
+    frame.render_stateful_widget(List::new(items).style(theme::base()), list_area, &mut state);
+    let mut footer_lines = vec![Line::from("")];
+    footer_lines.extend(footer);
+    frame.render_widget(
+        Paragraph::new(footer_lines).style(theme::base()),
+        footer_area,
     );
 }
