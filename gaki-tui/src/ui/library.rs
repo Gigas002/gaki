@@ -5,6 +5,7 @@ use ratatui::Frame;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
 
 use crate::app::browser::{Browser, View};
+use crate::screens::library::widgets::{status_bar, tabs};
 use crate::ui;
 use crate::utils::image::ImgBuf;
 
@@ -37,11 +38,11 @@ pub fn draw(
             .direction(Direction::Horizontal)
             .constraints([Constraint::Min(20), Constraint::Length(19)])
             .split(chunks[0]);
-        frame.render_widget(ui::tabs::library_tabs(browser), tab_areas[0]);
-        frame.render_widget(ui::tabs::friends_tabs(browser), tab_areas[1]);
+        frame.render_widget(tabs::render(&tabs::library(browser)), tab_areas[0]);
+        frame.render_widget(tabs::render(&tabs::friends(browser)), tab_areas[1]);
     }
     #[cfg(not(feature = "social"))]
-    frame.render_widget(ui::tabs::library_tabs(browser), chunks[0]);
+    frame.render_widget(tabs::render(&tabs::library(browser)), chunks[0]);
 
     let body = Layout::default()
         .direction(Direction::Horizontal)
@@ -110,10 +111,11 @@ pub fn draw(
         detail_area,
     );
 
-    frame.render_widget(ui::status::status_bar(browser, account), chunks[2]);
+    let status = status_bar::props(browser, account);
+    frame.render_widget(status_bar::render(&status), chunks[2]);
     // Bottom-right corner, right of the key hints.
-    if let Some(badge) = ui::status::version_badge_area(chunks[2], browser, account) {
-        frame.render_widget(ui::status::version_badge(), badge);
+    if let Some(badge) = status_bar::badge_area(chunks[2], &status) {
+        frame.render_widget(status_bar::render_badge(&status), badge);
     }
 
     ui::overlays::draw(frame, browser);

@@ -6,7 +6,6 @@ use gaki_tui::app::browser::{Action, Browser};
 use gaki_tui::app::game::Game;
 use gaki_tui::app::steam::LibraryGame;
 use gaki_tui::keymap::{self, Keymap, LibraryAction};
-use gaki_tui::ui;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 
@@ -73,7 +72,12 @@ fn a_custom_keymap_shows_everywhere() {
         size_on_disk: None,
     })]);
     let footer = render(160, 2, |f| {
-        f.render_widget(ui::status::status_bar(&browser, None), f.area())
+        f.render_widget(
+            gaki_tui::screens::library::widgets::status_bar::render(
+                &gaki_tui::screens::library::widgets::status_bar::props(&browser, None),
+            ),
+            f.area(),
+        )
     });
     assert!(footer.contains("[ctrl+f] filter"), "{footer}");
     assert!(footer.contains("[*] fav"), "{footer}");

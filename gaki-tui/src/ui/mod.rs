@@ -9,8 +9,6 @@ pub mod detail;
 pub mod library;
 pub mod list;
 pub mod overlays;
-pub mod status;
-pub mod tabs;
 pub mod theme;
 
 use ratatui::Frame;

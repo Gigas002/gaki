@@ -97,9 +97,19 @@ fn browse_widgets_render_without_panicking() {
 
     terminal
         .draw(|f| {
-            f.render_widget(ui::tabs::library_tabs(&browser), Rect::new(0, 0, 60, 3));
+            f.render_widget(
+                gaki_tui::screens::library::widgets::tabs::render(
+                    &gaki_tui::screens::library::widgets::tabs::library(&browser),
+                ),
+                Rect::new(0, 0, 60, 3),
+            );
             #[cfg(feature = "social")]
-            f.render_widget(ui::tabs::friends_tabs(&browser), Rect::new(60, 0, 20, 3));
+            f.render_widget(
+                gaki_tui::screens::library::widgets::tabs::render(
+                    &gaki_tui::screens::library::widgets::tabs::friends(&browser),
+                ),
+                Rect::new(60, 0, 20, 3),
+            );
             let list = ui::list::list(&browser, 40, 0);
             f.render_stateful_widget(list, Rect::new(0, 3, 40, 18), &mut browser.state);
             let selected = browser.selected();
@@ -108,7 +118,12 @@ fn browse_widgets_render_without_panicking() {
                 Rect::new(40, 3, 40, 18),
             );
             f.render_widget(
-                ui::status::status_bar(&browser, Some("tester")),
+                gaki_tui::screens::library::widgets::status_bar::render(
+                    &gaki_tui::screens::library::widgets::status_bar::props(
+                        &browser,
+                        Some("tester"),
+                    ),
+                ),
                 Rect::new(0, 22, 80, 2),
             );
         })
@@ -239,9 +254,19 @@ fn full_browse_frame_renders() {
                 .direction(Direction::Horizontal)
                 .constraints([Constraint::Min(20), Constraint::Length(19)])
                 .split(chunks[0]);
-            f.render_widget(ui::tabs::library_tabs(&browser), tab_areas[0]);
+            f.render_widget(
+                gaki_tui::screens::library::widgets::tabs::render(
+                    &gaki_tui::screens::library::widgets::tabs::library(&browser),
+                ),
+                tab_areas[0],
+            );
             #[cfg(feature = "social")]
-            f.render_widget(ui::tabs::friends_tabs(&browser), tab_areas[1]);
+            f.render_widget(
+                gaki_tui::screens::library::widgets::tabs::render(
+                    &gaki_tui::screens::library::widgets::tabs::friends(&browser),
+                ),
+                tab_areas[1],
+            );
 
             let body = Layout::default()
                 .direction(Direction::Horizontal)
@@ -263,7 +288,15 @@ fn full_browse_frame_renders() {
             );
 
             // Status bar at the OUTER bottom chunk — the regression point.
-            f.render_widget(ui::status::status_bar(&browser, Some("tester")), chunks[2]);
+            f.render_widget(
+                gaki_tui::screens::library::widgets::status_bar::render(
+                    &gaki_tui::screens::library::widgets::status_bar::props(
+                        &browser,
+                        Some("tester"),
+                    ),
+                ),
+                chunks[2],
+            );
         })
         .unwrap();
 
@@ -667,9 +700,11 @@ fn version_badge_sits_in_bottom_right_corner() {
         let area = Rect::new(0, 0, width, 2);
         terminal
             .draw(|f| {
-                f.render_widget(ui::status::status_bar(&browser, None), area);
-                if let Some(badge) = ui::status::version_badge_area(area, &browser, None) {
-                    f.render_widget(ui::status::version_badge(), badge);
+                use gaki_tui::screens::library::widgets::status_bar;
+                let props = status_bar::props(&browser, None);
+                f.render_widget(status_bar::render(&props), area);
+                if let Some(badge) = status_bar::badge_area(area, &props) {
+                    f.render_widget(status_bar::render_badge(&props), badge);
                 }
             })
             .unwrap();

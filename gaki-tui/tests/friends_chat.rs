@@ -411,7 +411,14 @@ fn the_friends_tab_hints_its_own_keys() {
     let footer = |browser: &Browser| -> String {
         let mut terminal = Terminal::new(TestBackend::new(140, 2)).unwrap();
         terminal
-            .draw(|f| f.render_widget(ui::status::status_bar(browser, None), f.area()))
+            .draw(|f| {
+                f.render_widget(
+                    gaki_tui::screens::library::widgets::status_bar::render(
+                        &gaki_tui::screens::library::widgets::status_bar::props(browser, None),
+                    ),
+                    f.area(),
+                )
+            })
             .unwrap();
         let buf = terminal.backend().buffer();
         (0..140).map(|x| buf[(x, 1)].symbol()).collect()
