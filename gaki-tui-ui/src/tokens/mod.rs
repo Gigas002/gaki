@@ -95,7 +95,16 @@ palette! {
 /// the palette `p`), the file's `[styles]` table, and an accessor function
 /// per style.
 macro_rules! styles {
-    ($p:ident; $($(#[doc = $doc:literal])* $name:ident = $default:expr;)*) => {
+    ($p:ident; $($(#[doc = $doc:literal])* $name:ident / $tone:ident = $default:expr;)*) => {
+        /// A named style, as a value: what a view model says a piece of text is, for the
+        /// view to draw in the theme's style of that name ([`Styles::of`]).
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+        pub enum Tone {
+            /// No style of its own: the surrounding one shows.
+            Plain,
+            $($(#[doc = $doc])* $tone,)*
+        }
+
         /// Every named style.
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub struct Styles {
@@ -116,6 +125,14 @@ macro_rules! styles {
             /// The default styles over `palette`.
             pub fn from_palette($p: &Palette) -> Self {
                 Self { $($name: $default,)* }
+            }
+
+            /// The style for `tone`; [`Tone::Plain`] is the empty style.
+            pub fn of(&self, tone: Tone) -> Style {
+                match tone {
+                    Tone::Plain => Style::default(),
+                    $(Tone::$tone => self.$name,)*
+                }
             }
 
             /// The style called `name`, if there is one.
@@ -152,62 +169,62 @@ fn bold(style: Style) -> Style {
 
 styles! { p;
     /// Text on a panel.
-    base = on(p.text, p.bg);
+    base / Base = on(p.text, p.bg);
     /// The whole frame behind the panels.
-    canvas = on(p.text, p.bg_dark);
+    canvas / Canvas = on(p.text, p.bg_dark);
     /// Panel titles.
-    title = bold(on(p.accent, p.bg));
+    title / Title = bold(on(p.accent, p.bg));
     /// Panel borders.
-    border = on(p.border, p.bg);
+    border / Border = on(p.border, p.bg);
     /// Field labels in detail tables.
-    label = fg(p.accent);
+    label / Label = fg(p.accent);
     /// Field values and ordinary text.
-    value = fg(p.text);
+    value / Value = fg(p.text);
     /// Emphasised text: names, headline values.
-    emphasis = bold(fg(p.text));
+    emphasis / Emphasis = bold(fg(p.text));
     /// Muted text: counts, hints, inactive items.
-    dim = fg(p.text_dim);
+    dim / Dim = fg(p.text_dim);
     /// Accent text: active values, highlights.
-    accent = fg(p.accent);
+    accent / Accent = fg(p.accent);
     /// Headings: help sections, balances, defaults.
-    heading = bold(fg(p.accent));
+    heading / Heading = bold(fg(p.accent));
     /// Key caps in hints.
-    key = bold(fg(p.accent_bright));
+    key / Key = bold(fg(p.accent_bright));
     /// Links and live values (downloads, the running game).
-    link = fg(p.accent_bright);
+    link / Link = fg(p.accent_bright);
     /// Separator lines inside a panel.
-    rule = fg(p.border);
+    rule / Rule = fg(p.border);
     /// The text cursor in input fields.
-    cursor = bold(fg(p.accent_bright));
+    cursor / Cursor = bold(fg(p.accent_bright));
     /// The selected row of a list or menu.
-    selection = bold(on(p.bg_dark, p.accent));
+    selection / Selection = bold(on(p.bg_dark, p.accent));
     /// The active tab.
-    tab_active = bold(on(p.bg_dark, p.accent));
+    tab_active / TabActive = bold(on(p.bg_dark, p.accent));
     /// Inactive tabs.
-    tab_inactive = on(p.text_dim, p.bg);
+    tab_inactive / TabInactive = on(p.text_dim, p.bg);
     /// Good news: installed, online, done.
-    good = fg(p.online);
+    good / Good = fg(p.online);
     /// Warnings: updates, things to look at.
-    warning = fg(p.warn);
+    warning / Warning = fg(p.warn);
     /// Status lines under inputs (progress, errors).
-    status = fg(p.warn).add_modifier(Modifier::DIM);
+    status / Status = fg(p.warn).add_modifier(Modifier::DIM);
     /// An installed game in the library.
-    item_installed = fg(p.text);
+    item_installed / ItemInstalled = fg(p.text);
     /// A game with an update.
-    item_update = fg(p.warn);
+    item_update / ItemUpdate = fg(p.warn);
     /// A game that isn't installed.
-    item_muted = fg(p.text_dim);
+    item_muted / ItemMuted = fg(p.text_dim);
     /// Something switched off (a disabled DLC).
-    disabled = bold(fg(p.text_dim));
+    disabled / Disabled = bold(fg(p.text_dim));
     /// A failed operation.
-    item_failed = bold(fg(p.warn));
+    item_failed / ItemFailed = bold(fg(p.warn));
     /// The border of a confirmation dialog.
-    danger_border = on(p.warn, p.bg);
+    danger_border / DangerBorder = on(p.warn, p.bg);
     /// The title of a confirmation dialog.
-    danger_title = bold(on(p.warn, p.bg));
+    danger_title / DangerTitle = bold(on(p.warn, p.bg));
     /// The login QR code. Phones read dark modules on a light background
     /// best, so it doesn't follow the palette.
-    qr = on(Color::Rgb(0, 0, 0), Color::Rgb(255, 255, 255));
+    qr / Qr = on(Color::Rgb(0, 0, 0), Color::Rgb(255, 255, 255));
 }
 
 /// Looks that aren't colours.

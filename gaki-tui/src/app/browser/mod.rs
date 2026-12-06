@@ -5,8 +5,6 @@
 //!
 //! The state lives in [`Browser`]; each submodule holds one view's methods.
 
-mod account;
-mod achievements;
 mod actions;
 #[cfg(feature = "versioning")]
 mod branches;
@@ -27,10 +25,7 @@ mod help;
 mod install;
 #[cfg(feature = "install")]
 pub mod installs;
-#[cfg(feature = "inventory")]
-mod inventory;
 pub mod job;
-mod launch;
 mod launch_targets;
 mod library;
 mod links;
@@ -39,7 +34,6 @@ mod market;
 mod proton;
 #[cfg(feature = "install")]
 mod relocate;
-mod running;
 pub mod settings;
 #[cfg(feature = "store")]
 pub mod shop;

@@ -1,0 +1,33 @@
+//! The library window's screens and overlays, each in three parts (ARCHITECTURE.md
+//! §4.1): its state and what keys do (`mod.rs`), a pure `view_model::build` from that
+//! state to plain values, and a pure `view::draw` from those values to the frame.
+
+pub mod account;
+pub mod achievements;
+#[cfg(feature = "inventory")]
+pub mod inventory;
+pub mod launch;
+#[cfg(feature = "market")]
+pub mod market;
+pub mod running;
+#[cfg(test)]
+pub(crate) mod test_support;
+#[cfg(feature = "inventory")]
+pub mod wallet;
+
+use crate::keymap::{self, Actions, Key, OverlayAction};
+use ratatui::crossterm::event::KeyCode;
+
+/// The `[overlay]` action `key` runs; the arrow keys always move.
+pub(crate) fn common(key: Key) -> Option<OverlayAction> {
+    match key {
+        k if k == Key::plain(KeyCode::Down) => Some(OverlayAction::Down),
+        k if k == Key::plain(KeyCode::Up) => Some(OverlayAction::Up),
+        k => keymap::get().overlay_action(k),
+    }
+}
+
+/// The action `key` runs in overlay context `A`, in tab `group`.
+pub(crate) fn own<A: Actions>(key: Key, group: Option<&str>) -> Option<A> {
+    keymap::get().find(key, group)
+}

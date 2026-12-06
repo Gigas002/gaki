@@ -1,4 +1,4 @@
-//! The market listings overlay and the Community Market search.
+//! The Community Market search overlay.
 
 use std::sync::Arc;
 use std::thread;
@@ -7,34 +7,6 @@ use super::Browser;
 use crate::app::steam;
 
 impl Browser {
-    /// Fetch the account's market listings (blocking) and open the overlay. A
-    /// fetch error simply opens an empty overlay ("No active listings.").
-    pub fn open_market(&mut self) {
-        self.market = steam::market_listings().unwrap_or_default();
-        self.market_scroll = 0;
-        self.show_market = true;
-    }
-
-    /// Close the market overlay and drop its data.
-    pub fn close_market(&mut self) {
-        self.show_market = false;
-        self.market = Vec::new();
-        self.market_scroll = 0;
-    }
-
-    /// Scroll the market overlay down by one row (clamped).
-    pub fn market_scroll_down(&mut self) {
-        let max = self.market.len().saturating_sub(1);
-        if self.market_scroll < max {
-            self.market_scroll += 1;
-        }
-    }
-
-    /// Scroll the market overlay up by one row (clamped).
-    pub fn market_scroll_up(&mut self) {
-        self.market_scroll = self.market_scroll.saturating_sub(1);
-    }
-
     // --- Community Market search overlay ---
 
     /// Open the Community Market search overlay, clearing any previous query and

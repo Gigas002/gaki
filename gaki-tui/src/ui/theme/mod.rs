@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 use ratatui::style::Style;
 use ratatui::widgets::Block;
 
-pub use gaki_tui_ui::tokens::{Palette, Styles, Theme, Widgets, hex_color};
+pub use gaki_tui_ui::tokens::{Palette, Styles, Theme, Tone, Widgets, hex_color};
 
 static THEME: OnceLock<Theme> = OnceLock::new();
 static THEME_FILE: OnceLock<PathBuf> = OnceLock::new();
@@ -81,17 +81,17 @@ danger_title
 qr
 }
 
-/// A standard panel in the theme in effect (`gaki_tui_ui::atoms::panel`).
+/// A standard panel in the theme in effect (`gaki_tui_ui::atoms::panel::panel`).
 pub fn panel(title: String) -> Block<'static> {
-    gaki_tui_ui::atoms::panel(get(), title)
+    gaki_tui_ui::atoms::panel::panel(get(), title)
 }
 
 /// A confirmation dialog's panel in the theme in effect.
 pub fn danger_panel(title: String) -> Block<'static> {
-    gaki_tui_ui::atoms::danger_panel(get(), title)
+    gaki_tui_ui::atoms::panel::danger_panel(get(), title)
 }
 
 /// A panel with no fill, so what's drawn under it (the artwork) shows.
 pub fn transparent_panel(title: String) -> Block<'static> {
-    gaki_tui_ui::atoms::transparent_panel(get(), title)
+    gaki_tui_ui::atoms::panel::transparent_panel(get(), title)
 }

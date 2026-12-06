@@ -5,13 +5,14 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use crate::keymap::{self, Actions, Key, OverlayAction as O};
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 
 #[cfg(feature = "install")]
 use super::shared;
+use crate::app::AppResult;
 use crate::app::library::Library;
 use crate::app::steam;
-use crate::app::{AppResult, Mode};
 
 /// Handle `input` in the open overlay; overlays a build leaves out are
 /// skipped. Returns `false` when none is open.
@@ -168,14 +169,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
         return Ok(true);
     }
     if browser.show_achievements {
-        // Achievements overlay: Esc/q close, j/k scroll.
-        match common(key) {
-            _ if input == KeyCode::Esc => browser.close_achievements(),
-            Some(O::Close) => browser.close_achievements(),
-            Some(O::Down) => browser.ach_scroll_down(),
-            Some(O::Up) => browser.ach_scroll_up(),
-            _ => {}
-        }
+        crate::screens::achievements::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "social")]
@@ -283,7 +277,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
                 // The library's tab keys keep cycling the tab ring, so
                 // the Friends tab is not a dead end — stepping right
                 // off it wraps back to All.
-                _ => match keymap::get().library_action(key) {
+                _ => match crate::keymap::get().library_action(key) {
                     Some(LibraryAction::NextTab) => browser.cycle_filter(true),
                     Some(LibraryAction::PreviousTab) => browser.cycle_filter(false),
                     _ => {}
@@ -294,37 +288,16 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "inventory")]
     if browser.show_inventory {
-        // Inventory overlay: Esc/q close, j/k scroll.
-        match common(key) {
-            _ if input == KeyCode::Esc => browser.close_inventory(),
-            Some(O::Close) => browser.close_inventory(),
-            Some(O::Down) => browser.inv_scroll_down(),
-            Some(O::Up) => browser.inv_scroll_up(),
-            _ => {}
-        }
+        crate::screens::inventory::key(browser, key);
         return Ok(true);
     }
     if browser.show_launch {
-        // Launch-options overlay: Esc/q close, j/k scroll.
-        match common(key) {
-            _ if input == KeyCode::Esc => browser.close_launch(),
-            Some(O::Close) => browser.close_launch(),
-            Some(O::Down) => browser.launch_scroll_down(),
-            Some(O::Up) => browser.launch_scroll_up(),
-            _ => {}
-        }
+        crate::screens::launch::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "market")]
     if browser.show_market {
-        // Market listings overlay: Esc/q close, j/k scroll.
-        match common(key) {
-            _ if input == KeyCode::Esc => browser.close_market(),
-            Some(O::Close) => browser.close_market(),
-            Some(O::Down) => browser.market_scroll_down(),
-            Some(O::Up) => browser.market_scroll_up(),
-            _ => {}
-        }
+        crate::screens::market::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "market")]
@@ -507,23 +480,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
         return Ok(true);
     }
     if browser.show_running {
-        // Running overlay: navigate and stop the highlighted game.
-        use crate::keymap::RunningAction as Ru;
-        match own::<Ru>(key, None) {
-            _ if input == KeyCode::Esc => browser.close_running(),
-            Some(Ru::Stop) => {
-                if let Some(r) = browser.selected_running() {
-                    let _ = steam::stop(r.app_id as i32);
-                    browser.refresh_running();
-                }
-            }
-            None => match common(key) {
-                Some(O::Close) => browser.close_running(),
-                Some(O::Down) => browser.running_next(),
-                Some(O::Up) => browser.running_previous(),
-                _ => {}
-            },
-        }
+        crate::screens::running::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "install")]
@@ -764,15 +721,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
         return Ok(true);
     }
     if browser.show_account {
-        // `o` logs out of Steam; any other key dismisses the overlay.
-        match own::<crate::keymap::AccountAction>(key, None) {
-            Some(crate::keymap::AccountAction::LogOut) => {
-                let _ = steam::logout();
-                browser.show_account = false;
-                app.mode = Mode::Login;
-            }
-            _ => browser.show_account = false,
-        }
+        crate::screens::account::key(app, browser, key);
         return Ok(true);
     }
     if browser.show_config {
@@ -865,9 +814,9 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
         }
         return Ok(true);
     }
+    #[cfg(feature = "inventory")]
     if browser.show_wallet {
-        // Any key dismisses the wallet overlay.
-        browser.show_wallet = false;
+        crate::screens::wallet::key(browser);
         return Ok(true);
     }
     if browser.filtering {
@@ -1146,18 +1095,4 @@ fn game_info_key(browser: &mut crate::app::browser::Browser, key: Key) {
             None => {}
         },
     }
-}
-
-/// The `[overlay]` action `key` runs; the arrow keys always move.
-fn common(key: Key) -> Option<O> {
-    match key {
-        k if k == Key::plain(KeyCode::Down) => Some(O::Down),
-        k if k == Key::plain(KeyCode::Up) => Some(O::Up),
-        k => keymap::get().overlay_action(k),
-    }
-}
-
-/// The action `key` runs in overlay context `A`, in tab `group`.
-fn own<A: Actions>(key: Key, group: Option<&str>) -> Option<A> {
-    keymap::get().find(key, group)
 }

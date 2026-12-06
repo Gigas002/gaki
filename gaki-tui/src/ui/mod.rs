@@ -3,8 +3,6 @@
 //! submodules are one element each: pure builders that render from the app
 //! state plus the shared [`crate::ui::theme`].
 
-pub mod account;
-pub mod achievements;
 pub mod actions;
 #[cfg(feature = "art")]
 pub mod artwork;
@@ -35,15 +33,10 @@ pub mod import;
 pub mod install_picker;
 #[cfg(feature = "install")]
 pub mod installs;
-#[cfg(feature = "inventory")]
-pub mod inventory;
-pub mod launch;
 pub mod launch_targets;
 pub mod library;
 pub mod list;
 pub mod login;
-#[cfg(feature = "market")]
-pub mod market;
 #[cfg(feature = "market")]
 pub mod market_search;
 #[cfg(feature = "install")]
@@ -52,7 +45,6 @@ pub mod overlays;
 pub mod proton;
 #[cfg(feature = "install")]
 pub mod relink;
-pub mod running;
 #[cfg(feature = "store")]
 pub mod shop;
 pub mod status;
@@ -64,8 +56,6 @@ pub mod theme;
 pub mod user_profile;
 #[cfg(feature = "versioning")]
 pub mod versions;
-#[cfg(feature = "inventory")]
-pub mod wallet;
 #[cfg(feature = "workshop")]
 pub mod workshop;
 
@@ -112,25 +102,26 @@ pub fn draw(
 }
 
 /// A [`Paragraph`] in a standard panel over the panel fill, in the theme in effect
-/// (`gaki_tui_ui::molecules::paneled_paragraph`): the frame of the scrollable list
+/// (`gaki_tui_ui::molecules::text_panel::paneled_paragraph`): the frame of the scrollable list
 /// overlays.
 pub fn paneled_paragraph(content: impl Into<Text<'static>>, title: String) -> Paragraph<'static> {
-    gaki_tui_ui::molecules::paneled_paragraph(theme::get(), content, title)
+    gaki_tui_ui::molecules::text_panel::paneled_paragraph(theme::get(), content, title)
 }
 
 /// The one-line text entry overlay in the theme in effect
-/// (`gaki_tui_ui::molecules::prompt_overlay`): the move/relink/import path prompts and
+/// (`gaki_tui_ui::molecules::prompt::prompt_overlay`): the move/relink/import path prompts and
 /// the friend search.
 pub fn prompt_overlay(label: &str, value: &str, status: &str, title: &str) -> Paragraph<'static> {
-    gaki_tui_ui::molecules::prompt_overlay(theme::get(), label, value, status, title)
+    gaki_tui_ui::molecules::prompt::prompt_overlay(theme::get(), label, value, status, title)
 }
 
-pub use gaki_tui_ui::atoms::{centered_rect, selection_marker};
+pub use gaki_tui_ui::atoms::area::centered_rect;
+pub use gaki_tui_ui::atoms::marker::selection_marker;
 
 /// The single dimmed row a list overlay shows when it has no entries, in the theme
-/// in effect (`gaki_tui_ui::atoms::empty_list_rows`).
+/// in effect (`gaki_tui_ui::atoms::empty_row::empty_list_rows`).
 pub fn empty_list_rows(message: impl Into<String>) -> Vec<ListItem<'static>> {
-    gaki_tui_ui::atoms::empty_list_rows(theme::get(), message)
+    gaki_tui_ui::atoms::empty_row::empty_list_rows(theme::get(), message)
 }
 
 /// `secs` as `YYYY-MM-DD HH:MM` (UTC).

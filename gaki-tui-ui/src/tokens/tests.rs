@@ -55,3 +55,11 @@ fn names_find_their_colours_and_styles() {
     assert_eq!(Palette::NAMES.len(), 9);
     assert!(Styles::NAMES.contains(&"qr"));
 }
+
+#[test]
+fn a_tone_is_its_styles_name() {
+    let theme = Theme::default();
+    assert_eq!(theme.styles.of(Tone::Plain), Style::default());
+    assert_eq!(theme.styles.of(Tone::Dim), theme.styles.dim);
+    assert_eq!(theme.styles.of(Tone::TabActive), theme.styles.tab_active);
+}

@@ -127,3 +127,22 @@ wait take the time from the loop. **Why**: no screen reads the system clock, so 
 move a `ManualClock` instead of sleeping (ARCHITECTURE.md §7.7), and `Browser::new`
 keeps its one argument for its many callers. **Alternatives**: passing `now` into every
 key handler (most never need it).
+
+## 2026-12-06 View models name styles with `Tone`
+
+**Decision**: a view model says how a piece of text reads with `gaki_tui_ui::tokens::Tone`
+(one variant per named style, plus `Plain`), in `atoms::text::Seg`; the view draws it in
+the theme's style of that name (`Styles::of`). **Why**: view models stay plain values,
+compared in tests without a theme, and the look stays in the tokens (ARCHITECTURE.md
+§4.1). **Alternatives**: `ratatui::style::Style` in view models (ties them to the active
+theme, so a test can't say "dimmed"); a struct per screen naming each part (much more code
+for the many list overlays).
+
+## 2026-12-06 Screen keys in the screen
+
+**Decision**: each overlay's keys move from `app::keys::overlays` to its screen's
+`key(...)`; the dispatcher keeps only the order in which open overlays take a key.
+`screens::common` and `screens::own` are the shared keymap lookups. The screens' state
+methods (open, close, scroll) move with them out of `app::browser`; the fields stay on
+the `Browser`, which the screens share. **Why**: a screen's state and keys sit together
+(ARCHITECTURE.md §4.1) without changing which overlay takes a key first.

@@ -2,35 +2,13 @@
 //! confirmation prompt always sits above the overlay that asked for it.
 
 use ratatui::Frame;
-use ratatui::buffer::Buffer;
-use ratatui::layout::Rect;
-use ratatui::text::Span;
-use ratatui::widgets::{Clear, Widget};
 
 use crate::app::browser::Browser;
 use crate::ui;
 #[cfg(feature = "install")]
 use crate::utils::stateful::Named;
 
-/// [`Clear`], plus a wide character (CJK, emoji) that the area's left edge
-/// cuts in half. Its first half stays outside, and the terminal would draw
-/// the whole glyph over the overlay's border.
-pub struct Cover;
-
-impl Widget for Cover {
-    fn render(self, area: Rect, buf: &mut Buffer) {
-        Clear.render(area, buf);
-        if area.left() <= buf.area.left() {
-            return;
-        }
-        for y in area.top()..area.bottom() {
-            let cell = &mut buf[(area.left() - 1, y)];
-            if Span::raw(cell.symbol()).width() > 1 {
-                cell.set_symbol(" ");
-            }
-        }
-    }
-}
+pub use gaki_tui_ui::atoms::cover::Cover;
 
 /// Draw every open overlay over the library.
 pub fn draw(frame: &mut Frame, browser: &Browser) {
@@ -38,7 +16,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_achievements {
         let area = ui::centered_rect(72, 82, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::achievements::achievements(browser), area);
+        crate::screens::achievements::view::draw(
+            frame,
+            area,
+            &crate::screens::achievements::view_model::build(browser),
+        );
     }
 
     // Chat view floats above everything (the in-app conversation
@@ -55,7 +37,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_inventory {
         let area = ui::centered_rect(70, 80, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::inventory::inventory(browser), area);
+        crate::screens::inventory::view::draw(
+            frame,
+            area,
+            &crate::screens::inventory::view_model::build(browser),
+        );
     }
 
     // Market listings overlay floats above everything.
@@ -63,7 +49,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_market {
         let area = ui::centered_rect(70, 80, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::market::market(browser), area);
+        crate::screens::market::view::draw(
+            frame,
+            area,
+            &crate::screens::market::view_model::build(browser),
+        );
     }
 
     // Community Market search overlay floats above everything.
@@ -105,14 +95,22 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_launch {
         let area = ui::centered_rect(70, 80, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::launch::launch(browser), area);
+        crate::screens::launch::view::draw(
+            frame,
+            area,
+            &crate::screens::launch::view_model::build(browser),
+        );
     }
 
     // Account overlay floats above everything.
     if browser.show_account {
         let area = ui::centered_rect(50, 55, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::account::account(browser), area);
+        crate::screens::account::view::draw(
+            frame,
+            area,
+            &crate::screens::account::view_model::build(browser),
+        );
     }
 
     // Settings overlay floats above everything.
@@ -127,7 +125,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_wallet {
         let area = ui::centered_rect(40, 30, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::wallet::wallet(browser), area);
+        crate::screens::wallet::view::draw(
+            frame,
+            area,
+            &crate::screens::wallet::view_model::build(browser),
+        );
     }
 
     // Per-game Actions menu (command palette) floats above the library.
@@ -293,7 +295,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_running {
         let area = ui::centered_rect(60, 60, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::running::running(browser), area);
+        crate::screens::running::view::draw(
+            frame,
+            area,
+            &crate::screens::running::view_model::build(browser),
+        );
     }
 
     // Add-friend (search/add) prompt floats above everything.

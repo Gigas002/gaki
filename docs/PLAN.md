@@ -2515,6 +2515,12 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       identical at all three levels; in a pty (offline, fake home) the binary's output
       is byte for byte the previous commit's (sign-in screen, arrows, Ctrl+C, exit 0).
 - [ ] **10.7** The screens: state, view model, view; the shared widgets.
+      _Progress:_ `gaki-tui-ui`'s atoms and molecules in a folder each, `tokens::Tone`
+      (a style named as a value, for view models), `atoms::text::Seg`, `atoms::cover`,
+      `molecules::text_panel::Props`. `gaki-tui/src/screens/`: achievements, inventory,
+      market, launch options, running, account and wallet split into state and keys,
+      `view_model::build` and `view::draw`, each with its sketch and both layers'
+      tests. TUI golden identical at all three levels.
 - [ ] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens
       rewrite gaki-tui's) Workspace lints (`missing_docs`, `unsafe_code` denied but at the
       process and environment calls that need it); the public items documented; the two

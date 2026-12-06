@@ -3,6 +3,7 @@ pub mod cli;
 pub mod config;
 pub mod keymap;
 pub mod logger;
+pub mod screens;
 pub mod settings;
 pub mod ui;
 pub mod utils;
