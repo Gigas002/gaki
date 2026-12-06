@@ -1,4 +1,4 @@
-use super::wrap_body;
+use super::{draw, wrap_body};
 
 /// A single word of multibyte (multi-byte-per-char) glyphs, longer than the
 /// line width and containing no spaces, forces the hard-split path — the
@@ -40,4 +40,31 @@ fn wrap_body_mixed_ascii_and_emoji_does_not_panic() {
         .filter(|c| !c.is_whitespace())
         .collect();
     assert_eq!(wrapped, original, "no glyph lost or corrupted across wrap");
+}
+
+#[test]
+fn own_messages_are_right_aligned_and_the_newest_sits_above_the_composer() {
+    use crate::screens::chat::view_model::{ChatVm, Message};
+    use crate::screens::test_support::{draw as draw_on, row};
+    let vm = ChatVm {
+        title: "Chat".into(),
+        partner: "Ada".into(),
+        messages: vec![
+            Message {
+                from_self: false,
+                body: "hi".into(),
+            },
+            Message {
+                from_self: true,
+                body: "yo".into(),
+            },
+        ],
+        empty: None,
+        input: "ok".into(),
+    };
+    let buf = draw_on(20, 7, |f| draw(f, f.area(), &vm));
+    assert_eq!(row(&buf, 2), "│Ada: hi           │");
+    assert_eq!(row(&buf, 3), "│            me: yo│");
+    assert_eq!(row(&buf, 4), format!("│{}│", "─".repeat(18)));
+    assert!(row(&buf, 5).starts_with("│> ok_"));
 }

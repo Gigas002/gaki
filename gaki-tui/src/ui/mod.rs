@@ -5,8 +5,6 @@
 
 #[cfg(feature = "art")]
 pub mod artwork;
-#[cfg(feature = "social")]
-pub mod chat;
 pub mod detail;
 pub mod library;
 pub mod list;

@@ -7,6 +7,8 @@ pub mod achievements;
 pub mod actions;
 #[cfg(feature = "versioning")]
 pub mod branches;
+#[cfg(feature = "social")]
+pub mod chat;
 #[cfg(feature = "cloud")]
 pub mod cloud;
 #[cfg(feature = "collections")]

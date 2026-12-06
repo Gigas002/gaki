@@ -7,7 +7,6 @@ use ratatui::crossterm::event::KeyCode;
 use crate::app::AppResult;
 use crate::app::browser::Browser;
 use crate::app::terminal::{self, TerminalGuard};
-use crate::ui;
 use crate::utils::event::{Event, EventSource, Events};
 
 /// Run a full-screen chat with one friend until Esc, on the terminal's input.
@@ -29,7 +28,10 @@ pub fn run_with(events: &dyn EventSource, steamid: u64, name: String) -> AppResu
     // messages show up without a fetch on every frame.
     let mut ticks: u32 = 0;
     loop {
-        terminal.draw(|frame| ui::chat::window(frame, &browser))?;
+        terminal.draw(|frame| {
+            let vm = crate::screens::chat::view_model::build(&browser);
+            crate::screens::chat::view::window(frame, &vm)
+        })?;
 
         match events.next()? {
             Event::Input(key) if key.is_interrupt() => break,

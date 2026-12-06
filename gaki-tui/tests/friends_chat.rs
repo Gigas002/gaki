@@ -157,7 +157,8 @@ fn chat_bottom_anchored_with_per_side_alignment() {
     let w = 50u16;
     let h = 14u16;
     let rows = render_rows(w, h, |f| {
-        f.render_widget(ui::chat::chat(&b, w, h), Rect::new(0, 0, w, h));
+        let vm = gaki_tui::screens::chat::view_model::build(&b);
+        gaki_tui::screens::chat::view::draw(f, Rect::new(0, 0, w, h), &vm);
     });
     print_shot("Chat", &rows);
 
@@ -348,7 +349,8 @@ fn chat_overflow_keeps_newest() {
     let w = 40u16;
     let h = 10u16; // small: forces overflow
     let rows = render_rows(w, h, |f| {
-        f.render_widget(ui::chat::chat(&b, w, h), Rect::new(0, 0, w, h));
+        let vm = gaki_tui::screens::chat::view_model::build(&b);
+        gaki_tui::screens::chat::view::draw(f, Rect::new(0, 0, w, h), &vm);
     });
     let joined = rows.join("\n");
     assert!(joined.contains("msg19"), "newest message kept");

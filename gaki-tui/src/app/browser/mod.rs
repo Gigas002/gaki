@@ -5,8 +5,6 @@
 //!
 //! The state lives in [`Browser`]; each submodule holds one view's methods.
 
-#[cfg(feature = "social")]
-mod chat;
 #[cfg(feature = "install")]
 mod install;
 pub mod job;

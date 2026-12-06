@@ -1,7 +1,27 @@
 //! The chat view, in the overlay or the stand-alone `--chat` window.
+//!
+//! ```text
+//! ╭Chat — Ada ([Esc] close · [Enter] send)───────────────╮
+//! │                                                      │
+//! │Ada: message 0                                        │
+//! │                                         me: message 1│
+//! │Ada: message 2                                        │
+//! │                                         me: message 3│
+//! │Ada: message 4                                        │
+//! │                                         me: message 5│
+//! │──────────────────────────────────────────────────────│
+//! │> hello th_                                           │
+//! ╰──────────────────────────────────────────────────────╯
+//! ```
 
-use super::Browser;
+pub mod view;
+pub mod view_model;
+
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
 use crate::app::steam;
+use crate::keymap::Key;
 
 impl Browser {
     /// Open the chat view for the highlighted friend. Sets the partner, clears
@@ -62,5 +82,18 @@ impl Browser {
     /// Remove the last character from the composed message.
     pub fn chat_pop(&mut self) {
         self.chat_input.pop();
+    }
+}
+
+/// Keys in the chat overlay: Esc closes, Enter sends, typing composes.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    // Chat view: Esc close, Enter send, typing composes.
+    match input {
+        KeyCode::Esc => browser.close_chat(),
+        KeyCode::Char('\n') | KeyCode::Enter => browser.chat_send(),
+        KeyCode::Backspace => browser.chat_pop(),
+        KeyCode::Char(c) => browser.chat_push(c),
+        _ => {}
     }
 }

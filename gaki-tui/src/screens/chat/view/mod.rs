@@ -1,6 +1,5 @@
-//! The chat conversation panel: an always-visible / dedicated chat window that
-//! renders the message history with a friend plus an input line for composing
-//! a new message.
+//! Draws the chat conversation panel (in the overlay or the stand-alone window): the
+//! message history with a friend over an input line for composing a new message.
 //!
 //! Layout & behaviour:
 //! - Messages are **bottom-anchored**: the newest message sits on the last row
@@ -21,7 +20,7 @@ use ratatui::layout::Alignment;
 use ratatui::text::{Line, Span, Text};
 use ratatui::widgets::Paragraph;
 
-use crate::app::browser::Browser;
+use super::view_model::ChatVm;
 use crate::ui::theme;
 
 /// One fully-rendered visual line of the message region: the styled spans plus
@@ -138,16 +137,12 @@ fn render_message(
     out
 }
 
-/// Build the chat panel from the current browser state.
+/// Build the chat panel from `vm`.
 ///
 /// `width`/`height` are the FULL render-area dimensions including the panel
 /// border; the usable content area is `(width - 2) x (height - 2)`.
-pub fn chat(browser: &Browser, width: u16, height: u16) -> Paragraph<'static> {
-    let title = format!(
-        "Chat — {} ([Esc] close · [Enter] send)",
-        browser.chat_partner
-    );
-    let block = theme::panel(title);
+fn chat(vm: &ChatVm, width: u16, height: u16) -> Paragraph<'static> {
+    let block = theme::panel(vm.title.clone());
 
     let content_w = width.saturating_sub(2) as usize;
     let content_h = height.saturating_sub(2);
@@ -166,9 +161,9 @@ pub fn chat(browser: &Browser, width: u16, height: u16) -> Paragraph<'static> {
 
     // --- Render every message into flat visual lines (chronological order) ---
     let mut rendered: Vec<RenderedLine> = Vec::new();
-    if browser.chat_messages.is_empty() {
+    if let Some(text) = &vm.empty {
         // Empty state: a single dim hint line, still bottom-anchored.
-        let text = "No messages yet. Say hi!".to_string();
+        let text = text.clone();
         let width = text.chars().count();
         rendered.push(RenderedLine {
             spans: vec![Span::styled(text, theme::dim())],
@@ -176,13 +171,8 @@ pub fn chat(browser: &Browser, width: u16, height: u16) -> Paragraph<'static> {
             from_self: false,
         });
     } else {
-        for m in &browser.chat_messages {
-            rendered.extend(render_message(
-                &m.message,
-                m.from_self,
-                &browser.chat_partner,
-                content_w,
-            ));
+        for m in &vm.messages {
+            rendered.extend(render_message(&m.body, m.from_self, &vm.partner, content_w));
         }
     }
 
@@ -226,7 +216,7 @@ pub fn chat(browser: &Browser, width: u16, height: u16) -> Paragraph<'static> {
     )));
     lines.push(Line::from(vec![
         Span::styled("> ".to_string(), theme::accent()),
-        Span::styled(browser.chat_input.clone(), theme::value()),
+        Span::styled(vm.input.clone(), theme::value()),
         Span::styled("_".to_string(), theme::cursor()),
     ]));
 
@@ -237,14 +227,19 @@ pub fn chat(browser: &Browser, width: u16, height: u16) -> Paragraph<'static> {
         .alignment(Alignment::Left)
 }
 
+/// Draw the chat panel into `area`.
+pub fn draw(frame: &mut ratatui::Frame, area: ratatui::layout::Rect, vm: &ChatVm) {
+    frame.render_widget(chat(vm, area.width, area.height), area);
+}
+
 /// Draw one frame of the stand-alone chat window (`gaki-tui --chat`).
-pub fn window(frame: &mut ratatui::Frame, browser: &Browser) {
+pub fn window(frame: &mut ratatui::Frame, vm: &ChatVm) {
     let size = frame.area();
     frame.render_widget(
         ratatui::widgets::Block::default().style(theme::canvas()),
         size,
     );
-    frame.render_widget(chat(browser, size.width, size.height), size);
+    draw(frame, size, vm);
 }
 
 #[cfg(test)]

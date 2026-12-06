@@ -49,14 +49,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "social")]
     if browser.show_chat {
-        // Chat view: Esc close, Enter send, typing composes.
-        match input {
-            KeyCode::Esc => browser.close_chat(),
-            KeyCode::Char('\n') | KeyCode::Enter => browser.chat_send(),
-            KeyCode::Backspace => browser.chat_pop(),
-            KeyCode::Char(c) => browser.chat_push(c),
-            _ => {}
-        }
+        crate::screens::chat::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "social")]

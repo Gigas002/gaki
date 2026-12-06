@@ -29,7 +29,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_chat {
         let area = ui::centered_rect(70, 80, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::chat::chat(browser, area.width, area.height), area);
+        crate::screens::chat::view::draw(
+            frame,
+            area,
+            &crate::screens::chat::view_model::build(browser),
+        );
     }
 
     // Inventory overlay floats above everything.
