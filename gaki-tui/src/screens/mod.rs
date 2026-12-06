@@ -4,6 +4,7 @@
 
 pub mod account;
 pub mod achievements;
+pub mod actions;
 #[cfg(feature = "versioning")]
 pub mod branches;
 #[cfg(any(feature = "install", feature = "social"))]

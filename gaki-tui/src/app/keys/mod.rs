@@ -1,6 +1,5 @@
 //! Key handling for the library window, split by screen.
 
-mod actions;
 mod browse;
 mod login;
 mod overlays;

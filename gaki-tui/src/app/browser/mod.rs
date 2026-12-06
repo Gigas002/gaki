@@ -5,7 +5,6 @@
 //!
 //! The state lives in [`Browser`]; each submodule holds one view's methods.
 
-mod actions;
 #[cfg(feature = "social")]
 mod chat;
 #[cfg(feature = "cloud")]
@@ -41,7 +40,7 @@ mod versions;
 #[cfg(feature = "workshop")]
 pub mod workshop;
 
-pub use actions::{Action, ActionRow};
+pub use crate::screens::actions::{Action, ActionRow};
 #[cfg(feature = "install")]
 pub use install::InstallPhase;
 pub use library::{Badge, Counts, Filter, Sort, View, badge};
@@ -415,7 +414,7 @@ pub struct Browser {
     /// The live filter query typed into the Actions menu (empty = show all).
     pub actions_filter: String,
     /// The app id the Actions menu was opened for.
-    actions_app_id: i32,
+    pub(crate) actions_app_id: i32,
 
     // --- Versions & pinning overlay ---
     /// Whether the versions/pinning overlay is open.

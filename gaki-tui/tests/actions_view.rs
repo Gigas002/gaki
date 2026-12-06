@@ -158,7 +158,8 @@ fn actions_menu_renders_categories() {
     let mut browser = Browser::new(vec![game(1, "Alpha", true)]);
     browser.open_actions();
     let text = render(70, 30, |f| {
-        f.render_widget(ui::actions::actions(&browser), Rect::new(0, 0, 70, 30));
+        let vm = gaki_tui::screens::actions::view_model::build(&browser);
+        gaki_tui::screens::actions::view::draw(f, Rect::new(0, 0, 70, 30), &vm);
     });
     assert!(text.contains("Actions"), "menu title renders");
     assert!(text.contains("Alpha"), "menu title names the game");

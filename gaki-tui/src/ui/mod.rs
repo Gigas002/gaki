@@ -3,7 +3,6 @@
 //! submodules are one element each: pure builders that render from the app
 //! state plus the shared [`crate::ui::theme`].
 
-pub mod actions;
 #[cfg(feature = "art")]
 pub mod artwork;
 #[cfg(feature = "social")]

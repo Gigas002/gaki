@@ -4,7 +4,7 @@
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::{Flow, actions, overlays, shared};
+use super::{Flow, overlays, shared};
 #[cfg(feature = "inventory")]
 use crate::app::SensitiveView;
 use crate::app::browser::{Filter, Link};
@@ -17,7 +17,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<Flow> {
     // it again if it fails too).
     lib.browser.notice = None;
     if lib.browser.show_actions {
-        actions::key(lib, key)?;
+        crate::screens::actions::key(lib, key)?;
     } else if !overlays::key(lib, key)? {
         return base(lib, key);
     }

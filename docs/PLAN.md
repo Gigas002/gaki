@@ -2522,8 +2522,9 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       market, launch options, running, account, wallet, DLC, branches, the yes/no
       prompts (`confirm`) and the move, relink and import prompts (`relocate`, whose
       state stays with the disk job in `app::browser::relocate`), "Play as…", Proton
-      runtimes and the install location picker (its state stays in
-      `app::browser::install`) split into state and keys,
+      runtimes, the install location picker (its state stays in
+      `app::browser::install`) and the Actions menu (its keys take the whole
+      `Library`) split into state and keys,
       `view_model::build` and `view::draw`, each with its sketch and both layers'
       tests. TUI golden identical at all three levels.
 - [ ] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens

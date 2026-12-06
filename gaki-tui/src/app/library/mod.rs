@@ -27,16 +27,16 @@ fn settled(last_input_at: Instant, now: Instant) -> bool {
 }
 
 /// Everything the library window's loop works on.
-pub(super) struct Library {
-    pub(super) app: App,
-    pub(super) config: Config,
-    pub(super) browser: Browser,
-    pub(super) client: Client,
+pub(crate) struct Library {
+    pub(crate) app: App,
+    pub(crate) config: Config,
+    pub(crate) browser: Browser,
+    pub(crate) client: Client,
     /// The browser was seeded from the cached library, so the first session
     /// check can skip a reload.
-    pub(super) cached: bool,
+    pub(crate) cached: bool,
     /// Clear the terminal before the next frame (after a screen change).
-    pub(super) clear_screen: bool,
+    pub(crate) clear_screen: bool,
     artwork: Artwork,
     marquee: Marquee,
     last_input_at: Instant,

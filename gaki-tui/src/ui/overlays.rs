@@ -136,7 +136,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_actions {
         let area = ui::centered_rect(60, 78, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::actions::actions(browser), area);
+        crate::screens::actions::view::draw(
+            frame,
+            area,
+            &crate::screens::actions::view_model::build(browser),
+        );
     }
 
     // Versions & pinning overlay floats above everything.

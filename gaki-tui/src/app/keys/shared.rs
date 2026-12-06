@@ -24,7 +24,7 @@ pub(crate) fn install(browser: &mut Browser, client: &Client, game: &Game) -> Ap
 /// Pause an in-flight install, or resume a paused one into the library it
 /// started in. The download stays on disk, so it picks up where it stopped.
 #[cfg(feature = "install")]
-pub(super) fn pause_or_resume(browser: &mut Browser, client: &Client, game: &Game) -> AppResult {
+pub(crate) fn pause_or_resume(browser: &mut Browser, client: &Client, game: &Game) -> AppResult {
     match browser.install_phase(game) {
         InstallPhase::Active => browser.pause_install(game.id),
         InstallPhase::Paused => {
@@ -39,14 +39,14 @@ pub(super) fn pause_or_resume(browser: &mut Browser, client: &Client, game: &Gam
 
 /// Cancel an in-flight or paused install.
 #[cfg(feature = "install")]
-pub(super) fn cancel_install(browser: &mut Browser, game: &Game) {
+pub(crate) fn cancel_install(browser: &mut Browser, game: &Game) {
     if browser.install_phase(game) != InstallPhase::Idle {
         browser.stop_install(game.id);
     }
 }
 
 /// Add `game` to the favourites, or take it out.
-pub(super) fn toggle_favourite(
+pub(crate) fn toggle_favourite(
     browser: &mut Browser,
     config: &mut Config,
     game: &Game,
@@ -57,14 +57,14 @@ pub(super) fn toggle_favourite(
 }
 
 /// Hide `game` from the library.
-pub(super) fn hide(browser: &mut Browser, config: &mut Config, game: &Game) -> AppResult {
+pub(crate) fn hide(browser: &mut Browser, config: &mut Config, game: &Game) -> AppResult {
     marks::hide(config, game.id)?;
     browser.refresh();
     Ok(())
 }
 
 /// Reload the library from Steam, skipping the cache.
-pub(super) fn reload(app: &mut App, client: &Client, cached: &mut bool) -> AppResult {
+pub(crate) fn reload(app: &mut App, client: &Client, cached: &mut bool) -> AppResult {
     *cached = false;
     app.mode = Mode::Loading;
     client.restart()?;
