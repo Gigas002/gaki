@@ -44,14 +44,18 @@ pub enum Request {
 /// The worker's answer to one [`Request`].
 #[derive(Debug)]
 pub enum Response {
+    /// The session's health.
     SessionStatus(SessionStatus),
+    /// The result of restoring the session.
     Restored(Result<SessionStatus>),
 }
 
 /// A [`Response`] tagged with the [`Ticket`] of the request it answers.
 #[derive(Debug)]
 pub struct Reply {
+    /// The request's ticket.
     pub ticket: Ticket,
+    /// The answer.
     pub response: Response,
 }
 

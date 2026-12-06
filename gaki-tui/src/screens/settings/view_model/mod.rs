@@ -31,29 +31,41 @@ pub struct SettingsVm {
 pub enum Body {
     /// Every key; the view shows the rows around `selected` that fit.
     Settings {
+        /// A row per key.
         rows: Vec<Vec<Seg>>,
+        /// The highlighted row.
         selected: usize,
+        /// The keys' hints.
         footer: Vec<Vec<Seg>>,
     },
     /// The profiles, or `None` while they load.
     Profiles {
+        /// The profiles.
         profiles: Option<Profiles>,
+        /// The keys' hints.
         footer: Vec<Vec<Seg>>,
     },
     /// The findings, scrolled.
     Check {
+        /// The findings.
         lines: Vec<Vec<Seg>>,
+        /// The scroll, in rows.
         scroll: u16,
+        /// The keys' hints.
         footer: Vec<Vec<Seg>>,
     },
     /// What a clean would delete.
     Clean {
+        /// What would be deleted.
         lines: Vec<Vec<Seg>>,
+        /// The keys' hints.
         footer: Vec<Vec<Seg>>,
     },
     /// The daemons, or `None` while the process list is read.
     Daemons {
+        /// The daemons.
         daemons: Option<Daemons>,
+        /// The keys' hints.
         footer: Vec<Vec<Seg>>,
     },
 }
@@ -66,9 +78,13 @@ pub enum Profiles {
     /// The names on the left (the view shows those around `selected`), the detail on
     /// the right, scrolled.
     Ready {
+        /// A line per profile.
         names: Vec<Vec<Seg>>,
+        /// The highlighted one.
         selected: usize,
+        /// The right side.
         detail: Detail,
+        /// The right side's scroll, in rows.
         scroll: u16,
     },
 }
@@ -86,8 +102,11 @@ pub enum Detail {
 /// column at the view's width), and the profile's issues.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Editor {
+    /// The heading.
     pub head: Vec<Vec<Seg>>,
+    /// The fields.
     pub fields: Vec<EditorField>,
+    /// What is wrong with the profile.
     pub issues: Vec<Vec<Seg>>,
 }
 
@@ -110,9 +129,13 @@ pub enum Daemons {
     /// A column header, the rows (the view shows those around `selected`), and the
     /// highlighted daemon's command.
     Rows {
+        /// The column header.
         header: Vec<Seg>,
+        /// A row per daemon.
         rows: Vec<Vec<Seg>>,
+        /// The highlighted row.
         selected: usize,
+        /// The highlighted daemon's command, wrapped.
         command: Option<Vec<Vec<Seg>>>,
     },
 }

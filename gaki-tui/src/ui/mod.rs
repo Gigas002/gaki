@@ -17,7 +17,9 @@ use crate::utils::image::ImgBuf;
 /// The art loaded for the highlighted game, if any.
 #[derive(Clone, Copy, Default)]
 pub struct Art<'a> {
+    /// The background (the wide header).
     pub background: Option<&'a ImgBuf>,
+    /// The cover.
     pub cover: Option<&'a ImgBuf>,
 }
 

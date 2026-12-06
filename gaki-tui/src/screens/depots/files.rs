@@ -23,16 +23,20 @@ pub enum FilesInput {
 
 /// The file view's state.
 pub struct FilesView {
+    /// The depot.
     pub depot_id: u32,
+    /// Its name.
     pub depot_name: String,
     /// Branch whose current manifest is shown.
     pub branch: String,
+    /// The manifest's files, loading or loaded.
     pub listing: Load<DepotFiles>,
     /// Filter text: a glob when it has `*` or `?`, else a substring
     /// (case-insensitive either way).
     pub filter: String,
     /// Highlighted row, an index into [`FilesView::visible`].
     pub selected: usize,
+    /// The open prompt.
     pub input: Option<FilesInput>,
     /// A one-line message (a refused download, say).
     pub status: String,

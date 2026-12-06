@@ -30,6 +30,7 @@ use crate::screens::{common, own};
 pub struct DepotsView {
     /// The game the overlay was opened for.
     pub app_id: i32,
+    /// The depots, loading or loaded.
     pub list: Load<Vec<steam::Depot>>,
     /// Highlighted depot.
     pub selected: usize,

@@ -30,14 +30,20 @@ use crate::screens::{common, own};
 /// The overlay's sections, in Tab order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
+    /// The price, by region.
     Price,
+    /// Players in game now.
     Players,
+    /// The game's news.
     News,
+    /// Its reviews, and yours.
     Reviews,
+    /// Games like it.
     Similar,
 }
 
 impl Section {
+    /// The sections, in Tab order.
     pub const ALL: [Section; 5] = [
         Section::Price,
         Section::Players,
@@ -46,6 +52,7 @@ impl Section {
         Section::Similar,
     ];
 
+    /// The section's title.
     pub fn label(self) -> &'static str {
         match self {
             Section::Price => "Price",
@@ -70,8 +77,11 @@ impl Section {
 
 /// The Store overlay's state.
 pub struct StoreView {
+    /// The game.
     pub app_id: i32,
+    /// Its name.
     pub name: String,
+    /// The section shown.
     pub section: Section,
     /// Top line of the section body.
     pub scroll: u16,
@@ -83,9 +93,13 @@ pub struct StoreView {
     pub regions: Vec<String>,
     /// The regions prompt (`r` in Price), when open.
     pub regions_input: Option<String>,
+    /// The prices, once asked for.
     pub price: Option<Load<Prices>>,
+    /// The player count, once asked for.
     pub players: Option<Load<i32>>,
+    /// The news, once asked for.
     pub news: Option<Load<Vec<NewsItem>>>,
+    /// The reviews' first page, once asked for.
     pub reviews: Option<Load<ReviewPage>>,
     /// Your review, loaded with the Reviews section.
     pub mine: Option<Load<Option<OwnReview>>>,
@@ -95,28 +109,36 @@ pub struct StoreView {
     pub posting: Option<Load<ReviewWritten>>,
     /// The last review action's result.
     pub review_status: String,
+    /// The similar games, once asked for.
     pub similar: Option<Load<Listing>>,
 }
 
 /// The review composer: the draft, and whether it waits for the y/n.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReviewComposer {
+    /// The review being written.
     pub draft: ReviewDraft,
     /// It replaces your review.
     pub replaces: bool,
+    /// It waits for the y/n to post.
     pub confirming: bool,
 }
 
 /// A composer toggle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReviewToggle {
+    /// Recommended or not.
     Verdict,
+    /// Public or friends only.
     Visibility,
+    /// Received the game for free.
     Free,
+    /// Comments turned off.
     Comments,
 }
 
 impl StoreView {
+    /// The overlay for `app_id`, on Price, comparing `regions`.
     pub fn new(app_id: i32, name: String, regions: Vec<String>) -> Self {
         Self {
             app_id,
@@ -235,6 +257,7 @@ impl Browser {
         self.store = Some(view);
     }
 
+    /// Close the Store overlay.
     pub fn close_store(&mut self) {
         self.store = None;
     }
@@ -266,24 +289,28 @@ impl Browser {
         }
     }
 
+    /// Whether the regions prompt is open.
     pub fn store_input_open(&self) -> bool {
         self.store
             .as_ref()
             .is_some_and(|v| v.regions_input.is_some())
     }
 
+    /// Type `c` into the regions prompt.
     pub fn store_input_push(&mut self, c: char) {
         if let Some(text) = self.store.as_mut().and_then(|v| v.regions_input.as_mut()) {
             text.push(c);
         }
     }
 
+    /// Delete the regions prompt's last character.
     pub fn store_input_pop(&mut self) {
         if let Some(text) = self.store.as_mut().and_then(|v| v.regions_input.as_mut()) {
             text.pop();
         }
     }
 
+    /// Close the regions prompt without saving.
     pub fn cancel_store_input(&mut self) {
         if let Some(view) = &mut self.store {
             view.regions_input = None;
@@ -343,10 +370,12 @@ impl Browser {
         });
     }
 
+    /// Whether the review composer is open.
     pub fn review_composer_open(&self) -> bool {
         self.store.as_ref().is_some_and(|v| v.composer.is_some())
     }
 
+    /// Whether the composer waits for the y/n to post.
     pub fn review_confirming(&self) -> bool {
         self.store
             .as_ref()
@@ -370,12 +399,14 @@ impl Browser {
         }
     }
 
+    /// Delete the draft's last character.
     pub fn review_pop(&mut self) {
         if let Some(draft) = self.review_draft() {
             draft.text.pop();
         }
     }
 
+    /// Flip one of the draft's toggles.
     pub fn review_toggle(&mut self, toggle: ReviewToggle) {
         if let Some(draft) = self.review_draft() {
             let flag = match toggle {

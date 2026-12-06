@@ -44,54 +44,86 @@ use crate::app::browser::InstallPhase;
 /// through `app::keys::shared`), so the two never drift apart.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Action {
+    /// Play.
     Play,
+    /// Play as… (launch target).
     PlayAs,
+    /// Install.
     #[cfg(feature = "install")]
     Install,
+    /// Pause / resume install.
     #[cfg(feature = "install")]
     PauseResume,
+    /// Cancel install.
     #[cfg(feature = "install")]
     CancelInstall,
+    /// Update.
     #[cfg(feature = "install")]
     Update,
+    /// Verify files.
     #[cfg(feature = "install")]
     Verify,
+    /// Pre-cache shaders.
     #[cfg(feature = "install")]
     PrecacheShaders,
+    /// Uninstall.
     #[cfg(feature = "install")]
     Uninstall,
+    /// Versions & pinning.
     #[cfg(feature = "versioning")]
     Versions,
+    /// Beta branches.
     #[cfg(feature = "versioning")]
     Branches,
+    /// Game settings.
     GameSettings,
+    /// Proton runtimes.
     Proton,
+    /// Launch options.
     LaunchOptions,
+    /// DLC.
     Dlc,
+    /// Workshop.
     #[cfg(feature = "workshop")]
     Workshop,
+    /// Cloud saves.
     #[cfg(feature = "cloud")]
     Cloud,
+    /// Achievements.
     Achievements,
+    /// Depots.
     Depots,
+    /// Inventory.
     #[cfg(feature = "inventory")]
     Inventory,
+    /// Move install.
     #[cfg(feature = "install")]
     Move,
+    /// Relink install.
     #[cfg(feature = "install")]
     Relink,
+    /// Import install.
     #[cfg(feature = "install")]
     Import,
+    /// Collections.
     #[cfg(feature = "collections")]
     Collections,
+    /// Store: price, players, news, reviews, similar.
     #[cfg(feature = "store")]
     Store,
+    /// Game info: details, DRM and files checks, save artwork.
     GameInfo,
+    /// Steam store page.
     SteamPage,
+    /// ProtonDB page.
     ProtonDb,
+    /// Proton issues on GitHub.
     ProtonIssues,
+    /// SteamDB page.
     SteamDb,
+    /// Toggle favourite.
     Favourite,
+    /// Hide game.
     Hide,
 }
 
@@ -99,8 +131,11 @@ pub enum Action {
 /// sits under, and its human label. [`ActionRow::key`] is the library key
 /// that also triggers it.
 pub struct ActionRow {
+    /// The action.
     pub action: Action,
+    /// The category it is listed under.
     pub category: &'static str,
+    /// Its label.
     pub label: &'static str,
 }
 
@@ -416,6 +451,7 @@ impl Browser {
         self.actions_index = 0;
     }
 
+    /// Highlight the next action, wrapping around.
     pub fn actions_next(&mut self) {
         let n = self.filtered_actions().len();
         if n == 0 {
@@ -425,6 +461,7 @@ impl Browser {
         self.actions_index = (self.actions_index + 1) % n;
     }
 
+    /// Highlight the previous action, wrapping around.
     pub fn actions_previous(&mut self) {
         let n = self.filtered_actions().len();
         if n == 0 {

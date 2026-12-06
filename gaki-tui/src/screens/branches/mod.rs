@@ -48,6 +48,7 @@ impl Browser {
         self.branches.get(self.branch_index)
     }
 
+    /// Highlight the next branch, wrapping around.
     pub fn branch_next(&mut self) {
         if self.branches.is_empty() {
             self.branch_index = 0;
@@ -56,6 +57,7 @@ impl Browser {
         self.branch_index = (self.branch_index + 1) % self.branches.len();
     }
 
+    /// Highlight the previous branch, wrapping around.
     pub fn branch_previous(&mut self) {
         if self.branches.is_empty() {
             self.branch_index = 0;

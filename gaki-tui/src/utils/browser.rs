@@ -3,6 +3,7 @@
 use crate::utils::error::TuiError;
 use std::process::{Command, Stdio};
 
+/// Open `url` in the default browser; refuses anything but a web address.
 pub fn open(url: &str) -> Result<(), TuiError> {
     if !libgaki::core::steam_urls::is_web_url(url) {
         return Err(TuiError::Problem(format!("not a web address: {url}")));

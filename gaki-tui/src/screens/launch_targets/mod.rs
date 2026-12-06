@@ -44,6 +44,7 @@ impl Browser {
         self.show_launch_targets = true;
     }
 
+    /// Close the Launch options overlay.
     pub fn close_launch_targets(&mut self) {
         self.show_launch_targets = false;
         self.launch_targets.clear();
@@ -51,12 +52,14 @@ impl Browser {
         self.launch_targets_status.clear();
     }
 
+    /// Highlight the next target, wrapping around.
     pub fn launch_targets_next(&mut self) {
         if !self.launch_targets.is_empty() {
             self.launch_targets_index = (self.launch_targets_index + 1) % self.launch_targets.len();
         }
     }
 
+    /// Highlight the previous target, wrapping around.
     pub fn launch_targets_previous(&mut self) {
         if !self.launch_targets.is_empty() {
             self.launch_targets_index = if self.launch_targets_index == 0 {

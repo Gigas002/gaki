@@ -119,15 +119,22 @@ pub(crate) fn parse_env(text: &str) -> Result<BTreeMap<String, String>, String> 
 /// The overlay's rows, in order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GameConfigRow {
+    /// The profile to run with.
     Profile,
+    /// Which build to run.
     Platform,
+    /// The Steam integration.
     Steam,
+    /// The game's arguments.
     Args,
+    /// Its environment variables.
     Env,
+    /// Its shader cache.
     ShaderCache,
 }
 
 impl GameConfigRow {
+    /// The rows, in order.
     pub const ALL: [Self; 6] = [
         Self::Profile,
         Self::Platform,
@@ -137,6 +144,7 @@ impl GameConfigRow {
         Self::ShaderCache,
     ];
 
+    /// The row's label.
     pub fn label(self) -> &'static str {
         match self {
             Self::Profile => "Profile",
@@ -173,6 +181,7 @@ impl Browser {
         self.show_game_config = true;
     }
 
+    /// Close the Game settings overlay.
     pub fn close_game_config(&mut self) {
         self.show_game_config = false;
         self.game_config = None;
@@ -180,10 +189,12 @@ impl Browser {
         self.game_config_input = None;
     }
 
+    /// Highlight the next row, wrapping around.
     pub fn game_config_next(&mut self) {
         self.game_config_index = (self.game_config_index + 1) % Self::GAME_CONFIG_ROWS;
     }
 
+    /// Highlight the previous row, wrapping around.
     pub fn game_config_previous(&mut self) {
         self.game_config_index = if self.game_config_index == 0 {
             Self::GAME_CONFIG_ROWS - 1
@@ -248,18 +259,21 @@ impl Browser {
         self.refresh_game_config();
     }
 
+    /// Type `c` into the prompt.
     pub fn game_config_input_push(&mut self, c: char) {
         if let Some(input) = &mut self.game_config_input {
             input.push(c);
         }
     }
 
+    /// Delete the prompt's last character.
     pub fn game_config_input_pop(&mut self) {
         if let Some(input) = &mut self.game_config_input {
             input.pop();
         }
     }
 
+    /// Close the prompt without saving.
     pub fn game_config_input_cancel(&mut self) {
         self.game_config_input = None;
     }

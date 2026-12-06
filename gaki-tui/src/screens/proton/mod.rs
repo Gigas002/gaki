@@ -92,6 +92,7 @@ impl Browser {
         self.protons.get(self.proton_index)
     }
 
+    /// Highlight the next runtime, wrapping around.
     pub fn proton_next(&mut self) {
         if self.protons.is_empty() {
             self.proton_index = 0;
@@ -100,6 +101,7 @@ impl Browser {
         self.proton_index = (self.proton_index + 1) % self.protons.len();
     }
 
+    /// Highlight the previous runtime, wrapping around.
     pub fn proton_previous(&mut self) {
         if self.protons.is_empty() {
             self.proton_index = 0;

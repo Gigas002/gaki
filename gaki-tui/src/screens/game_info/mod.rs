@@ -33,15 +33,20 @@ use crate::utils::xdg;
 /// The overlay's tabs.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum InfoTab {
+    /// The store's record.
     #[default]
     Details,
+    /// The DRM and files checks.
     Checks,
+    /// Saving the artwork.
     Artwork,
 }
 
 impl InfoTab {
+    /// The tabs, in order.
     pub const ALL: [InfoTab; 3] = [InfoTab::Details, InfoTab::Checks, InfoTab::Artwork];
 
+    /// The tab's title.
     pub fn label(self) -> &'static str {
         match self {
             InfoTab::Details => "Details",
@@ -63,20 +68,26 @@ impl InfoTab {
 
 /// The overlay's state.
 pub struct GameInfoView {
+    /// The game.
     pub app_id: i32,
+    /// Its name.
     pub name: String,
+    /// The tab shown.
     pub tab: InfoTab,
     /// The shown tab's scroll, in rows.
     pub scroll: u16,
+    /// The store's record, loading or loaded.
     pub details: Load<steam::GameInfo>,
     /// Run the first time Checks is shown, and on `r`.
     pub drm: Option<Load<steam::DrmResult>>,
+    /// The files check, run with the DRM check.
     #[cfg(feature = "install")]
     pub files: Option<Load<steam::FilesCheck>>,
     /// Where `s` saves the artwork.
     pub save_dir: String,
     /// The folder prompt's text while editing it (`o`).
     pub dir_input: Option<String>,
+    /// The artwork being saved, or what saving did.
     pub saving: Option<Load<Vec<steam::SavedImage>>>,
 }
 
@@ -116,6 +127,7 @@ impl Browser {
         self.game_info = Some(view);
     }
 
+    /// Close the Game info overlay.
     pub fn close_game_info(&mut self) {
         self.game_info = None;
     }
@@ -132,6 +144,7 @@ impl Browser {
         }
     }
 
+    /// Scroll the shown tab by `delta` rows.
     pub fn game_info_scroll(&mut self, delta: i16) {
         if let Some(view) = &mut self.game_info {
             view.scroll = view.scroll.saturating_add_signed(delta);
@@ -154,24 +167,28 @@ impl Browser {
         }
     }
 
+    /// Type `c` into the folder prompt.
     pub fn artwork_dir_push(&mut self, c: char) {
         if let Some(text) = self.game_info.as_mut().and_then(|v| v.dir_input.as_mut()) {
             text.push(c);
         }
     }
 
+    /// Delete the folder prompt's last character.
     pub fn artwork_dir_pop(&mut self) {
         if let Some(text) = self.game_info.as_mut().and_then(|v| v.dir_input.as_mut()) {
             text.pop();
         }
     }
 
+    /// Close the folder prompt without saving.
     pub fn cancel_artwork_dir(&mut self) {
         if let Some(view) = &mut self.game_info {
             view.dir_input = None;
         }
     }
 
+    /// `Enter` in the folder prompt: save there from now on; empty text keeps the folder.
     pub fn commit_artwork_dir(&mut self) {
         if let Some(view) = &mut self.game_info
             && let Some(text) = view.dir_input.take()

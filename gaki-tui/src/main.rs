@@ -1,3 +1,5 @@
+//! `gaki-tui`: parses the arguments, resolves the settings and runs the TUI.
+
 use std::process::ExitCode;
 
 use clap::Parser;

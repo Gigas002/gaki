@@ -19,6 +19,7 @@ mod tests;
 pub struct Props {
     /// `<filter> (<count>)`.
     pub title: String,
+    /// A row per game.
     pub rows: Vec<GameRow>,
     /// The highlighted row, which marquees its name.
     pub selected: Option<usize>,
@@ -27,7 +28,9 @@ pub struct Props {
 /// One game's row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameRow {
+    /// The status badge.
     pub badge: Badge,
+    /// The name.
     pub name: String,
     /// Updates and failures stand out; games not installed are muted.
     pub name_tone: Tone,
@@ -36,7 +39,9 @@ pub struct GameRow {
 /// What a game's status badge should look like.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Badge {
+    /// The glyph.
     pub glyph: &'static str,
+    /// Its colour.
     pub tone: Tone,
     /// Short trailing note (e.g. a download percentage or "update").
     pub note: Option<String>,

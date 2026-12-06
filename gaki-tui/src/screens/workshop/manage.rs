@@ -22,6 +22,7 @@ pub struct WorkshopJob {
 }
 
 impl WorkshopJob {
+    /// The job's progress, as its last line.
     pub fn progress_line(&self) -> String {
         self.progress
             .lock()
@@ -33,13 +34,16 @@ impl WorkshopJob {
 /// An uninstall waiting for its y/n.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UninstallConfirm {
+    /// The item.
     pub id: u64,
+    /// Its title.
     pub title: String,
 }
 
 /// The comment being written in the comments sub-pane.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct CommentDraft {
+    /// The text.
     pub text: String,
     /// Enter was pressed; waiting for y/n.
     pub confirming: bool,
@@ -52,16 +56,20 @@ pub struct WorkshopTasks {
     pub list: Option<Load<Vec<steam::WorkshopItem>>>,
     /// Why the list couldn't load.
     pub list_error: Option<String>,
+    /// The item job running.
     pub job: Option<WorkshopJob>,
     /// The last finished job's result, or why an action was refused.
     pub message: String,
+    /// The uninstall waiting for its y/n.
     pub confirm: Option<UninstallConfirm>,
+    /// The comment being written.
     pub comment: Option<CommentDraft>,
     /// A comment being posted.
     pub posting: Option<Load<u64>>,
 }
 
 impl WorkshopTasks {
+    /// Whether the status list is loading.
     pub fn is_loading(&self) -> bool {
         self.list.as_ref().is_some_and(Load::is_loading)
     }
@@ -172,6 +180,7 @@ impl Browser {
         self.workshop_tasks.confirm = Some(UninstallConfirm { id, title });
     }
 
+    /// Whether an uninstall waits for its y/n.
     pub fn workshop_confirm_open(&self) -> bool {
         self.workshop_tasks.confirm.is_some()
     }
@@ -205,10 +214,12 @@ impl Browser {
         self.workshop_tasks.comment = Some(CommentDraft::default());
     }
 
+    /// Whether the comment prompt is open.
     pub fn workshop_comment_open(&self) -> bool {
         self.workshop_tasks.comment.is_some()
     }
 
+    /// Type `c` into the comment.
     pub fn workshop_comment_push(&mut self, c: char) {
         if let Some(draft) = &mut self.workshop_tasks.comment
             && !draft.confirming
@@ -217,6 +228,7 @@ impl Browser {
         }
     }
 
+    /// Delete the comment's last character.
     pub fn workshop_comment_pop(&mut self) {
         if let Some(draft) = &mut self.workshop_tasks.comment
             && !draft.confirming
@@ -225,6 +237,7 @@ impl Browser {
         }
     }
 
+    /// Drop the comment.
     pub fn cancel_workshop_comment(&mut self) {
         self.workshop_tasks.comment = None;
     }

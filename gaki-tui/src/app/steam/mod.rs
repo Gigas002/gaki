@@ -16,24 +16,35 @@ use gaki_app::config::{Change, GameEntryChange};
 /// Session health.
 #[derive(Debug, Clone)]
 pub struct SessionHealth {
+    /// A session is signed in.
     pub logged_in: bool,
+    /// Its account name.
     pub account: Option<String>,
+    /// Its Steam ID.
     pub steam_id: Option<u64>,
+    /// Whether a daemon holds the session; the TUI, which runs it in-process, sets it false.
     pub daemon: bool,
 }
 
 /// The logged-in Steam account.
 #[derive(Debug, Clone)]
 pub struct Account {
+    /// The Steam ID.
     pub steam_id: u64,
+    /// The account name.
     pub account_name: String,
     /// Steam persona / display name (e.g. "Gabe"); `None` when it can't
     /// be resolved.
     pub persona_name: Option<String>,
+    /// The country Steam places the account in.
     pub country: String,
+    /// The email address.
     pub email: String,
+    /// Whether the email address is confirmed.
     pub email_validated: bool,
+    /// Machines Steam Guard has authorised.
     pub authed_machines: u32,
+    /// VAC bans on the account.
     pub vac_bans: u32,
 }
 
@@ -64,25 +75,40 @@ pub struct Wallet {
 /// A library entry's artwork URLs.
 #[derive(Debug, Clone, Default)]
 pub struct ArtworkUrls {
+    /// The header image.
     pub header: Option<String>,
+    /// The capsule (cover) image.
     pub capsule: Option<String>,
+    /// The hero (background) image.
     pub hero: Option<String>,
+    /// The logo.
     pub logo: Option<String>,
 }
 
 /// One library entry: a `LibraryGame` plus its artwork and store URLs.
 #[derive(Debug, Clone)]
 pub struct LibraryGame {
+    /// The app ID.
     pub app_id: u32,
+    /// The game's name.
     pub name: String,
+    /// Whether it is installed.
     pub is_installed: bool,
+    /// Where it is installed.
     pub install_path: Option<String>,
+    /// Steam has a newer build.
     pub update_available: bool,
+    /// The account owns it.
     pub is_owned: bool,
+    /// It is borrowed through Family Sharing.
     pub is_family_shared: bool,
+    /// The platform installed (`windows`, `linux`).
     pub platform: Option<String>,
+    /// The branch installed.
     pub active_branch: Option<String>,
+    /// Its artwork.
     pub assets: Option<ArtworkUrls>,
+    /// Its store page.
     pub store_url: Option<String>,
     /// Total minutes played; `None` for games not licensed to this account.
     pub playtime_minutes: Option<u32>,
@@ -97,27 +123,39 @@ pub struct LibraryGame {
 /// One Steam Cloud file of a game.
 #[derive(Debug, Clone, Default)]
 pub struct CloudFile {
+    /// The file's cloud name.
     pub filename: String,
+    /// Its size in bytes.
     pub size: u64,
+    /// When it was written (Unix seconds).
     pub timestamp: i64,
 }
 
 /// Store metadata; only the fields the TUI shows.
 #[derive(Debug, Clone, Default)]
 pub struct StoreInfo {
+    /// The app ID.
     pub app_id: u32,
+    /// Its name.
     pub name: String,
+    /// Its type (`game`, `dlc`, ...).
     pub app_type: String,
+    /// Its developers.
     pub developers: Vec<String>,
+    /// Its publishers.
     pub publishers: Vec<String>,
+    /// The store's short description.
     pub description: String,
+    /// The reviews' summary.
     pub reviews: Option<String>,
 }
 
 /// One achievement, with the user's unlock state and its global rarity.
 #[derive(Debug, Clone, Default)]
 pub struct Achievement {
+    /// Its name.
     pub name: String,
+    /// What it asks for.
     pub description: String,
     /// Whether the logged-in user has unlocked this achievement.
     pub unlocked: bool,
@@ -204,13 +242,17 @@ pub struct ChatMessage {
 /// One inventory item stack.
 #[derive(Debug, Clone, Default)]
 pub struct InventoryItem {
+    /// Its name.
     pub name: String,
+    /// Its market name.
     pub market_hash_name: String,
     /// Item type/category text (e.g. "Trading Card").
     pub item_type: String,
     /// Stack size for this item.
     pub amount: u64,
+    /// Whether it can be traded.
     pub tradable: bool,
+    /// Whether it can be sold on the market.
     pub marketable: bool,
 }
 
@@ -287,12 +329,17 @@ impl WorkshopComment {
 /// state lookup found nothing.
 #[derive(Debug, Clone)]
 pub struct Dlc {
+    /// The DLC's app ID.
     pub app_id: u32,
+    /// Its store name.
     pub name: Option<String>,
     // `None` when the best-effort `DlcState` lookup found nothing; helpers
     // expose a defaulted view.
+    /// Whether the account owns it.
     pub owned: Option<bool>,
+    /// Whether it is installed.
     pub installed: Option<bool>,
+    /// Whether it is turned off.
     pub disabled: Option<bool>,
 }
 
@@ -305,14 +352,17 @@ impl Dlc {
             .unwrap_or_else(|| format!("App {}", self.app_id))
     }
 
+    /// Owned; `false` when unknown.
     pub fn is_owned(&self) -> bool {
         self.owned.unwrap_or(false)
     }
 
+    /// Installed; `false` when unknown.
     pub fn is_installed(&self) -> bool {
         self.installed.unwrap_or(false)
     }
 
+    /// Turned off; `false` when unknown.
     pub fn is_disabled(&self) -> bool {
         self.disabled.unwrap_or(false)
     }
@@ -322,7 +372,9 @@ impl Dlc {
 /// (password-gated ones are filtered out server-side).
 #[derive(Debug, Clone, Default)]
 pub struct Branch {
+    /// The branch's name.
     pub name: String,
+    /// Its description.
     pub description: String,
     /// Whether this is the branch the install is currently tracking. The current
     /// branch list doesn't say, so it starts `false`; `Browser::open_branches`
@@ -333,11 +385,17 @@ pub struct Branch {
 /// One depot of a game.
 #[derive(Debug, Clone, Default)]
 pub struct Depot {
+    /// The depot's ID.
     pub id: u64,
+    /// Its name.
     pub name: String,
+    /// Its size.
     pub size: u64,
+    /// Its file count (0: libgaki doesn't fill it yet).
     pub file_count: u64,
+    /// Its OS and language.
     pub config: String,
+    /// Whether the account owns it (`None`: libgaki doesn't fill it yet).
     pub is_owned: Option<bool>,
 }
 
@@ -606,8 +664,11 @@ impl ProtonRuntime {
 /// One game gaki launched that is still running.
 #[derive(Debug, Clone, Default)]
 pub struct RunningGame {
+    /// The app.
     pub app_id: u32,
+    /// Its name.
     pub name: String,
+    /// The process gaki started for it.
     pub pid: u32,
 }
 
@@ -615,7 +676,9 @@ pub struct RunningGame {
 /// TUI shows and when it prompts for a Steam Guard code.
 #[derive(Debug, Clone, PartialEq)]
 pub enum LoginPhase {
+    /// Not signing in.
     Idle,
+    /// Connecting to Steam.
     Connecting,
     /// Login is blocked waiting for the user to approve it on their device, or
     /// to type a code (which may arrive next as `GuardCode`).
@@ -625,7 +688,9 @@ pub enum LoginPhase {
     GuardCode(String),
     /// Approval must happen in the Steam Mobile app (no typed code).
     DeviceConfirmation,
+    /// Signed in.
     Success,
+    /// Signing in failed, with why.
     Failed(String),
 }
 
@@ -735,12 +800,15 @@ pub fn settings_set(key: &str, value: Option<&str>) -> Result<(), TuiError> {
 /// A profile as the Settings Profiles tab shows it.
 #[derive(Debug, Clone)]
 pub struct ProfileRow {
+    /// The profile's name.
     pub name: String,
     /// Its file.
     pub path: String,
+    /// Whether it is `default_profile`.
     pub is_default: bool,
     /// The games whose `games.toml` entry names it, as `alias (id)` or `id`.
     pub games: Vec<String>,
+    /// What is wrong with it.
     pub issues: Vec<String>,
     /// The profile as TOML, the way its file reads.
     pub toml: String,
@@ -754,8 +822,11 @@ pub struct ProfileRow {
 /// load.
 #[derive(Debug, Clone, Default)]
 pub struct Profiles {
+    /// The profiles' directory.
     pub dir: String,
+    /// The profiles.
     pub rows: Vec<ProfileRow>,
+    /// The files that didn't load, with why.
     pub errors: Vec<String>,
 }
 
@@ -788,6 +859,7 @@ pub struct CheckFinding {
     /// An error (a file that didn't load, or an invalid setting), not a
     /// warning.
     pub error: bool,
+    /// What was found.
     pub text: String,
 }
 
@@ -823,7 +895,9 @@ pub fn stop_daemons(pids: &[u32]) -> usize {
 /// A copy of a game that another library's copy supersedes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StaleCopy {
+    /// The copy's directory.
     pub path: std::path::PathBuf,
+    /// When Steam last wrote it (Unix seconds).
     pub last_updated: u64,
     /// Bytes on disk.
     pub size: u64,
@@ -833,10 +907,15 @@ pub struct StaleCopy {
 /// the ones that can go (`gaki-cli duplicates`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DuplicateRow {
+    /// The app.
     pub app_id: u32,
+    /// Its name.
     pub name: String,
+    /// The copy gaki uses.
     pub keep: std::path::PathBuf,
+    /// When Steam last wrote that copy (Unix seconds).
     pub keep_updated: u64,
+    /// The other copies.
     pub stale: Vec<StaleCopy>,
 }
 
@@ -1068,6 +1147,7 @@ pub fn fetch_library() -> Result<Vec<LibraryGame>, TuiError> {
 /// space on its drive.
 #[derive(Debug, Clone)]
 pub struct LibraryFolder {
+    /// The folder.
     pub path: String,
     /// Free bytes on the drive, if they could be determined.
     pub free_bytes: Option<u64>,
@@ -1140,8 +1220,11 @@ pub fn fetch_info(id: i32) -> Result<StoreInfo, TuiError> {
 /// its extended (storefront web) data, and how many DLC the game has.
 #[derive(Debug, Clone)]
 pub struct GameInfo {
+    /// The store's record.
     pub details: libgaki::steam_client::StoreAppInfo,
+    /// The extended (storefront web) data, when fetched.
     pub extended: Option<gaki_app::info::ExtendedInfo>,
+    /// How many DLC the game has.
     pub dlc_count: usize,
 }
 
@@ -1171,7 +1254,9 @@ pub fn game_info(id: i32) -> Result<GameInfo, TuiError> {
 /// One line of a check: whether it passed, and what it found.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CheckLine {
+    /// Whether the check passed.
     pub ok: bool,
+    /// What it found.
     pub text: String,
 }
 
@@ -1179,7 +1264,9 @@ pub struct CheckLine {
 /// encrypted app ticket.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DrmResult {
+    /// The ownership ticket.
     pub ownership: CheckLine,
+    /// The encrypted app ticket.
     pub encrypted: CheckLine,
 }
 
@@ -1230,14 +1317,19 @@ pub fn drm_check(id: i32) -> Result<DrmResult, TuiError> {
 #[cfg(feature = "install")]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FilesCheck {
+    /// Whether the game is installed with its files on disk.
     pub available: bool,
+    /// Where it is installed.
     pub install_path: Option<String>,
+    /// Whether its version is pinned.
     pub pinned: bool,
+    /// How many depots are pinned.
     pub pinned_depots: usize,
     /// The game's shader cache and its size in bytes, if it has one.
     pub shader_cache: Option<(String, u64)>,
 }
 
+/// `gaki-cli available` for game `id`.
 #[cfg(feature = "install")]
 pub fn files_check(id: i32) -> Result<FilesCheck, TuiError> {
     let a = in_process(gaki_app::install::availability(id as u32))?;
@@ -1255,7 +1347,9 @@ pub fn files_check(id: i32) -> Result<FilesCheck, TuiError> {
 /// What saving one artwork image did: its kind, and the file or the error.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SavedImage {
+    /// Which image (`header`, `capsule`, ...).
     pub kind: &'static str,
+    /// The file written, or why not.
     pub result: Result<String, String>,
 }
 
@@ -1324,10 +1418,13 @@ pub enum CloudResolve {
 #[cfg(feature = "cloud")]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CloudConflict {
+    /// The file's cloud name.
     pub filename: String,
+    /// The local copy's size.
     pub local_size: u64,
     /// Unix seconds.
     pub local_timestamp: u64,
+    /// The cloud copy's size.
     pub cloud_size: u64,
     /// Unix seconds.
     pub cloud_timestamp: u64,
@@ -1338,8 +1435,11 @@ pub struct CloudConflict {
 #[cfg(feature = "cloud")]
 #[derive(Clone, Debug, Default)]
 pub struct CloudSyncResult {
+    /// The saves that differ on both sides.
     pub conflicts: Vec<CloudConflict>,
+    /// What else went wrong, worst first.
     pub problem: Option<String>,
+    /// The game's cloud files afterwards.
     pub files: Vec<CloudFile>,
 }
 
@@ -2291,18 +2391,21 @@ pub struct InstallControl {
 }
 
 impl InstallControl {
+    /// A control that says `Running`.
     pub fn new() -> Self {
         Self {
             action: Arc::new(Mutex::new(InstallAction::Running)),
         }
     }
 
+    /// Set what the install should do.
     pub fn set(&self, action: InstallAction) {
         if let Ok(mut guard) = self.action.lock() {
             *guard = action;
         }
     }
 
+    /// What the install should do.
     pub fn get(&self) -> InstallAction {
         self.action
             .lock()
@@ -2447,8 +2550,11 @@ pub fn install(
 /// status cell and its control.
 #[cfg(feature = "install")]
 pub struct ResumeJob {
+    /// The app.
     pub app_id: i32,
+    /// Its status, which the job updates.
     pub status: Arc<Mutex<Option<GameStatus>>>,
+    /// Its pause and stop control.
     pub control: InstallControl,
 }
 
@@ -2768,10 +2874,15 @@ pub fn play(id: i32, status: Arc<Mutex<Option<GameStatus>>>) {
 /// of a `downgrade`.
 #[derive(Debug, Clone, Default)]
 pub struct DepotManifestInfo {
+    /// The depot.
     pub depot_id: u32,
+    /// Its name.
     pub depot_name: Option<String>,
+    /// The branch.
     pub branch: String,
+    /// The manifest current on it.
     pub manifest_id: u64,
+    /// The depot's size.
     pub size: u64,
 }
 
@@ -2779,10 +2890,15 @@ pub struct DepotManifestInfo {
 /// id (as text) to its pinned manifest.
 #[derive(Debug, Clone, Default)]
 pub struct PinState {
+    /// The app.
     pub app_id: u32,
+    /// Whether it is installed and can be launched.
     pub available: bool,
+    /// Where it is installed.
     pub install_path: Option<String>,
+    /// Whether its version is pinned.
     pub pinned: bool,
+    /// The pinned manifest of each depot.
     pub pinned_manifests: std::collections::BTreeMap<String, u64>,
 }
 
@@ -2790,8 +2906,11 @@ pub struct PinState {
 /// the manifest it was pinned to.
 #[derive(Debug, Clone, Default)]
 pub struct PinResult {
+    /// The app.
     pub app_id: u32,
+    /// Whether it is pinned now.
     pub pinned: bool,
+    /// The manifest each depot was pinned to.
     pub manifests: std::collections::BTreeMap<String, u64>,
 }
 
@@ -2799,9 +2918,13 @@ pub struct PinResult {
 /// `"dynamic"`; a dynamic one has no `app_ids` (Steam computes its members).
 #[derive(Debug, Clone, Default)]
 pub struct Collection {
+    /// Steam's ID for it.
     pub id: String,
+    /// Its name.
     pub name: String,
+    /// `built-in`, `static` or `dynamic`.
     pub kind: String,
+    /// Whether Steam computes its members.
     pub dynamic: bool,
     /// Member count (present on `list`).
     pub count: Option<u64>,
@@ -2812,6 +2935,7 @@ pub struct Collection {
 /// A game's `games.toml` settings, and what it launches with.
 #[derive(Debug, Clone, Default)]
 pub struct GameSettings {
+    /// The game.
     pub app_id: u32,
     /// The entry's `profile`; `None` uses `default_profile`.
     pub profile: Option<String>,
@@ -2862,12 +2986,19 @@ pub struct PlayOpts {
 /// `"build"`).
 #[derive(Debug, Clone, Default)]
 pub struct LaunchTarget {
+    /// The target's ID.
     pub id: String,
+    /// `linux` or `windows`.
     pub platform: String,
+    /// The Steam mode, for the Windows build.
     pub steam_mode: Option<String>,
+    /// Whether it can start now.
     pub available: bool,
+    /// Whether `play` picks it without flags.
     pub default: bool,
+    /// What it needs when it isn't available, like `build`.
     pub missing: Option<String>,
+    /// The `play` flags that pick it.
     pub flags: Vec<String>,
 }
 

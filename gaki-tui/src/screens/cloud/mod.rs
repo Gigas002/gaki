@@ -42,6 +42,7 @@ pub struct CloudState {
 }
 
 impl CloudState {
+    /// Whether a list or a sync is running.
     pub fn is_busy(&self) -> bool {
         self.sync.is_some() || self.list.as_ref().is_some_and(Load::is_loading)
     }

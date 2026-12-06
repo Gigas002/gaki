@@ -8,8 +8,11 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 /// character itself (`E` is not `e`) and by `BackTab`, so it isn't a flag.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Key {
+    /// The key.
     pub code: KeyCode,
+    /// Ctrl is held.
     pub ctrl: bool,
+    /// Alt is held.
     pub alt: bool,
 }
 
@@ -47,6 +50,7 @@ impl Key {
         }
     }
 
+    /// `Ctrl` with `c`.
     pub const fn ctrl(c: char) -> Self {
         Self {
             code: KeyCode::Char(c),

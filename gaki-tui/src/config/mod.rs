@@ -19,9 +19,11 @@ mod tests;
 /// call (which the list filter runs for every game, several times per keypress).
 static CACHE: RwLock<Option<Config>> = RwLock::new(None);
 
+/// `tui/config.toml`: the TUI's own settings.
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(default)]
 pub struct Config {
+    /// The account to sign in with at start; empty asks.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub default_user: String,
     /// Hidden and favourite games of builds without the `collections`
@@ -30,8 +32,10 @@ pub struct Config {
     /// lists aren't written.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub hidden_games: Vec<i32>,
+    /// Favourite games of builds without `collections`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub favorite_games: Vec<i32>,
+    /// The app types the library lists.
     pub allowed_games: Vec<GameType>,
     /// Check the installed games for updates in the background after the
     /// library loads.
@@ -85,6 +89,7 @@ impl Config {
         Config::new().unwrap_or_default()
     }
 
+    /// Write the file and make it the cached config.
     pub fn save(&self) -> Result<(), TuiError> {
         // Publish only persisted settings. A failed save must not make a toggle
         // appear successful in cached readers while the UI retains its old copy.

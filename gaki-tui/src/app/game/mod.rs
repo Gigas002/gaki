@@ -15,28 +15,46 @@ use crate::config::Config;
 
 use serde::{Deserialize, Serialize};
 
+/// What kind of app a library entry is; the list shows the types `allowed_games`
+/// names (by default `Game` and `DLC`).
 #[derive(PartialEq, Debug, Serialize, Deserialize, Clone)]
 pub enum GameType {
+    /// A game.
     Game,
+    /// Downloadable content.
     DLC,
+    /// A driver.
     Driver,
 
     // Other types, default hidden
+    /// An application.
     Application,
+    /// A configuration.
     Config,
+    /// A demo.
     Demo,
+    /// A tool.
     Tool,
+    /// Anything else.
     Unknown,
 }
 
+/// A game in the library, as the TUI shows it.
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Game {
+    /// The app ID.
     pub id: i32,
+    /// Its name.
     pub name: String,
+    /// The developer, until the store info arrives.
     pub developer: String,
+    /// The store page.
     pub homepage: String,
+    /// The publisher, until the store info arrives.
     pub publisher: String,
+    /// What kind of app it is.
     pub game_type: GameType,
+    /// The wide header image, the detail pane's background.
     pub icon_url: Option<String>,
     /// Portrait box/cover art (`assets.capsule`, e.g. `library_600x900.jpg`) —
     /// distinct from the wide `icon_url` used as the detail-pane background.
@@ -46,12 +64,16 @@ pub struct Game {
     // Install state, sourced. Serialized into the games
     // cache so the install status survives a cache round-trip (the live
     // `status` cell below is not serialized).
+    /// Whether it is installed.
     #[serde(default)]
     pub installed: bool,
+    /// Where it is installed.
     #[serde(default)]
     pub install_dir: String,
+    /// Steam has a newer build.
     #[serde(default)]
     pub update_available: bool,
+    /// Its size on disk, in bytes.
     #[serde(default)]
     pub size: f64,
 
@@ -119,6 +141,7 @@ impl Game {
         }
     }
 
+    /// Fetch the ProtonDB rating in the background, once.
     pub fn query_proton(&self) {
         let guard = match self.proton_tier.lock() {
             Ok(mut tier) => {
@@ -144,6 +167,7 @@ impl Game {
         }
     }
 
+    /// The ProtonDB rating; `-` until it arrives.
     pub fn get_proton(&self) -> String {
         self.proton_tier
             .lock()
@@ -170,6 +194,7 @@ impl Game {
         });
     }
 
+    /// The developers, from the store info when it has arrived.
     pub fn get_developer(&self) -> String {
         if let Ok(guard) = self.info.lock()
             && let Some(info) = &*guard
@@ -180,6 +205,7 @@ impl Game {
         self.developer.clone()
     }
 
+    /// The publishers, from the store info when it has arrived.
     pub fn get_publisher(&self) -> String {
         if let Ok(guard) = self.info.lock()
             && let Some(info) = &*guard
@@ -190,6 +216,7 @@ impl Game {
         self.publisher.clone()
     }
 
+    /// The store description; empty until it arrives.
     pub fn get_description(&self) -> String {
         if let Ok(guard) = self.info.lock()
             && let Some(info) = &*guard
@@ -232,12 +259,14 @@ impl Game {
         })
     }
 
+    /// Set the live status.
     pub fn update_status(self, new_status: GameStatus) {
         if let Ok(mut status) = self.status.lock() {
             *status = Some(new_status);
         }
     }
 
+    /// `game` with `maybe_status` as its live status.
     pub fn move_with_status(game: Game, maybe_status: Option<GameStatus>) -> Game {
         Game {
             status: Arc::new(Mutex::new(maybe_status)),
@@ -245,6 +274,7 @@ impl Game {
         }
     }
 
+    /// The live status's cell, for a job to update.
     pub fn status_counter(&self) -> Arc<Mutex<Option<GameStatus>>> {
         self.status.clone()
     }

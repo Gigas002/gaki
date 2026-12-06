@@ -49,14 +49,17 @@ impl Browser {
         self.versions_input = None;
     }
 
+    /// The game the overlay is for.
     pub fn versions_app_id(&self) -> i32 {
         self.versions_app_id
     }
 
+    /// The highlighted depot.
     pub fn selected_manifest(&self) -> Option<&steam::DepotManifestInfo> {
         self.versions_manifests.get(self.versions_index)
     }
 
+    /// Highlight the next depot, wrapping around.
     pub fn versions_next(&mut self) {
         if self.versions_manifests.is_empty() {
             self.versions_index = 0;
@@ -65,6 +68,7 @@ impl Browser {
         self.versions_index = (self.versions_index + 1) % self.versions_manifests.len();
     }
 
+    /// Highlight the previous depot, wrapping around.
     pub fn versions_previous(&mut self) {
         if self.versions_manifests.is_empty() {
             self.versions_index = 0;
@@ -118,6 +122,7 @@ impl Browser {
         }
     }
 
+    /// Type the digit `c` into the manifest prompt; other characters are ignored.
     pub fn versions_input_push(&mut self, c: char) {
         if c.is_ascii_digit()
             && let Some(s) = self.versions_input.as_mut()
@@ -126,12 +131,14 @@ impl Browser {
         }
     }
 
+    /// Delete the manifest prompt's last digit.
     pub fn versions_input_pop(&mut self) {
         if let Some(s) = self.versions_input.as_mut() {
             s.pop();
         }
     }
 
+    /// Close the manifest prompt without downgrading.
     pub fn cancel_downgrade_input(&mut self) {
         self.versions_input = None;
     }

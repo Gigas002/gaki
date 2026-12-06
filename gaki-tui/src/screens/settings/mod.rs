@@ -56,11 +56,16 @@ use crate::screens::{common, own};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Edit {
     /// `true` / `false`, with the value an unset key has.
-    Toggle { default: bool },
+    Toggle {
+        /// The value an unset key has.
+        default: bool,
+    },
     /// One of `options`. With a `default` the key always has one of them;
     /// without, unset is one of the steps.
     Choice {
+        /// The values, in the order Enter steps through them.
         options: &'static [&'static str],
+        /// The value an unset key has.
         default: Option<&'static str>,
     },
     /// One of the profiles, or unset.
@@ -74,10 +79,13 @@ pub enum Edit {
 /// One key: how it's shown and edited.
 #[derive(Debug, Clone, Copy)]
 pub struct Spec {
+    /// The key in `config.toml`.
     pub key: &'static str,
+    /// Its label.
     pub label: &'static str,
     /// What an unset key means.
     pub default: &'static str,
+    /// How it is edited.
     pub edit: Edit,
     /// When a change takes effect, if not right away.
     pub note: Option<&'static str>,
@@ -314,15 +322,21 @@ pub fn next_value(
 /// The overlay's tabs.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Tab {
+    /// The `config.toml` keys.
     #[default]
     Settings,
+    /// The profiles.
     Profiles,
+    /// `config check`'s findings.
     Check,
+    /// The running daemons.
     Daemons,
+    /// What `gaki-cli clean` would delete.
     Clean,
 }
 
 impl Tab {
+    /// The tabs, in order.
     pub const ALL: [Tab; 5] = [
         Tab::Settings,
         Tab::Profiles,
@@ -331,6 +345,7 @@ impl Tab {
         Tab::Clean,
     ];
 
+    /// The tab's title.
     pub fn label(self) -> &'static str {
         match self {
             Tab::Settings => "Settings",
@@ -355,7 +370,9 @@ impl Tab {
 /// The Profiles tab.
 #[derive(Debug, Clone)]
 pub struct ProfilesTab {
+    /// The profiles, or why they couldn't be read.
     pub data: Result<steam::Profiles, String>,
+    /// The highlighted row.
     pub selected: usize,
     /// The detail pane's scroll, in rows.
     pub scroll: u16,
@@ -368,6 +385,7 @@ pub struct ProfilesTab {
 }
 
 impl ProfilesTab {
+    /// A tab over `data`, the first row highlighted.
     pub fn with(data: steam::Profiles) -> Self {
         Self {
             data: Ok(data),
@@ -390,6 +408,7 @@ impl ProfilesTab {
         }
     }
 
+    /// The highlighted profile.
     pub fn selected_row(&self) -> Option<&steam::ProfileRow> {
         self.data.as_ref().ok()?.rows.get(self.selected)
     }
@@ -398,11 +417,14 @@ impl ProfilesTab {
 /// The Check tab.
 #[derive(Debug, Clone)]
 pub struct CheckTab {
+    /// The findings, or why the check couldn't run.
     pub findings: Result<Vec<steam::CheckFinding>, String>,
+    /// The scroll, in rows.
     pub scroll: u16,
 }
 
 impl CheckTab {
+    /// A tab over `findings`.
     pub fn with(findings: Vec<steam::CheckFinding>) -> Self {
         Self {
             findings: Ok(findings),
@@ -421,6 +443,7 @@ impl CheckTab {
 /// A daemon stop waiting for its y/n.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StopConfirm {
+    /// The daemons to stop.
     pub pids: Vec<u32>,
     /// `S`: every listed daemon.
     pub all: bool,
@@ -429,12 +452,16 @@ pub struct StopConfirm {
 /// The Daemons tab.
 #[derive(Debug, Clone, Default)]
 pub struct DaemonsTab {
+    /// The daemons.
     pub rows: Vec<GakiProcess>,
+    /// The highlighted row.
     pub selected: usize,
+    /// The stop waiting for its y/n.
     pub confirm: Option<StopConfirm>,
 }
 
 impl DaemonsTab {
+    /// A tab over `rows`, the first highlighted.
     pub fn with(rows: Vec<GakiProcess>) -> Self {
         Self {
             rows,
@@ -446,6 +473,7 @@ impl DaemonsTab {
         Self::with(steam::daemons())
     }
 
+    /// The highlighted daemon.
     pub fn selected_row(&self) -> Option<&GakiProcess> {
         self.rows.get(self.selected)
     }
@@ -466,6 +494,7 @@ impl DaemonsTab {
 /// background each time the tab is shown.
 #[derive(Debug, Clone)]
 pub struct CleanTab {
+    /// The scan: running, or what it found.
     pub scan: Load<Vec<CleanItem>>,
     /// Every game's shader cache, not only those of uninstalled games.
     pub all_shaders: bool,
@@ -474,6 +503,7 @@ pub struct CleanTab {
 }
 
 impl CleanTab {
+    /// Start the scan.
     pub fn start(all_shaders: bool) -> Self {
         Self {
             scan: Load::start(move || steam::clean_scan(all_shaders)),
@@ -495,7 +525,9 @@ impl CleanTab {
 /// A change waiting for its y/n.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pending {
+    /// The key, by index into [`SPECS`].
     pub index: usize,
+    /// Its new value; `None` unsets it.
     pub value: Option<String>,
 }
 
@@ -506,16 +538,20 @@ pub struct SettingsView {
     pub values: Vec<Option<String>>,
     /// Why the values couldn't be read.
     pub error: Option<String>,
+    /// The highlighted key.
     pub selected: usize,
     /// The prompt's text while editing the highlighted key.
     pub input: Option<String>,
+    /// The change waiting for its y/n.
     pub confirm: Option<Pending>,
     /// The last save's result.
     pub status: String,
+    /// The profiles' names.
     pub profiles: Vec<String>,
     /// The known libraries, as `steam_library` would be written (the
     /// active one as it is written).
     pub libraries: Vec<String>,
+    /// The tab shown.
     pub tab: Tab,
     /// Loaded when the Profiles tab is first shown.
     pub profiles_tab: Option<ProfilesTab>,
@@ -579,6 +615,7 @@ impl SettingsView {
         self.input = Some(self.value(self.selected).unwrap_or_default().to_string());
     }
 
+    /// What key `index` is set to; `None` when unset.
     pub fn value(&self, index: usize) -> Option<&str> {
         self.values.get(index).and_then(|v| v.as_deref())
     }
@@ -613,11 +650,13 @@ impl Browser {
         self.show_config = true;
     }
 
+    /// Close Settings.
     pub fn close_config(&mut self) {
         self.show_config = false;
         self.settings = SettingsView::default();
     }
 
+    /// Move the highlight by `delta` keys.
     pub fn settings_move(&mut self, delta: isize) {
         let last = SPECS.len() - 1;
         let view = &mut self.settings;
@@ -696,6 +735,7 @@ impl Browser {
         }
     }
 
+    /// Whether the Clean tab waits for its y/n.
     pub fn clean_confirm_open(&self) -> bool {
         self.settings.clean.as_ref().is_some_and(|t| t.confirm)
     }
@@ -798,6 +838,7 @@ impl Browser {
         tab.confirm = Some(StopConfirm { pids, all });
     }
 
+    /// Whether the Daemons tab waits for its y/n.
     pub fn daemon_confirm_open(&self) -> bool {
         self.settings
             .daemons
@@ -859,18 +900,21 @@ impl Browser {
         self.settings.apply(index, None);
     }
 
+    /// Type `c` into the prompt.
     pub fn settings_input_push(&mut self, c: char) {
         if let Some(text) = &mut self.settings.input {
             text.push(c);
         }
     }
 
+    /// Delete the prompt's last character.
     pub fn settings_input_pop(&mut self) {
         if let Some(text) = &mut self.settings.input {
             text.pop();
         }
     }
 
+    /// Close the prompt without saving.
     pub fn cancel_settings_input(&mut self) {
         self.settings.input = None;
     }

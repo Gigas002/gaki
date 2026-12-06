@@ -37,7 +37,9 @@ pub enum Props {
 /// The highlighted game's details.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameProps {
+    /// The app ID.
     pub id: String,
+    /// The name.
     pub name: String,
     /// Groups of `(label, value)` fields, a blank row before each.
     pub groups: Vec<Vec<(&'static str, String)>>,
@@ -48,6 +50,7 @@ pub struct GameProps {
 /// The description row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Description {
+    /// The text.
     pub text: String,
     /// Shown whole (up to the pane's height) instead of capped.
     pub expanded: bool,

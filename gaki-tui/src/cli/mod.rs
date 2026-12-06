@@ -32,6 +32,10 @@ pub struct CliOptions {
 
 /// Log verbosity, from quietest to loudest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+#[allow(
+    missing_docs,
+    reason = "clap prints a value's doc in --help; the names say it"
+)]
 pub enum LogLevel {
     Off,
     Error,

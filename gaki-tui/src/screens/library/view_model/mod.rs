@@ -14,8 +14,11 @@ pub struct LibraryVm {
     /// The Friends & Chat tab, in its own box.
     #[cfg(feature = "social")]
     pub friends_tab: tabs::Props,
+    /// The game list, or the friends.
     pub left: Left,
+    /// The highlighted game's details.
     pub detail: detail::Props,
+    /// The status bar.
     pub status: status_bar::Props,
 }
 

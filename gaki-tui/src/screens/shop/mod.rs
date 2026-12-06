@@ -32,9 +32,13 @@ use crate::screens::{common, own};
 /// The overlay's sections, in Tab order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ShopSection {
+    /// Search the store.
     Search,
+    /// The deal lists.
     Deals,
+    /// Sales and events.
     Events,
+    /// Your wishlist.
     Wishlist,
     /// A friend's wishlist; only there when the overlay was opened for one.
     Friend,
@@ -49,6 +53,7 @@ impl ShopSection {
         ShopSection::Wishlist,
     ];
 
+    /// The section's title.
     pub fn label(self) -> &'static str {
         match self {
             ShopSection::Search => "Search",
@@ -74,8 +79,11 @@ impl ShopSection {
 
 /// A friend's wishlist, shown in [`ShopSection::Friend`].
 pub struct FriendWishlist {
+    /// The friend's Steam ID.
     pub steam_id: u64,
+    /// Their name.
     pub name: String,
+    /// Their wishlist, once asked for.
     pub load: Option<Load<Wishlist>>,
 }
 
@@ -88,6 +96,7 @@ pub fn next_scope(scope: DealsScope) -> DealsScope {
     }
 }
 
+/// The deal list's name.
 pub fn scope_label(scope: DealsScope) -> &'static str {
     match scope {
         DealsScope::DiscountedTopSellers => "discounted top sellers",
@@ -99,11 +108,17 @@ pub fn scope_label(scope: DealsScope) -> &'static str {
 /// One game row: what the lists show and what the row keys act on.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GameRow {
+    /// The app.
     pub app_id: u32,
+    /// Its name.
     pub name: String,
+    /// Its price, formatted.
     pub price: Option<String>,
+    /// Whether it is free.
     pub is_free: bool,
+    /// Its discount in percent.
     pub discount_pct: i32,
+    /// Its reviews' summary.
     pub review: Option<String>,
 }
 
@@ -135,13 +150,17 @@ impl GameRow {
 /// A wishlist change waiting for its confirm, or running.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WishChange {
+    /// The app.
     pub app_id: u32,
+    /// Its name.
     pub name: String,
+    /// Add it (else remove it).
     pub add: bool,
 }
 
 /// The Steam Store overlay's state.
 pub struct ShopView {
+    /// The section shown.
     pub section: ShopSection,
     /// Highlighted row in the shown section.
     pub selected: usize,
@@ -149,10 +168,15 @@ pub struct ShopView {
     pub query: String,
     /// The search prompt, when open.
     pub search_input: Option<String>,
+    /// The last search's results.
     pub search: Option<Load<Listing>>,
+    /// The deal list shown.
     pub deals_scope: DealsScope,
+    /// Its games, once asked for.
     pub deals: Option<Load<Listing>>,
+    /// The sales and events, once asked for.
     pub events: Option<Load<Vec<StoreEvent>>>,
+    /// Your wishlist, once asked for.
     pub wishlist: Option<Load<Wishlist>>,
     /// The friend whose wishlist the Friend section shows.
     pub friend: Option<FriendWishlist>,
@@ -250,6 +274,7 @@ impl ShopView {
         }
     }
 
+    /// The highlighted game.
     pub fn selected_game(&self) -> Option<GameRow> {
         self.game_rows().into_iter().nth(self.selected)
     }
@@ -344,6 +369,7 @@ impl Browser {
         self.shop = Some(ShopView::default());
     }
 
+    /// Close the Steam Store overlay.
     pub fn close_shop(&mut self) {
         self.shop = None;
     }
@@ -402,22 +428,26 @@ impl Browser {
         }
     }
 
+    /// Whether the search prompt is open.
     pub fn shop_input_open(&self) -> bool {
         self.shop.as_ref().is_some_and(|v| v.search_input.is_some())
     }
 
+    /// Type `c` into the search prompt.
     pub fn shop_input_push(&mut self, c: char) {
         if let Some(text) = self.shop.as_mut().and_then(|v| v.search_input.as_mut()) {
             text.push(c);
         }
     }
 
+    /// Delete the search prompt's last character.
     pub fn shop_input_pop(&mut self) {
         if let Some(text) = self.shop.as_mut().and_then(|v| v.search_input.as_mut()) {
             text.pop();
         }
     }
 
+    /// Close the search prompt without searching.
     pub fn cancel_shop_input(&mut self) {
         if let Some(view) = &mut self.shop {
             view.search_input = None;
@@ -511,6 +541,7 @@ impl Browser {
         });
     }
 
+    /// Whether a wishlist change waits for its y/n.
     pub fn shop_confirm_open(&self) -> bool {
         self.shop.as_ref().is_some_and(|v| v.confirm.is_some())
     }

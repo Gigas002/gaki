@@ -15,11 +15,15 @@ mod tests;
 /// Where the library's parts go.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Areas {
+    /// The filter tabs.
     pub tabs: Rect,
     /// The Friends & Chat tab's box (empty without `social`).
     pub friends_tab: Rect,
+    /// The game list or the friends.
     pub left: Rect,
+    /// The details.
     pub detail: Rect,
+    /// The status bar.
     pub status: Rect,
 }
 

@@ -40,6 +40,7 @@ impl Browser {
         self.running.get(self.running_index)
     }
 
+    /// Highlight the next game, wrapping around.
     pub fn running_next(&mut self) {
         if self.running.is_empty() {
             self.running_index = 0;
@@ -48,6 +49,7 @@ impl Browser {
         self.running_index = (self.running_index + 1) % self.running.len();
     }
 
+    /// Highlight the previous game, wrapping around.
     pub fn running_previous(&mut self) {
         if self.running.is_empty() {
             self.running_index = 0;

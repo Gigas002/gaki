@@ -15,17 +15,23 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::thread;
 
+/// Where the client's session stands.
 #[derive(PartialEq, Clone)]
 pub enum State {
+    /// Not signed in.
     LoggedOut,
+    /// Signed in.
     LoggedIn,
+    /// The session check or sign-in failed.
     Failed,
+    /// The client stopped, with why.
     Terminated(String),
     /// `(loaded, total)`. `total == -2` signals "session is authenticated, ready
     /// to load the library"; `total == -1` means "loading, total unknown".
     Loaded(i32, i32),
 }
 
+/// What the UI asks the client thread to do.
 pub enum Command {
     /// Verify the session. The `String` is the user
     /// name typed in the UI; it is only used for display/bookkeeping.
@@ -340,6 +346,7 @@ impl Client {
         Ok(self.get_state()? == State::LoggedIn)
     }
 
+    /// The session's state now.
     pub fn get_state(&self) -> Result<State, TuiError> {
         Ok(self.state.lock()?.clone())
     }

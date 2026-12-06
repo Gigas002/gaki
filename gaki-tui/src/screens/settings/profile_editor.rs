@@ -15,19 +15,30 @@ use crate::screens::game_config::{cycle, join_words, parse_env, split_words};
 /// The editor's rows, in order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProfileField {
+    /// Runner.
     Runner,
+    /// Prefix.
     Prefix,
+    /// Proton build.
     Proton,
+    /// Steam.
     Steam,
+    /// Wrappers.
     Wrappers,
+    /// Runner args.
     RunnerArgs,
+    /// Debug.
     Debug,
+    /// Variables.
     Env,
+    /// DLL overrides.
     DllOverrides,
+    /// Shader cache.
     ShaderCache,
 }
 
 impl ProfileField {
+    /// The rows, in order.
     pub const ALL: [Self; 10] = [
         Self::Runner,
         Self::Prefix,
@@ -41,6 +52,7 @@ impl ProfileField {
         Self::ShaderCache,
     ];
 
+    /// The row's label.
     pub fn label(self) -> &'static str {
         match self {
             Self::Runner => "Runner",
@@ -190,6 +202,7 @@ pub struct ProfileEditor {
 }
 
 impl ProfileEditor {
+    /// The highlighted field.
     pub fn field(&self) -> ProfileField {
         ProfileField::ALL[self.field.min(ProfileField::ALL.len() - 1)]
     }
@@ -250,6 +263,7 @@ impl Browser {
         self.settings.profiles_tab.as_mut()
     }
 
+    /// Whether the profile editor is open.
     pub fn profile_editor_open(&self) -> bool {
         self.settings
             .profiles_tab
@@ -257,12 +271,14 @@ impl Browser {
             .is_some_and(|t| t.editor.is_some())
     }
 
+    /// Whether a prompt is open: a new profile's name, or a field's value.
     pub fn profile_prompt_open(&self) -> bool {
         self.settings.profiles_tab.as_ref().is_some_and(|t| {
             t.creating.is_some() || t.editor.as_ref().is_some_and(|e| e.input.is_some())
         })
     }
 
+    /// Whether a profile waits for its delete y/n.
     pub fn profile_delete_confirm_open(&self) -> bool {
         self.settings
             .profiles_tab
@@ -298,6 +314,7 @@ impl Browser {
         view.status.clear();
     }
 
+    /// Close the profile editor.
     pub fn close_profile_editor(&mut self) {
         if let Some(tab) = self.profiles_tab_mut() {
             tab.editor = None;
@@ -400,12 +417,14 @@ impl Browser {
         view.reload_profiles(None);
     }
 
+    /// Type `c` into the open prompt.
     pub fn profile_edit_input_push(&mut self, c: char) {
         if let Some(text) = self.profile_edit_input() {
             text.push(c);
         }
     }
 
+    /// Delete the open prompt's last character.
     pub fn profile_edit_input_pop(&mut self) {
         if let Some(text) = self.profile_edit_input() {
             text.pop();
@@ -420,6 +439,7 @@ impl Browser {
         tab.editor.as_mut()?.input.as_mut()
     }
 
+    /// Close the open prompt without saving.
     pub fn cancel_profile_edit_input(&mut self) {
         if let Some(tab) = self.profiles_tab_mut()
             && tab.creating.take().is_none()

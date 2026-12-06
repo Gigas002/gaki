@@ -15,15 +15,20 @@ pub const SPLASH: &str = include_str!("../../../../assets/splash.txt");
 /// How a box's text lines up.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Align {
+    /// Flush left.
     Left,
+    /// Centred.
     Center,
 }
 
 /// A titled box of text.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InfoBox {
+    /// The title.
     pub title: String,
+    /// The text.
     pub content: String,
+    /// How it lines up.
     pub align: Align,
 }
 
@@ -43,7 +48,9 @@ pub enum Top {
 /// A screen before the library.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoginVm {
+    /// The top pane.
     pub top: Top,
+    /// The keys' help.
     pub help: InfoBox,
 }
 

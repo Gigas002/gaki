@@ -10,8 +10,11 @@ use ratatui::crossterm::event::{Event as CrossEvent, KeyCode, MouseEvent, MouseE
 
 use crate::keymap::Key;
 
+/// What the event loop receives.
 pub enum Event<I> {
+    /// A key.
     Input(I),
+    /// Time to redraw.
     Tick,
 }
 
@@ -30,8 +33,10 @@ pub struct Events {
     stop: Arc<AtomicBool>,
 }
 
+/// The event threads' settings.
 #[derive(Debug, Clone, Copy)]
 pub struct Config {
+    /// How often a tick comes.
     pub tick_rate: Duration,
 }
 
@@ -47,10 +52,12 @@ impl Default for Config {
 }
 
 impl Events {
+    /// Start the threads with the default tick rate.
     pub fn new() -> Events {
         Events::with_config(Config::default())
     }
 
+    /// Start the threads with `config`.
     pub fn with_config(config: Config) -> Events {
         let (tx, rx) = mpsc::channel();
         let stop = Arc::new(AtomicBool::new(false));

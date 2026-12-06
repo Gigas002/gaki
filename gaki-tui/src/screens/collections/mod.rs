@@ -38,6 +38,7 @@ impl Browser {
         self.show_collections = true;
     }
 
+    /// Close the Collections overlay.
     pub fn close_collections(&mut self) {
         self.show_collections = false;
         self.collections.clear();
@@ -47,10 +48,12 @@ impl Browser {
         self.collections_delete = None;
     }
 
+    /// The highlighted collection.
     pub fn selected_collection(&self) -> Option<&steam::Collection> {
         self.collections.get(self.collections_index)
     }
 
+    /// Highlight the next collection, wrapping around.
     pub fn collections_next(&mut self) {
         if self.collections.is_empty() {
             self.collections_index = 0;
@@ -59,6 +62,7 @@ impl Browser {
         self.collections_index = (self.collections_index + 1) % self.collections.len();
     }
 
+    /// Highlight the previous collection, wrapping around.
     pub fn collections_previous(&mut self) {
         if self.collections.is_empty() {
             self.collections_index = 0;
@@ -80,6 +84,7 @@ impl Browser {
         }
     }
 
+    /// Add the game to the highlighted collection.
     pub fn add_game_to_selected_collection(&mut self) {
         let app = self.collections_app_id;
         let Some(name) = self.selected_collection().map(|c| c.name.clone()) else {
@@ -92,6 +97,7 @@ impl Browser {
         self.refresh_collections();
     }
 
+    /// Remove the game from the highlighted collection.
     pub fn remove_game_from_selected_collection(&mut self) {
         let app = self.collections_app_id;
         let Some(name) = self.selected_collection().map(|c| c.name.clone()) else {
@@ -124,6 +130,7 @@ impl Browser {
         self.refresh_collections();
     }
 
+    /// Pull the collections from Steam Cloud.
     pub fn collections_pull(&mut self) {
         self.collections_status = match steam::collections_pull() {
             Ok(()) => "Pulled collections from Steam Cloud.".to_string(),
@@ -132,6 +139,7 @@ impl Browser {
         self.refresh_collections();
     }
 
+    /// Push the collections to Steam Cloud.
     pub fn collections_push(&mut self) {
         self.collections_status = match steam::collection_push() {
             Ok(()) => "Pushed collections to Steam Cloud.".to_string(),
@@ -139,6 +147,7 @@ impl Browser {
         };
     }
 
+    /// Sync the collections with Steam Cloud.
     pub fn collections_sync(&mut self) {
         self.collections_status = match steam::collection_sync() {
             Ok(()) => "Synced collections with Steam Cloud.".to_string(),
@@ -163,12 +172,14 @@ impl Browser {
         self.collections_renaming = Some(name);
     }
 
+    /// Type `c` into the prompt.
     pub fn collections_input_push(&mut self, c: char) {
         if let Some(s) = self.collections_input.as_mut() {
             s.push(c);
         }
     }
 
+    /// Delete the prompt's last character.
     pub fn collections_input_pop(&mut self) {
         if let Some(s) = self.collections_input.as_mut() {
             s.pop();

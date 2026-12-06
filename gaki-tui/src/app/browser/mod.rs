@@ -36,9 +36,13 @@ type Slot<T> = Arc<Mutex<Option<T>>>;
 /// The browse state.
 pub struct Browser {
     pub(crate) items: Vec<Game>,
+    /// The search.
     pub query: String,
+    /// The filter tab.
     pub filter: Filter,
+    /// The sort order.
     pub sort: Sort,
+    /// The list's highlight.
     pub state: ListState,
     /// Whether the text filter is focused (typing edits the query).
     pub filtering: bool,
@@ -466,6 +470,7 @@ impl Browser {
         self.clock = clock;
     }
 
+    /// A browser over `items`, the first highlighted.
     pub fn new(items: Vec<Game>) -> Browser {
         let mut browser = Browser {
             items,

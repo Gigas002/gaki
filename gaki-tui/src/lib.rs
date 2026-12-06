@@ -1,3 +1,5 @@
+//! gaki's terminal UI: the library browser and its overlays over `gaki-app`.
+
 pub mod app;
 pub mod cli;
 pub mod config;

@@ -43,6 +43,7 @@ impl Browser {
         self.dlc.get(self.dlc_index)
     }
 
+    /// Highlight the next DLC, wrapping around.
     pub fn dlc_next(&mut self) {
         if self.dlc.is_empty() {
             self.dlc_index = 0;
@@ -51,6 +52,7 @@ impl Browser {
         self.dlc_index = (self.dlc_index + 1) % self.dlc.len();
     }
 
+    /// Highlight the previous DLC, wrapping around.
     pub fn dlc_previous(&mut self) {
         if self.dlc.is_empty() {
             self.dlc_index = 0;

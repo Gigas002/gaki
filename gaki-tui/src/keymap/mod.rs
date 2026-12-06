@@ -55,7 +55,9 @@ pub trait Actions: Copy + Eq + Ord + std::hash::Hash + fmt::Debug + Send + Sync 
     fn taken() -> &'static [&'static str] {
         &[]
     }
+    /// The context's bindings in `map`.
     fn bindings(map: &Keymap) -> &Bindings<Self>;
+    /// The context's bindings in `map`, to change.
     fn bindings_mut(map: &mut Keymap) -> &mut Bindings<Self>;
 }
 
@@ -71,7 +73,7 @@ macro_rules! actions {
         $(#[$meta])*
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
         pub enum $ty {
-            $($variant),*
+            $(#[doc = concat!("`", $name, "`.")] $variant),*
         }
 
         impl Actions for $ty {
@@ -481,9 +483,11 @@ pub const RESERVED: &[Key] = &[
 /// Why `keybinds.toml` was refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeymapError {
+    /// The file, when it is known.
     pub path: Option<PathBuf>,
     /// 1-based, when the problem is on one line.
     pub line: Option<usize>,
+    /// What is wrong.
     pub message: String,
 }
 

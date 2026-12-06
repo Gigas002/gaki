@@ -57,6 +57,7 @@ pub enum RowKind {
     Waiting,
 }
 
+/// What `row` is, by its state.
 pub fn row_kind(row: &InstallRow) -> RowKind {
     match row.state {
         "running" => RowKind::Running,
@@ -68,19 +69,24 @@ pub fn row_kind(row: &InstallRow) -> RowKind {
 /// The overlay's tabs.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum InstallsTab {
+    /// The installs and the backlog.
     #[default]
     Queue,
+    /// Games installed in more than one library.
     Duplicates,
+    /// Export and import of the library list.
     Transfer,
 }
 
 impl InstallsTab {
+    /// The tabs, in order.
     pub const ALL: [InstallsTab; 3] = [
         InstallsTab::Queue,
         InstallsTab::Duplicates,
         InstallsTab::Transfer,
     ];
 
+    /// The tab's title.
     pub fn label(self) -> &'static str {
         match self {
             InstallsTab::Queue => "Installs",
@@ -103,7 +109,9 @@ impl InstallsTab {
 
 /// The Duplicates tab: the scan runs on a thread the first time it's shown.
 pub struct DuplicatesTab {
+    /// The scan: running, or what it found.
     pub scan: Load<Vec<steam::DuplicateRow>>,
+    /// The highlighted row.
     pub selected: usize,
 }
 
@@ -123,6 +131,7 @@ impl DuplicatesTab {
         }
     }
 
+    /// The rows found; none while scanning.
     pub fn rows(&self) -> &[steam::DuplicateRow] {
         self.scan.ready().map(Vec::as_slice).unwrap_or_default()
     }
@@ -131,20 +140,29 @@ impl DuplicatesTab {
 /// A forget waiting for its y/n.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ForgetConfirm {
+    /// The app.
     pub app_id: u32,
+    /// Its name.
     pub name: String,
+    /// Delete the partial files too.
     pub delete_files: bool,
 }
 
 /// The Installs overlay's state.
 pub struct InstallsView {
+    /// The rows, or why they couldn't be read.
     pub rows: Result<Vec<InstallRow>, String>,
+    /// The highlighted row.
     pub selected: usize,
+    /// The forget waiting for its y/n.
     pub confirm: Option<ForgetConfirm>,
     /// A one-line message (an action's result).
     pub status: String,
+    /// The tab shown.
     pub tab: InstallsTab,
+    /// The Duplicates tab, once shown.
     pub duplicates: Option<DuplicatesTab>,
+    /// The Transfer tab.
     pub transfer: TransferTab,
     /// When the list was last read; `None` until the first poll stamps it.
     refreshed: Option<Instant>,
@@ -191,6 +209,7 @@ impl InstallsView {
         self.selected = self.selected.min(len.saturating_sub(1));
     }
 
+    /// The highlighted row.
     pub fn selected_row(&self) -> Option<&InstallRow> {
         self.rows.as_ref().ok()?.get(self.selected)
     }
@@ -207,10 +226,12 @@ impl InstallsView {
 const ELSEWHERE_HINT: &str = "Another gaki process is running it; stop it there.";
 
 impl Browser {
+    /// Open the Installs overlay.
     pub fn open_installs(&mut self) {
         self.installs = Some(InstallsView::load(self.clock.now()));
     }
 
+    /// Close the Installs overlay.
     pub fn close_installs(&mut self) {
         self.installs = None;
     }
@@ -239,6 +260,7 @@ impl Browser {
         }
     }
 
+    /// Move the shown tab's highlight by `delta` rows.
     pub fn installs_move(&mut self, delta: isize) {
         if self
             .installs
@@ -395,6 +417,7 @@ impl Browser {
         }
     }
 
+    /// Whether a forget waits for its y/n.
     pub fn installs_confirm_open(&self) -> bool {
         self.installs.as_ref().is_some_and(|v| v.confirm.is_some())
     }

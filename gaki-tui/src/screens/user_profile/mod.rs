@@ -41,6 +41,7 @@ pub struct ProfileView {
     pub input: Option<String>,
     /// The profile; `None` until something is looked up.
     pub profile: Option<Load<UserProfile>>,
+    /// The scroll, in rows.
     pub scroll: u16,
 }
 
@@ -54,6 +55,7 @@ impl ProfileView {
         }
     }
 
+    /// The profile, once loaded.
     pub fn loaded(&self) -> Option<&UserProfile> {
         self.profile.as_ref().and_then(Load::ready)
     }
@@ -84,6 +86,7 @@ impl Browser {
         });
     }
 
+    /// Close the profile overlay.
     pub fn close_user_profile(&mut self) {
         self.user_profile = None;
     }
@@ -95,18 +98,21 @@ impl Browser {
         }
     }
 
+    /// Whether the lookup prompt is open.
     pub fn profile_input_open(&self) -> bool {
         self.user_profile
             .as_ref()
             .is_some_and(|v| v.input.is_some())
     }
 
+    /// Type `c` into the lookup prompt.
     pub fn profile_input_push(&mut self, c: char) {
         if let Some(text) = self.user_profile.as_mut().and_then(|v| v.input.as_mut()) {
             text.push(c);
         }
     }
 
+    /// Delete the lookup prompt's last character.
     pub fn profile_input_pop(&mut self) {
         if let Some(text) = self.user_profile.as_mut().and_then(|v| v.input.as_mut()) {
             text.pop();
@@ -143,6 +149,7 @@ impl Browser {
         view.look_up(query);
     }
 
+    /// Scroll by `delta` rows.
     pub fn profile_scroll(&mut self, delta: i16) {
         if let Some(view) = &mut self.user_profile {
             view.scroll = view.scroll.saturating_add_signed(delta);

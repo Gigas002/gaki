@@ -56,8 +56,11 @@ impl Default for TransferTab {
 /// One line of an import plan.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlanLine<'a> {
+    /// Will be installed.
     Install(&'a LibraryEntry),
+    /// Already installed.
     Installed(&'a LibraryEntry),
+    /// Not owned by this account.
     NotOwned(&'a LibraryEntry),
 }
 
@@ -173,12 +176,14 @@ impl Browser {
         }
     }
 
+    /// Type `c` into the path.
     pub fn transfer_path_push(&mut self, c: char) {
         if let Some(tab) = self.transfer_mut() {
             tab.path.push(c);
         }
     }
 
+    /// Delete the path's last character.
     pub fn transfer_path_pop(&mut self) {
         if let Some(tab) = self.transfer_mut() {
             tab.path.pop();
