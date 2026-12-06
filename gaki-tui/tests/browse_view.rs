@@ -156,10 +156,8 @@ fn install_picker_lists_libraries_and_marks_choice() {
     let mut terminal = Terminal::new(backend).unwrap();
     terminal
         .draw(|f| {
-            f.render_widget(
-                ui::install_picker::install_picker(&browser),
-                Rect::new(0, 0, 70, 10),
-            );
+            let vm = gaki_tui::screens::install_picker::view_model::build(&browser);
+            gaki_tui::screens::install_picker::view::draw(f, Rect::new(0, 0, 70, 10), &vm);
         })
         .unwrap();
 
@@ -371,7 +369,10 @@ fn render_proton(browser: &Browser) -> String {
     let backend = TestBackend::new(90, 16);
     let mut terminal = Terminal::new(backend).unwrap();
     terminal
-        .draw(|f| f.render_widget(ui::proton::proton(browser), f.area()))
+        .draw(|f| {
+            let vm = gaki_tui::screens::proton::view_model::build(browser);
+            gaki_tui::screens::proton::view::draw(f, f.area(), &vm)
+        })
         .unwrap();
     let buf = terminal.backend().buffer();
     (0..16)

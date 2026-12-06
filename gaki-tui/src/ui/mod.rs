@@ -23,17 +23,13 @@ pub mod game_config;
 pub mod game_info;
 pub mod help;
 #[cfg(feature = "install")]
-pub mod install_picker;
-#[cfg(feature = "install")]
 pub mod installs;
-pub mod launch_targets;
 pub mod library;
 pub mod list;
 pub mod login;
 #[cfg(feature = "market")]
 pub mod market_search;
 pub mod overlays;
-pub mod proton;
 #[cfg(feature = "store")]
 pub mod shop;
 pub mod status;

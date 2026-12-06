@@ -10,6 +10,7 @@ use crate::screens::{common, own};
 
 use crate::app::AppResult;
 use crate::app::library::Library;
+#[cfg(feature = "cloud")]
 use crate::app::steam;
 
 /// Handle `input` in the open overlay; overlays a build leaves out are
@@ -58,24 +59,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
         return Ok(true);
     }
     if browser.show_launch_targets {
-        use crate::keymap::LaunchTargetsAction as Lt;
-        match own::<Lt>(key, None) {
-            _ if input == KeyCode::Esc => browser.close_launch_targets(),
-            Some(Lt::Launch) => {
-                if let Some(opts) = browser.selected_launch_target() {
-                    browser.close_launch_targets();
-                    if let Some(game) = browser.selected() {
-                        client.run_with(&game, opts)?;
-                    }
-                }
-            }
-            None => match common(key) {
-                Some(O::Close) => browser.close_launch_targets(),
-                Some(O::Down) => browser.launch_targets_next(),
-                Some(O::Up) => browser.launch_targets_previous(),
-                _ => {}
-            },
-        }
+        crate::screens::launch_targets::key(browser, client, key)?;
         return Ok(true);
     }
     if browser.show_game_config {
@@ -379,34 +363,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "install")]
     if browser.show_install_picker {
-        // Install-location picker: Up/Down choose a library,
-        // Enter installs the selected game into it, Esc cancels.
-        use crate::keymap::InstallPickerAction as Ip;
-        match own::<Ip>(key, None) {
-            _ if input == KeyCode::Esc => browser.close_install_picker(),
-            None => match common(key) {
-                Some(O::Close) => browser.close_install_picker(),
-                Some(O::Down) => browser.install_picker_next(),
-                Some(O::Up) => browser.install_picker_previous(),
-                _ => {}
-            },
-            Some(Ip::Install) => {
-                if !browser.selected_library_fits() {
-                    // Not enough room — keep the picker open so
-                    // another drive can be chosen.
-                    browser.notice =
-                        Some("Not enough space on that drive — pick another.".to_string());
-                } else {
-                    if let (Some(game), Some(library)) =
-                        (browser.selected(), browser.selected_install_library())
-                    {
-                        let control = browser.begin_install(game.id, Some(library.clone()));
-                        client.install(&game, control, Some(library))?;
-                    }
-                    browser.close_install_picker();
-                }
-            }
-        }
+        crate::screens::install_picker::key(browser, client, key)?;
         return Ok(true);
     }
     #[cfg(feature = "install")]
@@ -429,61 +386,11 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "install")]
     if browser.show_proton && browser.confirm_proton_uninstall {
-        // Proton uninstall confirmation: y confirms (remove the
-        // custom runtime + refresh), anything else cancels.
-        match input {
-            KeyCode::Char('y') | KeyCode::Char('Y') => {
-                let _ = browser.do_proton_uninstall();
-                browser.confirm_proton_uninstall = false;
-            }
-            _ => browser.confirm_proton_uninstall = false,
-        }
+        crate::screens::proton::confirm_key(browser, key);
         return Ok(true);
     }
     if browser.show_proton {
-        // Proton overlay: navigate, set the highlighted runtime as
-        // the global default, install it, or uninstall a custom one.
-        use crate::keymap::ProtonAction as Pr;
-        match own::<Pr>(key, None) {
-            _ if input == KeyCode::Esc => browser.close_proton(),
-            None => match common(key) {
-                Some(O::Close) => browser.close_proton(),
-                Some(O::Down) => browser.proton_next(),
-                Some(O::Up) => browser.proton_previous(),
-                _ => {}
-            },
-            Some(Pr::MakeDefault) => {
-                if let Some(p) = browser.selected_proton() {
-                    let _ = steam::proton_default(&p.name);
-                    // Re-fetch so the [default] marker updates,
-                    // keeping the current row highlighted.
-                    let keep = browser.proton_index;
-                    if browser.open_proton().is_ok() {
-                        browser.proton_index = keep.min(browser.protons.len().saturating_sub(1));
-                    }
-                }
-            }
-            #[cfg(feature = "install")]
-            Some(Pr::Install) => {
-                // Queue a (long-running) download off the UI thread;
-                // progress streams into the proton status cell.
-                if let Some(p) = browser.selected_proton()
-                    && !p.installed
-                {
-                    browser.clear_proton_status();
-                    let _ = client.proton_install(&p.name, browser.proton_status.clone());
-                }
-            }
-            #[cfg(feature = "install")]
-            Some(Pr::Uninstall) => {
-                // Only installed official runtimes are removable.
-                if browser.selected_proton_uninstallable() {
-                    browser.confirm_proton_uninstall = true;
-                }
-            }
-            #[cfg(not(feature = "install"))]
-            Some(Pr::Install | Pr::Uninstall) => {}
-        }
+        crate::screens::proton::key(browser, client, key);
         return Ok(true);
     }
     #[cfg(feature = "install")]

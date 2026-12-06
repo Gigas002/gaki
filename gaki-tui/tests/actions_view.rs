@@ -332,10 +332,8 @@ fn launch_targets_overlay_renders_targets() {
         },
     ];
     let text = render(70, 10, |f| {
-        f.render_widget(
-            ui::launch_targets::launch_targets(&browser),
-            Rect::new(0, 0, 70, 10),
-        );
+        let vm = gaki_tui::screens::launch_targets::view_model::build(&browser);
+        gaki_tui::screens::launch_targets::view::draw(f, Rect::new(0, 0, 70, 10), &vm);
     });
     assert!(text.contains("Linux (native)"), "native target renders");
     assert!(text.contains("[default]"), "default target is tagged");

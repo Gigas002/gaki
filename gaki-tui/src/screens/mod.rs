@@ -9,11 +9,15 @@ pub mod branches;
 #[cfg(any(feature = "install", feature = "social"))]
 pub mod confirm;
 pub mod dlc;
+#[cfg(feature = "install")]
+pub mod install_picker;
 #[cfg(feature = "inventory")]
 pub mod inventory;
 pub mod launch;
+pub mod launch_targets;
 #[cfg(feature = "market")]
 pub mod market;
+pub mod proton;
 #[cfg(feature = "install")]
 pub mod relocate;
 pub mod running;

@@ -1,7 +1,27 @@
-//! The launch targets ("Play as…") overlay.
+//! The "Play as…" overlay: the ways the highlighted game can start (native, or the
+//! Windows build under a Steam mode), the default marked, the unavailable ones dimmed
+//! with what they miss; up and down pick one, the launch key starts it.
+//!
+//! ```text
+//! ╭Play as…──────────────────────────────────────╮
+//! │▶ Linux (native)  [default]                   │
+//! │  Windows · host Steam  (missing: build)      │
+//! │                                              │
+//! │Enter launch, Esc close                       │
+//! ╰──────────────────────────────────────────────╯
+//! ```
 
-use super::Browser;
+pub mod view;
+pub mod view_model;
+
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::AppResult;
+use crate::app::browser::Browser;
+use crate::app::client::Client;
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 
 impl Browser {
     /// Fetch the game's launch targets and open the
@@ -57,4 +77,28 @@ impl Browser {
         }
         Some(target.play_opts())
     }
+}
+
+/// Keys in the "Play as…" overlay: launch the highlighted target, move, close.
+pub(crate) fn key(browser: &mut Browser, client: &Client, key: Key) -> AppResult {
+    let input = key.code;
+    use crate::keymap::LaunchTargetsAction as Lt;
+    match own::<Lt>(key, None) {
+        _ if input == KeyCode::Esc => browser.close_launch_targets(),
+        Some(Lt::Launch) => {
+            if let Some(opts) = browser.selected_launch_target() {
+                browser.close_launch_targets();
+                if let Some(game) = browser.selected() {
+                    client.run_with(&game, opts)?;
+                }
+            }
+        }
+        None => match common(key) {
+            Some(O::Close) => browser.close_launch_targets(),
+            Some(O::Down) => browser.launch_targets_next(),
+            Some(O::Up) => browser.launch_targets_previous(),
+            _ => {}
+        },
+    }
+    Ok(())
 }

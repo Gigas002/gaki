@@ -166,7 +166,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_launch_targets {
         let area = ui::centered_rect(58, 40, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::launch_targets::launch_targets(browser), area);
+        crate::screens::launch_targets::view::draw(
+            frame,
+            area,
+            &crate::screens::launch_targets::view_model::build(browser),
+        );
     }
 
     // "Not installed — install now?" prompt floats above the library.
@@ -188,7 +192,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_install_picker {
         let area = ui::centered_rect(64, 40, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::install_picker::install_picker(browser), area);
+        crate::screens::install_picker::view::draw(
+            frame,
+            area,
+            &crate::screens::install_picker::view_model::build(browser),
+        );
     }
 
     // Uninstall confirmation prompt floats above the library.
@@ -314,7 +322,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_proton {
         let area = ui::centered_rect(60, 70, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::proton::proton(browser), area);
+        crate::screens::proton::view::draw(
+            frame,
+            area,
+            &crate::screens::proton::view_model::build(browser),
+        );
 
         // Destructive uninstall confirmation floats above the overlay.
         #[cfg(feature = "install")]

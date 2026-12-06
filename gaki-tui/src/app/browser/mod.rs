@@ -23,12 +23,10 @@ mod install;
 #[cfg(feature = "install")]
 pub mod installs;
 pub mod job;
-mod launch_targets;
 mod library;
 mod links;
 #[cfg(feature = "market")]
 mod market;
-mod proton;
 #[cfg(feature = "install")]
 mod relocate;
 pub mod settings;
