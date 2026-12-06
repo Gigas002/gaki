@@ -1,9 +1,8 @@
 //! Renders the Game info overlay (`n`) into an off-screen `TestBackend`.
 
-use gaki_tui::app::browser::game_info::{GameInfoView, InfoTab};
 use gaki_tui::app::browser::job::Load;
 use gaki_tui::app::steam::{CheckLine, DrmResult, GameInfo, SavedImage};
-use gaki_tui::ui;
+use gaki_tui::screens::game_info::{GameInfoView, InfoTab};
 use libgaki::steam_client::{StoreAppInfo, StoreLink, StoreTag};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
@@ -11,7 +10,10 @@ use ratatui::backend::TestBackend;
 fn render(view: &GameInfoView, width: u16, height: u16) -> String {
     let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
     terminal
-        .draw(|frame| ui::game_info::draw(frame, frame.area(), view))
+        .draw(|frame| {
+            let vm = gaki_tui::screens::game_info::view_model::build(view);
+            gaki_tui::screens::game_info::view::draw(frame, frame.area(), &vm)
+        })
         .unwrap();
     let buffer = terminal.backend().buffer();
     (0..height)

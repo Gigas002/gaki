@@ -1,10 +1,29 @@
 //! The Game info overlay (`n`): the selected game's full store record
 //! (Details), its DRM tickets and files on disk (Checks), and saving its
 //! artwork (Artwork). Everything loads in the background.
+//!
+//! ```text
+//! ╭Game info · Portal 2──────────────────────────────────╮
+//! │ Details   Checks   Artwork                           │
+//! │                                                      │
+//! │Portal 2  game · app 620                              │
+//! │Developers        Valve                               │
+//! │Platforms         windows, linux                      │
+//! │                                                      │
+//! │[Tab] tab  [j/k] scroll  [Esc] close                  │
+//! ╰──────────────────────────────────────────────────────╯
+//! ```
 
-use super::Browser;
+pub mod view;
+pub mod view_model;
+
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
 use crate::app::browser::job::Load;
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 use crate::utils::xdg;
 
 /// The overlay's tabs.
@@ -203,3 +222,47 @@ fn placeholder() -> steam::GameInfo {
 
 #[cfg(test)]
 mod tests;
+
+/// The Game info overlay: `Tab` switches tabs, `j`/`k` and `PgUp`/`PgDn`
+/// scroll, `r` re-runs the checks, `s` saves the artwork and `o` edits its
+/// folder (a prompt).
+/// Keys in the Game info overlay: the folder prompt takes its own keys; otherwise the
+/// shown tab's actions, tabs, scroll, close.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    use crate::keymap::GameInfoAction as G;
+    let input = key.code;
+    let Some(view) = &browser.game_info else {
+        return;
+    };
+    if view.dir_input.is_some() {
+        match input {
+            KeyCode::Esc => browser.cancel_artwork_dir(),
+            KeyCode::Char('\n') | KeyCode::Enter => browser.commit_artwork_dir(),
+            KeyCode::Backspace => browser.artwork_dir_pop(),
+            KeyCode::Char(c) => browser.artwork_dir_push(c),
+            _ => {}
+        }
+        return;
+    }
+    let group = match view.tab {
+        InfoTab::Details => "details",
+        InfoTab::Checks => "checks",
+        InfoTab::Artwork => "artwork",
+    };
+    match own::<G>(key, Some(group)) {
+        _ if input == KeyCode::Esc => browser.close_game_info(),
+        Some(G::CheckAgain) => browser.rerun_game_checks(),
+        Some(G::SaveArtwork) => browser.save_game_artwork(),
+        Some(G::ArtworkFolder) => browser.begin_artwork_dir(),
+        None => match common(key) {
+            Some(O::Close) => browser.close_game_info(),
+            Some(O::NextTab) => browser.game_info_tab(true),
+            Some(O::PreviousTab) => browser.game_info_tab(false),
+            Some(O::Down) => browser.game_info_scroll(1),
+            Some(O::Up) => browser.game_info_scroll(-1),
+            Some(O::PageDown) => browser.game_info_scroll(10),
+            Some(O::PageUp) => browser.game_info_scroll(-10),
+            None => {}
+        },
+    }
+}

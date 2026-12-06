@@ -300,7 +300,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if let Some(view) = &browser.game_info {
         let area = ui::centered_rect(80, 85, frame.area());
         frame.render_widget(Cover, area);
-        ui::game_info::draw(frame, area, view);
+        crate::screens::game_info::view::draw(
+            frame,
+            area,
+            &crate::screens::game_info::view_model::build(view),
+        );
     }
 
     // Depots overlay floats above everything.

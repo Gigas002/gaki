@@ -9,7 +9,6 @@ pub mod artwork;
 pub mod chat;
 pub mod config;
 pub mod detail;
-pub mod game_info;
 pub mod help;
 pub mod library;
 pub mod list;

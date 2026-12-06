@@ -20,6 +20,7 @@ pub mod friend_add;
 #[cfg(feature = "social")]
 pub mod friends;
 pub mod game_config;
+pub mod game_info;
 #[cfg(feature = "install")]
 pub mod install_picker;
 #[cfg(feature = "install")]

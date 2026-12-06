@@ -197,7 +197,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     // The per-game Store overlay can sit on top of the Steam Store one.
     if browser.game_info.is_some() {
-        game_info_key(browser, key);
+        crate::screens::game_info::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "store")]
@@ -407,48 +407,5 @@ fn workshop_comments_key(browser: &mut crate::app::browser::Browser, key: Key) {
                 },
             }
         }
-    }
-}
-
-/// The Game info overlay: `Tab` switches tabs, `j`/`k` and `PgUp`/`PgDn`
-/// scroll, `r` re-runs the checks, `s` saves the artwork and `o` edits its
-/// folder (a prompt).
-fn game_info_key(browser: &mut crate::app::browser::Browser, key: Key) {
-    use crate::app::browser::game_info::InfoTab;
-    use crate::keymap::GameInfoAction as G;
-    let input = key.code;
-    let Some(view) = &browser.game_info else {
-        return;
-    };
-    if view.dir_input.is_some() {
-        match input {
-            KeyCode::Esc => browser.cancel_artwork_dir(),
-            KeyCode::Char('\n') | KeyCode::Enter => browser.commit_artwork_dir(),
-            KeyCode::Backspace => browser.artwork_dir_pop(),
-            KeyCode::Char(c) => browser.artwork_dir_push(c),
-            _ => {}
-        }
-        return;
-    }
-    let group = match view.tab {
-        InfoTab::Details => "details",
-        InfoTab::Checks => "checks",
-        InfoTab::Artwork => "artwork",
-    };
-    match own::<G>(key, Some(group)) {
-        _ if input == KeyCode::Esc => browser.close_game_info(),
-        Some(G::CheckAgain) => browser.rerun_game_checks(),
-        Some(G::SaveArtwork) => browser.save_game_artwork(),
-        Some(G::ArtworkFolder) => browser.begin_artwork_dir(),
-        None => match common(key) {
-            Some(O::Close) => browser.close_game_info(),
-            Some(O::NextTab) => browser.game_info_tab(true),
-            Some(O::PreviousTab) => browser.game_info_tab(false),
-            Some(O::Down) => browser.game_info_scroll(1),
-            Some(O::Up) => browser.game_info_scroll(-1),
-            Some(O::PageDown) => browser.game_info_scroll(10),
-            Some(O::PageUp) => browser.game_info_scroll(-10),
-            None => {}
-        },
     }
 }

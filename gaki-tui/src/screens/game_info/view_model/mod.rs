@@ -1,86 +1,73 @@
-//! The Game info overlay (`n`): a tab bar over the selected game's store
-//! record (Details), its DRM tickets and files on disk (Checks), and its
-//! artwork with the folder it saves to (Artwork).
+//! What the Game info overlay says: the title, the tab bar, the shown tab's lines (the
+//! store record, the DRM tickets and files on disk, or the artwork and its folder), the
+//! scroll and the footer (the folder prompt, or the keys).
 
-use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout, Rect};
-use ratatui::text::{Line, Span};
-use ratatui::widgets::{Paragraph, Wrap};
+use gaki_tui_ui::atoms::text::Seg;
+use gaki_tui_ui::tokens::Tone;
 
-use crate::app::browser::game_info::{GameInfoView, InfoTab};
+use super::{GameInfoView, InfoTab};
 use crate::app::browser::job::Load;
 use crate::app::steam::{CheckLine, GameInfo};
 use crate::keymap::{GameInfoAction as G, OverlayAction as O, hints, key_of, pair};
-use crate::ui::theme;
 
-fn dim(text: impl Into<String>) -> Line<'static> {
-    Line::from(Span::styled(text.into(), theme::dim()))
+#[cfg(test)]
+mod tests;
+
+/// The overlay as plain values.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GameInfoVm {
+    /// `Game info · <name>`.
+    pub title: String,
+    /// The tab bar, the shown tab selected.
+    pub tabs: Vec<Seg>,
+    /// The shown tab's lines; `label  value` fields wrap under their value.
+    pub body: Vec<Vec<Seg>>,
+    /// The body's first row.
+    pub scroll: u16,
+    /// A blank line, then the prompt or the keys.
+    pub footer: Vec<Vec<Seg>>,
 }
 
-fn warn(text: impl Into<String>) -> Line<'static> {
-    Line::from(Span::styled(text.into(), theme::warning()))
+/// The width of a field's label column (`label  value` lines).
+pub const LABEL_WIDTH: usize = 18;
+
+/// The overlay.
+pub fn build(view: &GameInfoView) -> GameInfoVm {
+    let body = match view.tab {
+        InfoTab::Details => loaded(&view.details, "the store record", details_lines),
+        InfoTab::Checks => checks_lines(view),
+        InfoTab::Artwork => artwork_lines(view),
+    };
+    GameInfoVm {
+        title: format!("Game info · {}", view.name),
+        tabs: tab_bar(view.tab),
+        body,
+        scroll: view.scroll,
+        footer: footer_lines(view),
+    }
 }
 
-fn heading(text: &str) -> Line<'static> {
-    Line::from(Span::styled(text.to_string(), theme::heading()))
+fn dim(text: impl Into<String>) -> Vec<Seg> {
+    vec![Seg::new(text, Tone::Dim)]
+}
+
+fn warn(text: impl Into<String>) -> Vec<Seg> {
+    vec![Seg::new(text, Tone::Warning)]
+}
+
+fn heading(text: &str) -> Vec<Seg> {
+    vec![Seg::new(text, Tone::Heading)]
 }
 
 /// `label  value`, skipped by the callers when the value is empty.
-/// The label column of a [`field`].
-const LABEL_WIDTH: usize = 18;
-
-fn field(label: &str, value: impl Into<String>) -> Line<'static> {
-    Line::from(vec![
-        Span::styled(format!("{label:<LABEL_WIDTH$}"), theme::label()),
-        Span::styled(value.into(), theme::value()),
-    ])
+fn field(label: &str, value: impl Into<String>) -> Vec<Seg> {
+    vec![
+        Seg::new(format!("{label:<LABEL_WIDTH$}"), Tone::Label),
+        Seg::new(value, Tone::Value),
+    ]
 }
 
-/// Wrap each [`field`] line that's wider than `width` at word breaks, with
-/// the continuation lines under the value instead of under the label.
-/// Other lines are left to the paragraph's own wrapping.
-fn hang(lines: Vec<Line<'static>>, width: usize) -> Vec<Line<'static>> {
-    let room = width.saturating_sub(LABEL_WIDTH);
-    if room < 10 {
-        return lines;
-    }
-    let mut out = Vec::with_capacity(lines.len());
-    for line in lines {
-        let is_field = line.spans.len() == 2
-            && line.spans[0].style == theme::label()
-            && line.spans[0].content.chars().count() == LABEL_WIDTH;
-        if !is_field || line.width() <= width {
-            out.push(line);
-            continue;
-        }
-        let label = line.spans[0].clone();
-        let style = line.spans[1].style;
-        let mut rows: Vec<String> = vec![String::new()];
-        for word in line.spans[1].content.split(' ') {
-            let row = rows.last_mut().expect("never empty");
-            let needed = row.chars().count() + usize::from(!row.is_empty()) + word.chars().count();
-            if !row.is_empty() && needed > room {
-                rows.push(word.to_string());
-            } else {
-                if !row.is_empty() {
-                    row.push(' ');
-                }
-                row.push_str(word);
-            }
-        }
-        for (i, row) in rows.into_iter().enumerate() {
-            let head = if i == 0 {
-                label.clone()
-            } else {
-                Span::raw(" ".repeat(LABEL_WIDTH))
-            };
-            out.push(Line::from(vec![head, Span::styled(row, style)]));
-        }
-    }
-    out
-}
-
-fn push_list(lines: &mut Vec<Line<'static>>, label: &str, items: &[String]) {
+fn push_list(lines: &mut Vec<Vec<Seg>>, label: &str, items: &[String]) {
     if !items.is_empty() {
         lines.push(field(label, items.join(", ")));
     }
@@ -91,60 +78,28 @@ fn one_paragraph(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-fn tab_bar(current: InfoTab) -> Line<'static> {
-    let mut spans = Vec::new();
+fn tab_bar(current: InfoTab) -> Vec<Seg> {
+    let mut segs = Vec::new();
     for tab in InfoTab::ALL {
         let label = format!(" {} ", tab.label());
-        spans.push(if tab == current {
-            Span::styled(label, theme::selection())
+        segs.push(if tab == current {
+            Seg::new(label, Tone::Selection)
         } else {
-            Span::styled(label, theme::dim())
+            Seg::new(label, Tone::Dim)
         });
-        spans.push(Span::raw(" "));
+        segs.push(Seg::new(" ", Tone::Plain));
     }
-    Line::from(spans)
+    segs
 }
 
-/// Draw the overlay into `area`.
-pub fn draw(frame: &mut Frame, area: Rect, view: &GameInfoView) {
-    let block = theme::panel(format!("Game info · {}", view.name));
-    let inner = block.inner(area);
-    frame.render_widget(Paragraph::new("").block(block).style(theme::base()), area);
-    let [bar, _, body, footer] = Layout::vertical([
-        Constraint::Length(1),
-        Constraint::Length(1),
-        Constraint::Min(1),
-        Constraint::Length(2),
-    ])
-    .areas(inner);
-    frame.render_widget(Paragraph::new(tab_bar(view.tab)).style(theme::base()), bar);
-
-    let lines = match view.tab {
-        InfoTab::Details => loaded(&view.details, "the store record", details_lines),
-        InfoTab::Checks => checks_lines(view),
-        InfoTab::Artwork => artwork_lines(view),
-    };
-    let paragraph = Paragraph::new(hang(lines, usize::from(body.width)))
-        .style(theme::base())
-        .wrap(Wrap { trim: false });
-    let max = paragraph.line_count(body.width.max(1)).saturating_sub(1);
-    frame.render_widget(paragraph.scroll((view.scroll.min(max as u16), 0)), body);
-    frame.render_widget(
-        Paragraph::new(footer_lines(view))
-            .style(theme::base())
-            .wrap(Wrap { trim: false }),
-        footer,
-    );
-}
-
-fn footer_lines(view: &GameInfoView) -> Vec<Line<'static>> {
+fn footer_lines(view: &GameInfoView) -> Vec<Vec<Seg>> {
     if let Some(text) = &view.dir_input {
         return vec![
-            Line::from(vec![
-                Span::styled("Save to: ".to_string(), theme::label()),
-                Span::styled(text.clone(), theme::accent()),
-                Span::styled("_".to_string(), theme::key()),
-            ]),
+            vec![
+                Seg::new("Save to: ".to_string(), Tone::Label),
+                Seg::new(text.clone(), Tone::Accent),
+                Seg::new("_".to_string(), Tone::Key),
+            ],
             dim("Enter keep · Esc cancel"),
         ];
     }
@@ -161,14 +116,10 @@ fn footer_lines(view: &GameInfoView) -> Vec<Line<'static>> {
         InfoTab::Details => {}
     }
     parts.push(("Esc".to_string(), "close"));
-    vec![Line::from(""), dim(hints(&parts))]
+    vec![Vec::new(), dim(hints(&parts))]
 }
 
-fn loaded<T>(
-    load: &Load<T>,
-    what: &str,
-    build: impl Fn(&T) -> Vec<Line<'static>>,
-) -> Vec<Line<'static>> {
+fn loaded<T>(load: &Load<T>, what: &str, build: impl Fn(&T) -> Vec<Vec<Seg>>) -> Vec<Vec<Seg>> {
     match load {
         Load::Loading(_) => vec![dim(format!("Loading {what}…"))],
         Load::Failed(e) => vec![warn(format!("Couldn't load {what}: {e}"))],
@@ -176,20 +127,20 @@ fn loaded<T>(
     }
 }
 
-fn details_lines(info: &GameInfo) -> Vec<Line<'static>> {
+fn details_lines(info: &GameInfo) -> Vec<Vec<Seg>> {
     let d = &info.details;
     let mut lines = Vec::new();
-    lines.push(Line::from(vec![
-        Span::styled(d.name.clone(), theme::emphasis()),
-        Span::styled(format!("  {} · app {}", d.app_type, d.app_id), theme::dim()),
-    ]));
+    lines.push(vec![
+        Seg::new(d.name.clone(), Tone::Emphasis),
+        Seg::new(format!("  {} · app {}", d.app_type, d.app_id), Tone::Dim),
+    ]);
     if !d.short_description.is_empty() {
-        lines.push(Line::from(Span::styled(
+        lines.push(vec![Seg::new(
             one_paragraph(&d.short_description),
-            theme::value(),
-        )));
+            Tone::Value,
+        )]);
     }
-    lines.push(Line::from(""));
+    lines.push(Vec::new());
 
     push_list(&mut lines, "Developers", &d.developers);
     push_list(&mut lines, "Publishers", &d.publishers);
@@ -263,14 +214,14 @@ fn details_lines(info: &GameInfo) -> Vec<Line<'static>> {
     }
 
     if !d.links.is_empty() {
-        lines.push(Line::from(""));
+        lines.push(Vec::new());
         lines.push(heading("Links"));
         for link in &d.links {
             lines.push(field(&format!("  {}", link.kind), link.url.clone()));
         }
     }
     if !d.purchase_options.is_empty() {
-        lines.push(Line::from(""));
+        lines.push(Vec::new());
         lines.push(heading("Sold as"));
         for o in &d.purchase_options {
             let mut text = o.name.clone();
@@ -280,10 +231,7 @@ fn details_lines(info: &GameInfo) -> Vec<Line<'static>> {
             if o.discount_pct > 0 {
                 text.push_str(&format!(" (-{}%)", o.discount_pct));
             }
-            lines.push(Line::from(Span::styled(
-                format!("  {text}"),
-                theme::value(),
-            )));
+            lines.push(vec![Seg::new(format!("  {text}"), Tone::Value)]);
         }
     }
     if let Some(web) = &info.extended {
@@ -292,39 +240,39 @@ fn details_lines(info: &GameInfo) -> Vec<Line<'static>> {
             ("Recommended requirements", &web.requirements_recommended),
         ] {
             if !reqs.is_empty() {
-                lines.push(Line::from(""));
+                lines.push(Vec::new());
                 lines.push(heading(title));
                 for r in reqs {
-                    lines.push(Line::from(Span::styled(format!("  {r}"), theme::value())));
+                    lines.push(vec![Seg::new(format!("  {r}"), Tone::Value)]);
                 }
             }
         }
     }
     if !d.full_description.is_empty() {
-        lines.push(Line::from(""));
+        lines.push(Vec::new());
         lines.push(heading("About"));
-        lines.push(Line::from(Span::styled(
+        lines.push(vec![Seg::new(
             one_paragraph(&d.full_description),
-            theme::value(),
-        )));
+            Tone::Value,
+        )]);
     }
     lines
 }
 
-fn check(label: &str, line: &CheckLine) -> Line<'static> {
+fn check(label: &str, line: &CheckLine) -> Vec<Seg> {
     let (mark, style) = if line.ok {
-        ("✓", theme::good())
+        ("✓", Tone::Good)
     } else {
-        ("✗", theme::warning())
+        ("✗", Tone::Warning)
     };
-    Line::from(vec![
-        Span::styled(format!("{mark} "), style),
-        Span::styled(format!("{label:<22}"), theme::label()),
-        Span::styled(line.text.clone(), theme::value()),
-    ])
+    vec![
+        Seg::new(format!("{mark} "), style),
+        Seg::new(format!("{label:<22}"), Tone::Label),
+        Seg::new(line.text.clone(), Tone::Value),
+    ]
 }
 
-fn checks_lines(view: &GameInfoView) -> Vec<Line<'static>> {
+fn checks_lines(view: &GameInfoView) -> Vec<Vec<Seg>> {
     let mut lines = vec![heading("DRM tickets")];
     match &view.drm {
         None | Some(Load::Loading(_)) => lines.push(dim("Asking Steam…")),
@@ -336,7 +284,7 @@ fn checks_lines(view: &GameInfoView) -> Vec<Line<'static>> {
     }
     #[cfg(feature = "install")]
     {
-        lines.push(Line::from(""));
+        lines.push(Vec::new());
         lines.push(heading("Files"));
         match &view.files {
             None | Some(Load::Loading(_)) => lines.push(dim("Looking…")),
@@ -376,8 +324,8 @@ fn checks_lines(view: &GameInfoView) -> Vec<Line<'static>> {
     lines
 }
 
-fn artwork_lines(view: &GameInfoView) -> Vec<Line<'static>> {
-    let mut lines = vec![field("Save to", view.save_dir.clone()), Line::from("")];
+fn artwork_lines(view: &GameInfoView) -> Vec<Vec<Seg>> {
+    let mut lines = vec![field("Save to", view.save_dir.clone()), Vec::new()];
     lines.extend(loaded(&view.details, "the artwork list", |info| {
         let a = &info.details.assets;
         let mut rows = Vec::new();
@@ -390,10 +338,10 @@ fn artwork_lines(view: &GameInfoView) -> Vec<Line<'static>> {
         ] {
             rows.push(match url {
                 Some(url) => field(kind, url.clone()),
-                None => Line::from(vec![
-                    Span::styled(format!("{kind:<18}"), theme::label()),
-                    Span::styled("none".to_string(), theme::dim()),
-                ]),
+                None => vec![
+                    Seg::new(format!("{kind:<18}"), Tone::Label),
+                    Seg::new("none".to_string(), Tone::Dim),
+                ],
             });
         }
         rows
@@ -401,15 +349,15 @@ fn artwork_lines(view: &GameInfoView) -> Vec<Line<'static>> {
     match &view.saving {
         None => {}
         Some(Load::Loading(_)) => {
-            lines.push(Line::from(""));
+            lines.push(Vec::new());
             lines.push(dim("Saving…"));
         }
         Some(Load::Failed(e)) => {
-            lines.push(Line::from(""));
+            lines.push(Vec::new());
             lines.push(warn(format!("Couldn't save: {e}")));
         }
         Some(Load::Ready(saved)) => {
-            lines.push(Line::from(""));
+            lines.push(Vec::new());
             lines.push(heading("Saved"));
             if saved.is_empty() {
                 lines.push(dim("The store lists no artwork for this game."));

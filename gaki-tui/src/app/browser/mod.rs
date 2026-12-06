@@ -7,7 +7,6 @@
 
 #[cfg(feature = "social")]
 mod chat;
-pub mod game_info;
 mod help;
 #[cfg(feature = "install")]
 mod install;
@@ -255,7 +254,7 @@ pub struct Browser {
     /// The depots overlay's list (and, with `depot`, its file view).
     pub depots: crate::screens::depots::DepotsView,
     /// The Game info overlay (`n`), when open.
-    pub game_info: Option<game_info::GameInfoView>,
+    pub game_info: Option<crate::screens::game_info::GameInfoView>,
     /// The user profile overlay (`v` / `/` in the Friends panel), when open.
     #[cfg(feature = "social")]
     pub user_profile: Option<crate::screens::user_profile::ProfileView>,
