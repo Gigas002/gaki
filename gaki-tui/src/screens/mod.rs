@@ -12,6 +12,10 @@ pub mod collections;
 #[cfg(any(feature = "install", feature = "social"))]
 pub mod confirm;
 pub mod dlc;
+#[cfg(feature = "social")]
+pub mod friend_add;
+#[cfg(feature = "social")]
+pub mod friends;
 pub mod game_config;
 #[cfg(feature = "install")]
 pub mod install_picker;
@@ -27,6 +31,8 @@ pub mod relocate;
 pub mod running;
 #[cfg(test)]
 pub(crate) mod test_support;
+#[cfg(feature = "social")]
+pub mod user_profile;
 #[cfg(feature = "versioning")]
 pub mod versions;
 #[cfg(feature = "inventory")]

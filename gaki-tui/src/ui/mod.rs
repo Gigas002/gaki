@@ -12,10 +12,6 @@ pub mod cloud;
 pub mod config;
 pub mod depots;
 pub mod detail;
-#[cfg(feature = "social")]
-pub mod friend_add;
-#[cfg(feature = "social")]
-pub mod friends;
 pub mod game_info;
 pub mod help;
 #[cfg(feature = "install")]
@@ -33,8 +29,6 @@ pub mod status;
 pub mod store;
 pub mod tabs;
 pub mod theme;
-#[cfg(feature = "social")]
-pub mod user_profile;
 #[cfg(feature = "workshop")]
 pub mod workshop;
 

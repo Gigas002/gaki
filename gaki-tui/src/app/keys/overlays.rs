@@ -85,104 +85,24 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "social")]
     if browser.user_profile.is_some() {
-        // User profile overlay: the lookup prompt takes text; otherwise
-        // `/` looks someone else up, E opens the page, j/k scroll.
-        if browser.profile_input_open() {
-            match input {
-                KeyCode::Esc => browser.cancel_profile_input(),
-                KeyCode::Char('\n') | KeyCode::Enter => browser.commit_profile_input(),
-                KeyCode::Backspace => browser.profile_input_pop(),
-                KeyCode::Char(c) => browser.profile_input_push(c),
-                _ => {}
-            }
-        } else {
-            use crate::keymap::UserProfileAction as Up;
-            match own::<Up>(key, None) {
-                _ if input == KeyCode::Esc => browser.close_user_profile(),
-                Some(Up::Lookup) => browser.begin_profile_lookup(),
-                Some(Up::ProfilePage) => browser.open_profile_page(),
-                None => match common(key) {
-                    Some(O::Close) => browser.close_user_profile(),
-                    Some(O::Down) => browser.profile_scroll(1),
-                    Some(O::Up) => browser.profile_scroll(-1),
-                    Some(O::PageDown) => browser.profile_scroll(10),
-                    Some(O::PageUp) => browser.profile_scroll(-10),
-                    _ => {}
-                },
-            }
-        }
+        crate::screens::user_profile::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "social")]
     if browser.show_friend_add {
-        // Add-friend prompt: type the reference, Enter to resolve
-        // it via `friends search`, a to send the request via
-        // `friends add` (kept open to show status), Esc to cancel.
-        match input {
-            KeyCode::Esc => browser.close_friend_add(),
-            KeyCode::Char('\n') | KeyCode::Enter => browser.friend_search(),
-            KeyCode::Char('a') => browser.friend_add_confirm(),
-            KeyCode::Backspace => browser.friend_add_pop(),
-            KeyCode::Char(c) => browser.friend_add_push(c),
-            _ => {}
-        }
+        crate::screens::friend_add::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "social")]
     if browser.confirm_friend_remove {
-        // Remove-friend confirmation: y confirms, anything else cancels.
-        match input {
-            KeyCode::Char('y') | KeyCode::Char('Y') => {
-                browser.friend_remove_confirm();
-                browser.confirm_friend_remove = false;
-            }
-            _ => browser.confirm_friend_remove = false,
-        }
+        crate::screens::friends::remove_key(browser, key);
         return Ok(true);
     }
     // The Friends panel stays focused under a friend's wishlist (`w`), so
     // the Store overlays above it take keys first.
     #[cfg(feature = "social")]
     if browser.friends_focused() && !store_overlay_open(browser) {
-        // Friends panel focused: j/k move the highlight (the whole
-        // list scrolls under it), c/Enter open the in-app chat, t
-        // pops the chat into a new terminal window, a opens the
-        // add-friend prompt, v shows the highlighted friend's profile,
-        // / looks a user up, x removes the highlighted friend
-        // (confirmed), w shows their wishlist in the Steam Store
-        // overlay, Esc/F/q unfocus. `[friends]` rebinds them.
-        use crate::keymap::{FriendsAction as Fr, LibraryAction};
-        match own::<Fr>(key, None) {
-            _ if input == KeyCode::Esc => browser.unfocus_friends(),
-            Some(Fr::Leave) => browser.unfocus_friends(),
-            Some(Fr::Chat) => browser.open_chat(),
-            Some(Fr::ChatWindow) => browser.open_chat_terminal(),
-            Some(Fr::Add) => browser.open_friend_add(),
-            Some(Fr::Profile) => browser.open_friend_profile(),
-            Some(Fr::Lookup) => browser.open_profile_lookup(),
-            Some(Fr::Remove) => {
-                if browser.selected_friend().is_some() {
-                    browser.confirm_friend_remove = true;
-                }
-            }
-            #[cfg(feature = "store")]
-            Some(Fr::Wishlist) => browser.open_friend_wishlist(),
-            #[cfg(not(feature = "store"))]
-            Some(Fr::Wishlist) => {}
-            None => match common(key) {
-                Some(O::Close) => browser.unfocus_friends(),
-                Some(O::Down) => browser.friends_scroll_down(),
-                Some(O::Up) => browser.friends_scroll_up(),
-                // The library's tab keys keep cycling the tab ring, so
-                // the Friends tab is not a dead end — stepping right
-                // off it wraps back to All.
-                _ => match crate::keymap::get().library_action(key) {
-                    Some(LibraryAction::NextTab) => browser.cycle_filter(true),
-                    Some(LibraryAction::PreviousTab) => browser.cycle_filter(false),
-                    _ => {}
-                },
-            },
-        }
+        crate::screens::friends::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "inventory")]

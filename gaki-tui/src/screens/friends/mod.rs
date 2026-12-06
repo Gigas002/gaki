@@ -1,9 +1,28 @@
-//! The Friends panel and friend management (search, add, remove).
+//! The Friends panel, in the library's left pane on the Friends tab: the friends, the
+//! online ones bright with what they play; up and down move (the list scrolls under the
+//! highlight), keys open the chat (here or in a terminal window), add a friend, show a
+//! profile, look a user up, remove a friend (after a yes/no prompt) or show their
+//! wishlist. Friend management (search, add, remove) lives here too.
+//!
+//! ```text
+//! ╭● Friends (3) · chat [t] window───────╮
+//! │▶ ● Ferris — Portal 2                 │
+//! │  ● Corro                             │
+//! │  ● Offline Pal                       │
+//! ╰──────────────────────────────────────╯
+//! ```
+
+pub mod view;
+pub mod view_model;
 
 use std::thread;
 
-use super::{Browser, View};
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::{Browser, View};
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 
 impl Browser {
     /// Whether the Friends tab is the active view (so the Friends & Chat panel
@@ -290,5 +309,63 @@ impl Browser {
             command.arg("--theme").arg(theme);
         }
         let _ = command.spawn();
+    }
+}
+
+/// Keys in the focused Friends panel: chat, add, profile, look up, remove, wishlist,
+/// move, the library's tab keys, leave.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    // Friends panel focused: j/k move the highlight (the whole
+    // list scrolls under it), c/Enter open the in-app chat, t
+    // pops the chat into a new terminal window, a opens the
+    // add-friend prompt, v shows the highlighted friend's profile,
+    // / looks a user up, x removes the highlighted friend
+    // (confirmed), w shows their wishlist in the Steam Store
+    // overlay, Esc/F/q unfocus. `[friends]` rebinds them.
+    use crate::keymap::{FriendsAction as Fr, LibraryAction};
+    match own::<Fr>(key, None) {
+        _ if input == KeyCode::Esc => browser.unfocus_friends(),
+        Some(Fr::Leave) => browser.unfocus_friends(),
+        Some(Fr::Chat) => browser.open_chat(),
+        Some(Fr::ChatWindow) => browser.open_chat_terminal(),
+        Some(Fr::Add) => browser.open_friend_add(),
+        Some(Fr::Profile) => browser.open_friend_profile(),
+        Some(Fr::Lookup) => browser.open_profile_lookup(),
+        Some(Fr::Remove) => {
+            if browser.selected_friend().is_some() {
+                browser.confirm_friend_remove = true;
+            }
+        }
+        #[cfg(feature = "store")]
+        Some(Fr::Wishlist) => browser.open_friend_wishlist(),
+        #[cfg(not(feature = "store"))]
+        Some(Fr::Wishlist) => {}
+        None => match common(key) {
+            Some(O::Close) => browser.unfocus_friends(),
+            Some(O::Down) => browser.friends_scroll_down(),
+            Some(O::Up) => browser.friends_scroll_up(),
+            // The library's tab keys keep cycling the tab ring, so
+            // the Friends tab is not a dead end — stepping right
+            // off it wraps back to All.
+            _ => match crate::keymap::get().library_action(key) {
+                Some(LibraryAction::NextTab) => browser.cycle_filter(true),
+                Some(LibraryAction::PreviousTab) => browser.cycle_filter(false),
+                _ => {}
+            },
+        },
+    }
+}
+
+/// Keys in the remove-friend prompt: `y` removes the friend, any other key cancels.
+pub(crate) fn remove_key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    // Remove-friend confirmation: y confirms, anything else cancels.
+    match input {
+        KeyCode::Char('y') | KeyCode::Char('Y') => {
+            browser.friend_remove_confirm();
+            browser.confirm_friend_remove = false;
+        }
+        _ => browser.confirm_friend_remove = false,
     }
 }

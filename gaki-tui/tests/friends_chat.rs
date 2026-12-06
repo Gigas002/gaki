@@ -83,7 +83,10 @@ fn friends_panel_focus_aware_and_highlights() {
     // Unfocused: calmer title, no selection background (marker still present).
     b.view = View::Library;
     let unfocused = render_rows(40, 8, |f| {
-        f.render_widget(ui::friends::friends(&b, 6), Rect::new(0, 0, 40, 8));
+        {
+            let vm = gaki_tui::screens::friends::view_model::build(&b, 6);
+            gaki_tui::screens::friends::view::draw(f, Rect::new(0, 0, 40, 8), &vm)
+        };
     });
     let joined = unfocused.join("\n");
     assert!(joined.contains("Friends (3)"), "shows friend count");
@@ -98,7 +101,10 @@ fn friends_panel_focus_aware_and_highlights() {
     // Focused: louder title advertising chat + new-window shortcuts.
     b.view = View::Friends;
     let focused = render_rows(40, 8, |f| {
-        f.render_widget(ui::friends::friends(&b, 6), Rect::new(0, 0, 40, 8));
+        {
+            let vm = gaki_tui::screens::friends::view_model::build(&b, 6);
+            gaki_tui::screens::friends::view::draw(f, Rect::new(0, 0, 40, 8), &vm)
+        };
     });
     let joined = focused.join("\n");
     assert!(joined.contains("chat"), "focused title advertises chat");
@@ -126,7 +132,10 @@ fn friends_whole_list_scrolls_to_keep_highlight_visible() {
     // scroll so Friend7 is visible and the early ones are scrolled off.
     b.friends_index = 7;
     let rows = render_rows(30, 5, |f| {
-        f.render_widget(ui::friends::friends(&b, 3), Rect::new(0, 0, 30, 5));
+        {
+            let vm = gaki_tui::screens::friends::view_model::build(&b, 3);
+            gaki_tui::screens::friends::view::draw(f, Rect::new(0, 0, 30, 5), &vm)
+        };
     });
     let joined = rows.join("\n");
     assert!(joined.contains("Friend7"), "highlighted friend is visible");
@@ -244,7 +253,10 @@ fn right_pane_splits_detail_over_friends() {
             split[0],
         );
         let fr_rows = split[1].height.saturating_sub(2) as usize;
-        f.render_widget(ui::friends::friends(&b, fr_rows), split[1]);
+        {
+            let vm = gaki_tui::screens::friends::view_model::build(&b, fr_rows);
+            gaki_tui::screens::friends::view::draw(f, split[1], &vm)
+        };
     });
     print_shot("Right pane (detail over friends)", &rows);
 
@@ -272,10 +284,10 @@ fn friend_add_overlay_shows_input_and_resolved_preview() {
     b.show_friend_add = true;
     b.friend_add_query = "gabelogannewell".to_string();
     let rows = render_rows(70, 10, |f| {
-        f.render_widget(
-            ui::friend_add::friend_add_overlay(&b),
-            Rect::new(0, 0, 70, 10),
-        );
+        {
+            let vm = gaki_tui::screens::friend_add::view_model::build(&b);
+            gaki_tui::screens::friend_add::view::draw(f, Rect::new(0, 0, 70, 10), &vm)
+        };
     });
     let joined = rows.join("\n");
     assert!(joined.contains("Add friend"), "overlay titled");
@@ -304,10 +316,10 @@ fn friend_add_overlay_shows_input_and_resolved_preview() {
         *status = "Found Rabscuttle".to_string();
     }
     let rows = render_rows(70, 12, |f| {
-        f.render_widget(
-            ui::friend_add::friend_add_overlay(&b),
-            Rect::new(0, 0, 70, 12),
-        );
+        {
+            let vm = gaki_tui::screens::friend_add::view_model::build(&b);
+            gaki_tui::screens::friend_add::view::draw(f, Rect::new(0, 0, 70, 12), &vm)
+        };
     });
     let joined = rows.join("\n");
     assert!(joined.contains("Resolved:"), "resolved preview present");
@@ -346,7 +358,7 @@ fn chat_overflow_keeps_newest() {
 
 #[test]
 fn the_profile_overlay_shows_the_user_fields() {
-    use gaki_tui::app::browser::user_profile::ProfileView;
+    use gaki_tui::screens::user_profile::ProfileView;
     use libgaki::steam_client::UserProfile;
     let view = ProfileView::with_profile(UserProfile {
         steam_id: 76561197960287930,
@@ -363,7 +375,10 @@ fn the_profile_overlay_shows_the_user_fields() {
     });
     let mut terminal = ratatui::Terminal::new(ratatui::backend::TestBackend::new(100, 24)).unwrap();
     terminal
-        .draw(|frame| gaki_tui::ui::user_profile::draw(frame, frame.area(), &view))
+        .draw(|frame| {
+            let vm = gaki_tui::screens::user_profile::view_model::build(&view);
+            gaki_tui::screens::user_profile::view::draw(frame, frame.area(), &vm)
+        })
         .unwrap();
     let buffer = terminal.backend().buffer();
     let screen: String = (0..24)

@@ -2,12 +2,31 @@
 //! their public profile, as `gaki-cli user` prints it; `/` (in the panel or
 //! the overlay) looks anyone up by SteamID64, profile URL, friend name or
 //! `me`. `E` opens the profile page in the browser. Read-only.
+//!
+//! ```text
+//! ╭Profile · Ferris──────────────────────────────╮
+//! │Ferris  (76561190000000000)                   │
+//! │                                              │
+//! │Profile    https://steamcommunity.com/id/f/   │
+//! │Privacy    public                             │
+//! │Status     Online                             │
+//! │                                              │
+//! │j/k scroll  [/] look someone up  [Esc] close  │
+//! ╰──────────────────────────────────────────────╯
+//! ```
+
+pub mod view;
+pub mod view_model;
 
 use libgaki::steam_client::UserProfile;
 
-use super::Browser;
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
 use crate::app::browser::job::Load;
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 
 /// The overlay's state.
 #[derive(Default)]
@@ -150,3 +169,35 @@ impl Browser {
 
 #[cfg(test)]
 mod tests;
+
+/// Keys in the profile overlay: the lookup prompt takes text; otherwise look someone
+/// up, open the page, scroll, close.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    // User profile overlay: the lookup prompt takes text; otherwise
+    // `/` looks someone else up, E opens the page, j/k scroll.
+    if browser.profile_input_open() {
+        match input {
+            KeyCode::Esc => browser.cancel_profile_input(),
+            KeyCode::Char('\n') | KeyCode::Enter => browser.commit_profile_input(),
+            KeyCode::Backspace => browser.profile_input_pop(),
+            KeyCode::Char(c) => browser.profile_input_push(c),
+            _ => {}
+        }
+    } else {
+        use crate::keymap::UserProfileAction as Up;
+        match own::<Up>(key, None) {
+            _ if input == KeyCode::Esc => browser.close_user_profile(),
+            Some(Up::Lookup) => browser.begin_profile_lookup(),
+            Some(Up::ProfilePage) => browser.open_profile_page(),
+            None => match common(key) {
+                Some(O::Close) => browser.close_user_profile(),
+                Some(O::Down) => browser.profile_scroll(1),
+                Some(O::Up) => browser.profile_scroll(-1),
+                Some(O::PageDown) => browser.profile_scroll(10),
+                Some(O::PageUp) => browser.profile_scroll(-10),
+                _ => {}
+            },
+        }
+    }
+}

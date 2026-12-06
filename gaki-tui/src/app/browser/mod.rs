@@ -10,8 +10,6 @@ mod chat;
 #[cfg(feature = "cloud")]
 pub mod cloud;
 pub mod depots;
-#[cfg(feature = "social")]
-mod friends;
 pub mod game_info;
 mod help;
 #[cfg(feature = "install")]
@@ -30,8 +28,6 @@ pub mod settings;
 pub mod shop;
 #[cfg(feature = "store")]
 pub mod store;
-#[cfg(feature = "social")]
-pub mod user_profile;
 #[cfg(feature = "workshop")]
 pub mod workshop;
 
@@ -126,28 +122,28 @@ pub struct Browser {
     /// with the search generation it was launched for so a stale (already-edited)
     /// worker's result can be dropped instead of adopted.
     #[cfg(feature = "social")]
-    friend_search_pending: Arc<Mutex<Option<(u64, steam::FriendLookup)>>>,
+    pub(crate) friend_search_pending: Arc<Mutex<Option<(u64, steam::FriendLookup)>>>,
     /// Monotonic generation for the add-friend query. Bumped on every query edit
     /// and on overlay open/close; a search worker captures it at spawn and the
     /// poll only adopts a result whose tag still matches (closing the TOCTOU
     /// where a late worker could revive a preview for the edited query).
     #[cfg(feature = "social")]
-    friend_search_gen: u64,
+    pub(crate) friend_search_gen: u64,
     /// Whether the remove-friend confirmation prompt is open for the selection.
     pub confirm_friend_remove: bool,
     /// Set true by a friend add/remove worker on success so the next poll
     /// re-fetches the friends roster off the UI thread.
     #[cfg(feature = "social")]
-    friends_refresh_pending: Arc<Mutex<bool>>,
+    pub(crate) friends_refresh_pending: Arc<Mutex<bool>>,
     /// A freshly fetched roster published by the refresh worker, adopted into
     /// `friends` on the next poll (off-UI-thread handoff).
     #[cfg(feature = "social")]
-    friends_roster_pending: Arc<Mutex<Option<Vec<steam::Friend>>>>,
+    pub(crate) friends_roster_pending: Arc<Mutex<Option<Vec<steam::Friend>>>>,
     /// Whether the roster has been fetched at least once. Distinguishes a
     /// genuinely empty friends list from a not-yet-loaded one, so the lazy load
     /// on first entering the Friends tab fires exactly once.
     #[cfg(feature = "social")]
-    friends_loaded: bool,
+    pub(crate) friends_loaded: bool,
     /// True while the initial (lazy) roster fetch is in flight, so the Friends
     /// panel can show "Loading friends…" instead of an empty/"no friends" state.
     pub friends_loading: bool,
@@ -273,7 +269,7 @@ pub struct Browser {
     pub game_info: Option<game_info::GameInfoView>,
     /// The user profile overlay (`v` / `/` in the Friends panel), when open.
     #[cfg(feature = "social")]
-    pub user_profile: Option<user_profile::ProfileView>,
+    pub user_profile: Option<crate::screens::user_profile::ProfileView>,
     /// The Store overlay (`Y`), when open.
     #[cfg(feature = "store")]
     pub store: Option<store::StoreView>,

@@ -56,7 +56,8 @@ pub fn draw(
         #[cfg(feature = "social")]
         View::Friends => {
             let friends_rows = body[0].height.saturating_sub(2) as usize;
-            frame.render_widget(ui::friends::friends(browser, friends_rows), body[0]);
+            let vm = crate::screens::friends::view_model::build(browser, friends_rows);
+            crate::screens::friends::view::draw(frame, body[0], &vm);
         }
         View::Library => {
             let list_widget = ui::list::list(browser, body[0].width, marquee_tick);

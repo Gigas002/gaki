@@ -372,7 +372,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_friend_add {
         let area = ui::centered_rect(60, 30, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::friend_add::friend_add_overlay(browser), area);
+        crate::screens::friend_add::view::draw(
+            frame,
+            area,
+            &crate::screens::friend_add::view_model::build(browser),
+        );
     }
 
     // User profile overlay floats above the friends panel.
@@ -380,7 +384,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if let Some(view) = &browser.user_profile {
         let area = ui::centered_rect(70, 75, frame.area());
         frame.render_widget(Cover, area);
-        ui::user_profile::draw(frame, area, view);
+        crate::screens::user_profile::view::draw(
+            frame,
+            area,
+            &crate::screens::user_profile::view_model::build(view),
+        );
     }
 
     // Remove-friend confirmation prompt floats above the friends panel.
