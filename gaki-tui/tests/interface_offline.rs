@@ -14,7 +14,6 @@ fn logged_out_session_is_reported_not_fetched() {
     let health = steam::health().expect("health works offline");
     assert!(!health.logged_in);
     assert_eq!(health.account, None);
-    assert!(!health.daemon);
 
     let err = steam::account().expect_err("no session, no account");
     assert!(

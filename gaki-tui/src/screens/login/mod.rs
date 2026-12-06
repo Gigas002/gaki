@@ -31,7 +31,7 @@ pub(crate) fn key(lib: &mut Library, input: KeyCode) -> AppResult<Flow> {
         ..
     } = lib;
     match app.mode {
-        Mode::Login | Mode::Failed => match input {
+        Mode::Login => match input {
             KeyCode::Char('q') => {
                 return Ok(Flow::Quit);
             }

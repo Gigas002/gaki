@@ -97,8 +97,6 @@ pub enum Mode {
     Loading,
     /// The main library browser (filter tabs, list, detail, status bar).
     Browse,
-    /// No session: the sign-in choice, saying so (nothing enters this mode yet).
-    Failed,
     /// The client stopped, with why; `q` quits.
     Terminated(String),
 }

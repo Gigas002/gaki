@@ -29,7 +29,6 @@ impl Library {
             Mode::Terminated(_) | Mode::Loading => Flow::Continue,
             Mode::Browse => crate::screens::library::key(self, key)?,
             Mode::Login
-            | Mode::Failed
             | Mode::LoginQr
             | Mode::LoginUser
             | Mode::LoginPass

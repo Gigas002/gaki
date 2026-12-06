@@ -22,8 +22,6 @@ pub struct SessionHealth {
     pub account: Option<String>,
     /// Its Steam ID.
     pub steam_id: Option<u64>,
-    /// Whether a daemon holds the session; the TUI, which runs it in-process, sets it false.
-    pub daemon: bool,
 }
 
 /// The logged-in Steam account.
@@ -732,7 +730,6 @@ pub fn health() -> Result<SessionHealth, TuiError> {
             logged_in: status.authenticated,
             account: status.account,
             steam_id: status.steam_id,
-            daemon: false,
         })
     })
 }

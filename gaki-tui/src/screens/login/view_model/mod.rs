@@ -70,7 +70,7 @@ pub fn build(app: &App, client: &Client) -> LoginVm {
     };
     let help = match app.mode {
         Mode::Terminated(_) => terminated_help(),
-        Mode::Login | Mode::Failed => login_help(),
+        Mode::Login => login_help(),
         Mode::LoginQr => qr_help(),
         Mode::LoginUser => login_user(app.user.clone()),
         Mode::LoginPass => login_pass(app.password.len()),
@@ -83,7 +83,6 @@ pub fn build(app: &App, client: &Client) -> LoginVm {
         Mode::Browse => loading(),
     };
     let top = match &app.mode {
-        Mode::Failed => Top::Box(no_session()),
         Mode::Login => Top::Box(login_landing(client.get_last_error(), reauth_label(app))),
         Mode::LoginQr => Top::Qr(client.get_qr()),
         Mode::LoginUser | Mode::LoginPass | Mode::Loading => Top::Splash,
@@ -124,17 +123,6 @@ fn terminated(err: String) -> InfoBox {
             err
         ),
         Align::Left,
-    )
-}
-
-fn no_session() -> InfoBox {
-    infobox(
-        "gaki",
-        format!(
-            "{}\n Uhoh. Could not find a session. Have you run `gaki-cli login`?",
-            SPLASH
-        ),
-        Align::Center,
     )
 }
 
