@@ -1,5 +1,7 @@
 //! The overlays that float over the library, drawn in a fixed order so a
-//! confirmation prompt always sits above the overlay that asked for it.
+//! confirmation prompt always sits above the overlay that asked for it. Each open
+//! overlay's view model is built from the library's state and drawn by its view,
+//! over a [`Cover`] that blanks the library under it.
 
 use ratatui::Frame;
 
@@ -8,7 +10,10 @@ use crate::ui;
 #[cfg(feature = "install")]
 use crate::utils::stateful::Named;
 
-pub use gaki_tui_ui::atoms::cover::Cover;
+use gaki_tui_ui::atoms::cover::Cover;
+
+#[cfg(test)]
+mod tests;
 
 /// Draw every open overlay over the library.
 pub fn draw(frame: &mut Frame, browser: &Browser) {

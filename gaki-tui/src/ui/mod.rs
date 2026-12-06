@@ -1,10 +1,8 @@
-//! Everything drawn on screen. [`draw`] renders one frame of the library
-//! window, and `chat::window` one of the stand-alone chat window. The other
-//! submodules are one element each: pure builders that render from the app
-//! state plus the shared [`crate::ui::theme`].
+//! The frame: [`draw`] renders one frame of the library window, the library screen
+//! once signed in and the sign-in screens before. [`theme`] keeps the theme in
+//! effect, and the helpers below draw the design system's pieces in it. The screens
+//! themselves are in [`crate::screens`].
 
-pub mod library;
-pub mod overlays;
 pub mod theme;
 
 use ratatui::Frame;
@@ -36,14 +34,7 @@ pub fn draw(
     frame.render_widget(Block::default().style(theme::canvas()), frame.area());
     if app.mode == Mode::Browse {
         let account = client.get_account();
-        library::draw(
-            frame,
-            browser,
-            account.as_deref(),
-            art.background,
-            art.cover,
-            marquee_tick,
-        );
+        crate::screens::library::draw(frame, browser, account.as_deref(), art, marquee_tick);
     } else {
         crate::screens::login::view::draw(
             frame,

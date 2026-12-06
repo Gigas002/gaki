@@ -1,7 +1,6 @@
-//! Key handling for the library window, split by screen.
+//! Key handling for the library window: which screen takes a key, and the game
+//! actions several screens share.
 
-mod browse;
-mod overlays;
 pub(crate) mod shared;
 
 use ratatui::crossterm::event::KeyCode;
@@ -28,7 +27,7 @@ impl Library {
         let flow = match self.app.mode {
             Mode::Terminated(_) if input == KeyCode::Char('q') => Flow::Quit,
             Mode::Terminated(_) | Mode::Loading => Flow::Continue,
-            Mode::Browse => browse::key(self, key)?,
+            Mode::Browse => crate::screens::library::key(self, key)?,
             Mode::Login
             | Mode::Failed
             | Mode::LoginQr

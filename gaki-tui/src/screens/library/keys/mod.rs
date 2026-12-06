@@ -1,31 +1,20 @@
-//! Keys in the library itself. Overlays and the Actions menu take keys
-//! first; the rest is the base keymap, looked up in [`keymap`] so
-//! `keybinds.toml` can rebind it.
+//! The library's base keymap, looked up in [`keymap`] so `keybinds.toml` can rebind
+//! it, and ([`overlays`]) the routing of keys to the open overlay.
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::{Flow, overlays, shared};
 #[cfg(feature = "inventory")]
 use crate::app::SensitiveView;
 use crate::app::browser::{Filter, Link};
+use crate::app::keys::{Flow, shared};
 use crate::app::library::Library;
 use crate::app::{AppResult, Mode};
 use crate::keymap::{self, Key, LibraryAction as A};
 
-pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<Flow> {
-    // Any keypress dismisses the previous action's notice (this action sets
-    // it again if it fails too).
-    lib.browser.notice = None;
-    if lib.browser.show_actions {
-        crate::screens::actions::key(lib, key)?;
-    } else if !overlays::key(lib, key)? {
-        return base(lib, key);
-    }
-    Ok(Flow::Continue)
-}
+pub(super) mod overlays;
 
 /// The base keymap, with no overlay open.
-fn base(lib: &mut Library, key: Key) -> AppResult<Flow> {
+pub(super) fn base(lib: &mut Library, key: Key) -> AppResult<Flow> {
     let Library {
         app,
         browser,

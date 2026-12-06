@@ -2514,7 +2514,7 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       and 750 ms, the art at 199 and 200 ms, the refresh at 999 ms and 1 s. TUI golden
       identical at all three levels; in a pty (offline, fake home) the binary's output
       is byte for byte the previous commit's (sign-in screen, arrows, Ctrl+C, exit 0).
-- [ ] **10.7** The screens: state, view model, view; the shared widgets.
+- [x] **10.7** The screens: state, view model, view; the shared widgets.
       _Progress:_ `gaki-tui-ui`'s atoms and molecules in a folder each, `tokens::Tone`
       (a style named as a value, for view models), `atoms::text::Seg`, `atoms::cover`,
       `molecules::text_panel::Props`, `molecules::pick_list`, `molecules::confirm`,
@@ -2541,9 +2541,12 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       library's tab boxes and status bar as widgets (`screens/library/widgets/`, Props
       and a render each), then the detail pane (its word wrap moved to the design
       system's `text` atom), the game list (a game's badge moved from the state, now
-      with a tone instead of a style) and the artwork,
-      `view_model::build` and `view::draw`, each with its sketch and both layers'
-      tests. TUI golden identical at all three levels.
+      with a tone instead of a style) and the artwork, and the library itself
+      (`screens/library`: its keys from `app::keys`, a view model of the widgets'
+      props, the view's layout, and the overlay composer from `ui::overlays`), each
+      split into `view_model::build` and `view::draw`, each with its sketch and both
+      layers' tests. `ui/` keeps the frame and the theme. TUI golden identical at all
+      three levels.
 - [ ] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens
       rewrite gaki-tui's) Workspace lints (`missing_docs`, `unsafe_code` denied but at the
       process and environment calls that need it); the public items documented; the two

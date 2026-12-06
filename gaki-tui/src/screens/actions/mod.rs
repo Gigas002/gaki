@@ -40,8 +40,8 @@ use crate::app::browser::Browser;
 use crate::app::browser::InstallPhase;
 
 /// A single entry in the per-game Actions menu. Selecting one runs the same
-/// code path as its base-keymap accelerator (`app::keys::actions` and
-/// `app::keys::browse`, through `app::keys::shared`), so the two never drift apart.
+/// code path as its base-keymap accelerator (this screen's keys and the library's,
+/// through `app::keys::shared`), so the two never drift apart.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Action {
     Play,

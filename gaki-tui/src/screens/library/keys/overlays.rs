@@ -12,7 +12,7 @@ use crate::app::library::Library;
 
 /// Handle `input` in the open overlay; overlays a build leaves out are
 /// skipped. Returns `false` when none is open.
-pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
+pub(in crate::screens::library) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     let input = key.code;
     let Library {
         app,
