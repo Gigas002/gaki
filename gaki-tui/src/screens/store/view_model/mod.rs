@@ -1,81 +1,72 @@
-//! The Store overlay (`Y`): a section bar, the shown section's body (price
-//! per region, players, news, reviews with your own on top, similar games)
-//! or the review composer, and a key hint.
+//! What the Store overlay says: the section bar, the shown section's body (price per
+//! region, players, news, reviews with your own on top, similar games) or the review
+//! composer, and the footer (status, question, prompt or keys).
 
-use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout, Rect};
-use ratatui::text::{Line, Span};
-use ratatui::widgets::{Paragraph, Wrap};
+use gaki_tui_ui::atoms::text::Seg;
+use gaki_tui_ui::tokens::Tone;
 
 use gaki_app::store::{Listing, OwnReview, Prices, ReviewDraft};
 use libgaki::steam_client::unix_to_ymd;
 use libgaki::web::discovery::{NewsItem, ReviewPage};
 
+use super::{ReviewComposer, Section, StoreView};
 use crate::app::browser::job::Load;
-use crate::app::browser::store::{ReviewComposer, Section, StoreView};
 use crate::keymap::{
     OverlayAction as O, ReviewAction as Rv, StoreAction as St, hints, key_of, pair,
 };
-use crate::ui::theme;
 
-/// Draw the overlay into `area`.
-pub fn draw(frame: &mut Frame, area: Rect, view: &StoreView) {
-    let block = theme::panel(format!("Store · {}", view.name));
-    let inner = block.inner(area);
-    frame.render_widget(Paragraph::new("").block(block).style(theme::base()), area);
-    let [bar, body_area, footer] = Layout::vertical([
-        Constraint::Length(2),
-        Constraint::Min(1),
-        Constraint::Length(2),
-    ])
-    .areas(inner);
+#[cfg(test)]
+mod tests;
 
-    frame.render_widget(
-        Paragraph::new(section_bar(view.section)).style(theme::base()),
-        bar,
-    );
-
-    view.body_width.set(body_area.width);
-    let paragraph = body(view);
-    let max = paragraph
-        .line_count(body_area.width.max(1))
-        .saturating_sub(1);
-    // The composer keeps its cursor (the text's end) in sight.
-    let scroll = if view.composer.is_some() {
-        paragraph
-            .line_count(body_area.width.max(1))
-            .saturating_sub(usize::from(body_area.height)) as u16
-    } else {
-        view.scroll.min(max as u16)
-    };
-    frame.render_widget(paragraph.scroll((scroll, 0)), body_area);
-
-    frame.render_widget(
-        Paragraph::new(footer_lines(view)).style(theme::base()),
-        footer,
-    );
+/// The overlay.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StoreVm {
+    /// The panel's title.
+    pub title: String,
+    /// The section bar.
+    pub sections: Vec<Seg>,
+    /// The shown section's body, wrapped.
+    pub body: Vec<Vec<Seg>>,
+    /// The footer's two lines.
+    pub footer: Vec<Vec<Seg>>,
+    /// How far the body is scrolled.
+    pub scroll: u16,
+    /// Whether the review composer is open (the body then follows its end).
+    pub composing: bool,
 }
 
-fn section_bar(current: Section) -> Line<'static> {
+/// The overlay for `view`.
+pub fn build(view: &StoreView) -> StoreVm {
+    StoreVm {
+        title: format!("Store · {}", view.name),
+        sections: section_bar(view.section),
+        body: body_lines(view),
+        footer: footer_lines(view),
+        scroll: view.scroll,
+        composing: view.composer.is_some(),
+    }
+}
+
+fn section_bar(current: Section) -> Vec<Seg> {
     let mut spans = Vec::new();
     for section in Section::ALL {
         let label = format!(" {} ", section.label());
         spans.push(if section == current {
-            Span::styled(label, theme::selection())
+            Seg::new(label, Tone::Selection)
         } else {
-            Span::styled(label, theme::dim())
+            Seg::new(label, Tone::Dim)
         });
-        spans.push(Span::raw(" "));
+        spans.push(Seg::new(" ", Tone::Plain));
     }
-    Line::from(spans)
+    spans
 }
 
-fn footer_lines(view: &StoreView) -> Vec<Line<'static>> {
+fn footer_lines(view: &StoreView) -> Vec<Vec<Seg>> {
     let status = || {
         if view.review_status.is_empty() {
-            Line::from("")
+            Vec::new()
         } else {
-            Line::from(Span::styled(view.review_status.clone(), theme::accent()))
+            vec![Seg::new(view.review_status.clone(), Tone::Accent)]
         }
     };
     if let Some(composer) = &view.composer {
@@ -114,11 +105,11 @@ fn footer_lines(view: &StoreView) -> Vec<Line<'static>> {
     }
     if let Some(text) = &view.regions_input {
         return vec![
-            Line::from(vec![
-                Span::styled("Regions: ".to_string(), theme::label()),
-                Span::styled(text.clone(), theme::accent()),
-                Span::styled("_".to_string(), theme::key()),
-            ]),
+            vec![
+                Seg::new("Regions: ".to_string(), Tone::Label),
+                Seg::new(text.clone(), Tone::Accent),
+                Seg::new("_".to_string(), Tone::Key),
+            ],
             dim("two-letter codes, e.g. US,DE,JP (empty: your own) · Enter load · Esc cancel"),
         ];
     }
@@ -136,20 +127,20 @@ fn footer_lines(view: &StoreView) -> Vec<Line<'static>> {
     vec![status(), dim(hints(&parts))]
 }
 
-fn dim(text: impl Into<String>) -> Line<'static> {
-    Line::from(Span::styled(text.into(), theme::dim()))
+fn dim(text: impl Into<String>) -> Vec<Seg> {
+    vec![Seg::new(text.into(), Tone::Dim)]
 }
 
-fn warn(text: impl Into<String>) -> Line<'static> {
-    Line::from(Span::styled(text.into(), theme::warning()))
+fn warn(text: impl Into<String>) -> Vec<Seg> {
+    vec![Seg::new(text.into(), Tone::Warning)]
 }
 
 /// The body of a section in its load state.
 fn loaded<T>(
     load: Option<&Load<T>>,
     what: &str,
-    build: impl Fn(&T) -> Vec<Line<'static>>,
-) -> Vec<Line<'static>> {
+    build: impl Fn(&T) -> Vec<Vec<Seg>>,
+) -> Vec<Vec<Seg>> {
     match load {
         None | Some(Load::Loading(_)) => vec![dim(format!("Loading {what}…"))],
         Some(Load::Failed(e)) => vec![warn(format!("Couldn't load {what}: {e}"))],
@@ -157,27 +148,14 @@ fn loaded<T>(
     }
 }
 
-/// The shown section's body, as drawn.
-fn body(view: &StoreView) -> Paragraph<'static> {
-    Paragraph::new(body_lines(view))
-        .style(theme::base())
-        .wrap(Wrap { trim: false })
-}
-
-/// Rows the shown section's body takes once wrapped at the width it was
-/// last drawn at, for clamping the scroll.
-pub fn body_height(view: &StoreView) -> usize {
-    body(view).line_count(view.body_width.get().max(1))
-}
-
-fn body_lines(view: &StoreView) -> Vec<Line<'static>> {
+fn body_lines(view: &StoreView) -> Vec<Vec<Seg>> {
     match view.section {
         Section::Price => loaded(view.price.as_ref(), "prices", price_lines),
         Section::Players => loaded(view.players.as_ref(), "the player count", |n| {
-            vec![Line::from(vec![
-                Span::styled(thousands(i64::from(*n)), theme::heading()),
-                Span::styled(" playing right now".to_string(), theme::value()),
-            ])]
+            vec![vec![
+                Seg::new(thousands(i64::from(*n)), Tone::Heading),
+                Seg::new(" playing right now".to_string(), Tone::Value),
+            ]]
         }),
         Section::News => loaded(view.news.as_ref(), "news", |items| news_lines(items)),
         Section::Reviews => {
@@ -205,22 +183,19 @@ pub(crate) fn thousands(n: i64) -> String {
     if n < 0 { format!("-{out}") } else { out }
 }
 
-fn price_lines(prices: &Prices) -> Vec<Line<'static>> {
-    let mut lines = vec![Line::from(Span::styled(
+fn price_lines(prices: &Prices) -> Vec<Vec<Seg>> {
+    let mut lines = vec![vec![Seg::new(
         format!(
             "{:<8}{:<16}{:<9}{:<16}{}",
             "Region", "Price", "Discount", "Full price", "Sale ends"
         ),
-        theme::label(),
-    ))];
+        Tone::Label,
+    )]];
     for q in &prices.regions {
         let row = if let Some(e) = &q.error {
             warn(format!("{:<8}couldn't load: {e}", q.country))
         } else if q.is_free {
-            Line::from(Span::styled(
-                format!("{:<8}Free", q.country),
-                theme::value(),
-            ))
+            vec![Seg::new(format!("{:<8}Free", q.country), Tone::Value)]
         } else if !q.available {
             dim(format!("{:<8}not sold here", q.country))
         } else {
@@ -234,13 +209,13 @@ fn price_lines(prices: &Prices) -> Vec<Line<'static>> {
                 (String::new(), String::new())
             };
             let ends = q.discount_end_date.clone().unwrap_or_default();
-            Line::from(vec![
-                Span::styled(format!("{:<8}", q.country), theme::value()),
-                Span::styled(format!("{price:<16}"), theme::accent()),
-                Span::styled(format!("{discount:<9}"), theme::good()),
-                Span::styled(format!("{full:<16}"), theme::dim()),
-                Span::styled(ends, theme::dim()),
-            ])
+            vec![
+                Seg::new(format!("{:<8}", q.country), Tone::Value),
+                Seg::new(format!("{price:<16}"), Tone::Accent),
+                Seg::new(format!("{discount:<9}"), Tone::Good),
+                Seg::new(format!("{full:<16}"), Tone::Dim),
+                Seg::new(ends, Tone::Dim),
+            ]
         };
         lines.push(row);
     }
@@ -252,16 +227,16 @@ fn one_paragraph(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-fn news_lines(items: &[NewsItem]) -> Vec<Line<'static>> {
+fn news_lines(items: &[NewsItem]) -> Vec<Vec<Seg>> {
     if items.is_empty() {
         return vec![dim("No news.")];
     }
     let mut lines = Vec::new();
     for item in items {
-        lines.push(Line::from(vec![
-            Span::styled(format!("{}  ", unix_to_ymd(item.date as i64)), theme::dim()),
-            Span::styled(item.title.clone(), theme::emphasis()),
-        ]));
+        lines.push(vec![
+            Seg::new(format!("{}  ", unix_to_ymd(item.date as i64)), Tone::Dim),
+            Seg::new(item.title.clone(), Tone::Emphasis),
+        ]);
         let source = [item.feed.as_str(), item.author.as_str()]
             .iter()
             .filter(|s| !s.is_empty())
@@ -273,28 +248,25 @@ fn news_lines(items: &[NewsItem]) -> Vec<Line<'static>> {
         }
         let body = one_paragraph(&item.contents);
         if !body.is_empty() {
-            lines.push(Line::from(Span::styled(body, theme::value())));
+            lines.push(vec![Seg::new(body, Tone::Value)]);
         }
         lines.push(dim(item.url.clone()));
-        lines.push(Line::from(""));
+        lines.push(Vec::new());
     }
     lines
 }
 
-fn verdict(up: bool) -> Span<'static> {
+fn verdict(up: bool) -> Seg {
     if up {
-        Span::styled("▲ Recommended".to_string(), theme::good())
+        Seg::new("▲ Recommended".to_string(), Tone::Good)
     } else {
-        Span::styled("▼ Not recommended".to_string(), theme::warning())
+        Seg::new("▼ Not recommended".to_string(), Tone::Warning)
     }
 }
 
 /// Your review, above everyone's.
-fn mine_lines(mine: Option<&Load<Option<OwnReview>>>) -> Vec<Line<'static>> {
-    let mut lines = vec![Line::from(Span::styled(
-        "Your review".to_string(),
-        theme::heading(),
-    ))];
+fn mine_lines(mine: Option<&Load<Option<OwnReview>>>) -> Vec<Vec<Seg>> {
+    let mut lines = vec![vec![Seg::new("Your review".to_string(), Tone::Heading)]];
     match mine {
         None | Some(Load::Loading(_)) => lines.push(dim("Loading…")),
         Some(Load::Failed(e)) => lines.push(warn(format!("Couldn't load it: {e}"))),
@@ -314,9 +286,9 @@ fn mine_lines(mine: Option<&Load<Option<OwnReview>>>) -> Vec<Line<'static>> {
             if r.comments_disabled {
                 notes.push("comments off");
             }
-            lines.push(Line::from(vec![
+            lines.push(vec![
                 verdict(r.voted_up),
-                Span::styled(
+                Seg::new(
                     format!(
                         "  {}  {}  {} helpful, {} funny, {} comments",
                         unix_to_ymd(r.created as i64),
@@ -325,22 +297,22 @@ fn mine_lines(mine: Option<&Load<Option<OwnReview>>>) -> Vec<Line<'static>> {
                         r.votes_funny,
                         r.comments
                     ),
-                    theme::dim(),
+                    Tone::Dim,
                 ),
-            ]));
+            ]);
             lines.extend(
                 r.text
                     .lines()
-                    .map(|l| Line::from(Span::styled(l.to_string(), theme::value()))),
+                    .map(|l| vec![Seg::new(l.to_string(), Tone::Value)]),
             );
         }
     }
-    lines.push(Line::from(""));
+    lines.push(Vec::new());
     lines
 }
 
 /// The composer: the settings line, then the text with a cursor.
-fn composer_lines(composer: &ReviewComposer) -> Vec<Line<'static>> {
+fn composer_lines(composer: &ReviewComposer) -> Vec<Vec<Seg>> {
     let d = &composer.draft;
     let title = if composer.replaces {
         "Changing your review"
@@ -349,7 +321,7 @@ fn composer_lines(composer: &ReviewComposer) -> Vec<Line<'static>> {
     };
     let mut settings = vec![
         verdict(d.voted_up),
-        Span::styled(
+        Seg::new(
             format!(
                 "  {} · {} · {}",
                 if d.is_public {
@@ -368,58 +340,58 @@ fn composer_lines(composer: &ReviewComposer) -> Vec<Line<'static>> {
                     "comments on"
                 }
             ),
-            theme::value(),
+            Tone::Value,
         ),
     ];
     let chars = d.text.chars().count();
-    settings.push(Span::styled(
+    settings.push(Seg::new(
         format!("  {chars}/{}", ReviewDraft::MAX_CHARS),
         if chars > ReviewDraft::MAX_CHARS {
-            theme::warning()
+            Tone::Warning
         } else {
-            theme::dim()
+            Tone::Dim
         },
     ));
     let mut lines = vec![
-        Line::from(vec![
-            Span::styled(title.to_string(), theme::heading()),
-            Span::styled("  (Enter starts a new line)".to_string(), theme::dim()),
-        ]),
-        Line::from(settings),
-        Line::from(""),
+        vec![
+            Seg::new(title.to_string(), Tone::Heading),
+            Seg::new("  (Enter starts a new line)".to_string(), Tone::Dim),
+        ],
+        settings,
+        Vec::new(),
     ];
-    let mut text: Vec<Line<'static>> = d
+    let mut text: Vec<Vec<Seg>> = d
         .text
         .split('\n')
-        .map(|l| Line::from(Span::styled(l.to_string(), theme::accent())))
+        .map(|l| vec![Seg::new(l.to_string(), Tone::Accent)])
         .collect();
     if let Some(last) = text.last_mut() {
-        last.spans.push(Span::styled("_".to_string(), theme::key()));
+        last.push(Seg::new("_", Tone::Key));
     }
     lines.extend(text);
     lines
 }
 
-fn review_lines(page: &ReviewPage) -> Vec<Line<'static>> {
+fn review_lines(page: &ReviewPage) -> Vec<Vec<Seg>> {
     let s = &page.summary;
     let mut lines = Vec::new();
     if s.total_reviews > 0 {
         let pct = s.total_positive * 100 / s.total_reviews.max(1);
-        lines.push(Line::from(vec![
-            Span::styled(s.label.clone(), theme::heading()),
-            Span::styled(
+        lines.push(vec![
+            Seg::new(s.label.clone(), Tone::Heading),
+            Seg::new(
                 format!("  {pct}% of {} positive", thousands(s.total_reviews)),
-                theme::value(),
+                Tone::Value,
             ),
-        ]));
+        ]);
     } else {
         lines.push(dim("No reviews yet."));
     }
-    lines.push(Line::from(""));
+    lines.push(Vec::new());
     for r in &page.reviews {
-        lines.push(Line::from(vec![
+        lines.push(vec![
             verdict(r.voted_up),
-            Span::styled(
+            Seg::new(
                 format!(
                     "  {}  {:.1} h  {} helpful  {}",
                     r.author,
@@ -427,19 +399,16 @@ fn review_lines(page: &ReviewPage) -> Vec<Line<'static>> {
                     r.votes_up,
                     unix_to_ymd(r.created as i64)
                 ),
-                theme::dim(),
+                Tone::Dim,
             ),
-        ]));
-        lines.push(Line::from(Span::styled(
-            one_paragraph(&r.text),
-            theme::value(),
-        )));
-        lines.push(Line::from(""));
+        ]);
+        lines.push(vec![Seg::new(one_paragraph(&r.text), Tone::Value)]);
+        lines.push(Vec::new());
     }
     lines
 }
 
-fn similar_lines(listing: &Listing) -> Vec<Line<'static>> {
+fn similar_lines(listing: &Listing) -> Vec<Vec<Seg>> {
     if listing.records.is_empty() {
         return vec![dim("Nothing similar listed.")];
     }
@@ -453,20 +422,17 @@ fn similar_lines(listing: &Listing) -> Vec<Line<'static>> {
                 r.price.clone().unwrap_or_else(|| "—".to_string())
             };
             let mut spans = vec![
-                Span::styled(format!("{:<10}", r.app_id), theme::dim()),
-                Span::styled(r.name.clone(), theme::value()),
-                Span::styled(format!("  {price}"), theme::accent()),
+                Seg::new(format!("{:<10}", r.app_id), Tone::Dim),
+                Seg::new(r.name.clone(), Tone::Value),
+                Seg::new(format!("  {price}"), Tone::Accent),
             ];
             if r.discount_pct > 0 {
-                spans.push(Span::styled(
-                    format!(" -{}%", r.discount_pct),
-                    theme::good(),
-                ));
+                spans.push(Seg::new(format!(" -{}%", r.discount_pct), Tone::Good));
             }
             if let Some(summary) = &r.review_summary {
-                spans.push(Span::styled(format!("  {summary}"), theme::dim()));
+                spans.push(Seg::new(format!("  {summary}"), Tone::Dim));
             }
-            Line::from(spans)
+            spans
         })
         .collect()
 }

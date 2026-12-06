@@ -280,7 +280,12 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if let Some(view) = &browser.store {
         let area = ui::centered_rect(80, 85, frame.area());
         frame.render_widget(Cover, area);
-        ui::store::draw(frame, area, view);
+        let width = crate::screens::store::view::draw(
+            frame,
+            area,
+            &crate::screens::store::view_model::build(view),
+        );
+        view.body_width.set(width);
     }
 
     // Game info overlay.

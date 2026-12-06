@@ -162,7 +162,14 @@ fn own_review() -> OwnReview {
 fn screen(view: &StoreView) -> String {
     let mut terminal = ratatui::Terminal::new(ratatui::backend::TestBackend::new(100, 24)).unwrap();
     terminal
-        .draw(|frame| crate::ui::store::draw(frame, frame.area(), view))
+        .draw(|frame| {
+            let width = crate::screens::store::view::draw(
+                frame,
+                frame.area(),
+                &crate::screens::store::view_model::build(view),
+            );
+            view.body_width.set(width);
+        })
         .unwrap();
     let buffer = terminal.backend().buffer();
     (0..buffer.area.height)

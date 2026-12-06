@@ -21,8 +21,6 @@ pub mod overlays;
 #[cfg(feature = "store")]
 pub mod shop;
 pub mod status;
-#[cfg(feature = "store")]
-pub mod store;
 pub mod tabs;
 pub mod theme;
 #[cfg(feature = "workshop")]

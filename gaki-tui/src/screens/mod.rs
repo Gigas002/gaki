@@ -33,6 +33,8 @@ pub mod proton;
 #[cfg(feature = "install")]
 pub mod relocate;
 pub mod running;
+#[cfg(feature = "store")]
+pub mod store;
 #[cfg(test)]
 pub(crate) mod test_support;
 #[cfg(feature = "social")]

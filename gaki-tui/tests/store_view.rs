@@ -3,8 +3,7 @@
 
 use gaki_app::store::{PriceQuote, Prices};
 use gaki_tui::app::browser::job::Load;
-use gaki_tui::app::browser::store::{Section, StoreView};
-use gaki_tui::ui;
+use gaki_tui::screens::store::{Section, StoreView};
 use libgaki::web::discovery::{Review, ReviewPage, ReviewSummary};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
@@ -12,7 +11,14 @@ use ratatui::backend::TestBackend;
 fn render(view: &StoreView, width: u16, height: u16) -> String {
     let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
     terminal
-        .draw(|frame| ui::store::draw(frame, frame.area(), view))
+        .draw(|frame| {
+            let width = gaki_tui::screens::store::view::draw(
+                frame,
+                frame.area(),
+                &gaki_tui::screens::store::view_model::build(view),
+            );
+            view.body_width.set(width);
+        })
         .unwrap();
     let buffer = terminal.backend().buffer();
     (0..height)

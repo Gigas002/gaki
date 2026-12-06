@@ -2,13 +2,33 @@
 //! Each section loads in the background the first time it is shown, and
 //! keeps what it loaded until the overlay closes. Reviews also shows your
 //! own review, and `w` there opens the composer to write or change it.
+//!
+//! ```text
+//! ╭Store · Portal 2──────────────────────────────────────────╮
+//! │ Price   Players   News   Reviews   Similar               │
+//! │                                                          │
+//! │Region  Price           Discount Full price      Sale ends│
+//! │US      $9.99                                             │
+//! │DE      8,19€           -50%     16,38€          2026-12-…│
+//! │                                                          │
+//! │                                                          │
+//! │Tab/S-Tab section  j/k scroll  [r] regions  [Esc] close   │
+//! ╰──────────────────────────────────────────────────────────╯
+//! ```
+
+pub mod view;
+pub mod view_model;
 
 use gaki_app::store::{Listing, OwnReview, Prices, ReviewDraft, ReviewWritten};
 use libgaki::web::discovery::{NewsItem, ReviewPage};
 
-use super::Browser;
-use super::job::Load;
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
+use crate::app::browser::job::Load;
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 
 /// The overlay's sections, in Tab order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -234,7 +254,8 @@ impl Browser {
     /// Scroll the section body by `delta` lines, clamped to its lines.
     pub fn store_scroll(&mut self, delta: i16) {
         if let Some(view) = &mut self.store {
-            let max = crate::ui::store::body_height(view).saturating_sub(1) as u16;
+            let width = view.body_width.get();
+            let max = view::body_height(&view_model::build(view), width).saturating_sub(1) as u16;
             view.scroll = view.scroll.saturating_add_signed(delta).min(max);
         }
     }
@@ -439,3 +460,77 @@ impl Browser {
 
 #[cfg(test)]
 mod tests;
+
+/// Keys in the Store overlay. With the regions prompt open they type into
+/// it.
+/// Keys in the Store overlay: the composer and the regions prompt take their own keys;
+/// otherwise move between sections, scroll, open the prompt or the composer, close.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    if browser.review_composer_open() {
+        review_key(browser, key);
+        return;
+    }
+    if browser.store_input_open() {
+        match input {
+            KeyCode::Esc => browser.cancel_store_input(),
+            KeyCode::Char('\n') | KeyCode::Enter => browser.submit_store_input(),
+            KeyCode::Backspace => browser.store_input_pop(),
+            KeyCode::Char(c) => browser.store_input_push(c),
+            _ => {}
+        }
+        return;
+    }
+    use crate::keymap::StoreAction as St;
+    match own::<St>(key, None) {
+        _ if input == KeyCode::Esc => browser.close_store(),
+        _ if key == Key::plain(KeyCode::Right) => browser.store_cycle(1),
+        _ if key == Key::plain(KeyCode::Left) => browser.store_cycle(-1),
+        Some(St::NextSection) => browser.store_cycle(1),
+        Some(St::PreviousSection) => browser.store_cycle(-1),
+        Some(St::Regions) => browser.begin_store_regions(),
+        Some(St::WriteReview) => browser.begin_review(),
+        None => match common(key) {
+            Some(O::Close) => browser.close_store(),
+            Some(O::NextTab) => browser.store_cycle(1),
+            Some(O::PreviousTab) => browser.store_cycle(-1),
+            Some(O::Down) => browser.store_scroll(1),
+            Some(O::Up) => browser.store_scroll(-1),
+            Some(O::PageDown) => browser.store_scroll(10),
+            Some(O::PageUp) => browser.store_scroll(-10),
+            None => {}
+        },
+    }
+}
+
+/// Keys in the review composer: typing writes the text (Enter is a new
+/// line), the bound keys flip its settings and post it, and the post asks
+/// y/n first.
+/// Keys in the review composer: its toggles and post, typing, the post question.
+fn review_key(browser: &mut Browser, key: Key) {
+    use crate::keymap::ReviewAction as R;
+    use ReviewToggle as T;
+    let input = key.code;
+    if browser.review_confirming() {
+        match input {
+            KeyCode::Char('y' | 'Y') => browser.answer_review(true),
+            KeyCode::Esc => browser.cancel_review(),
+            _ => browser.answer_review(false),
+        }
+        return;
+    }
+    match own::<R>(key, None) {
+        Some(R::Post) => browser.submit_review(),
+        Some(R::Verdict) => browser.review_toggle(T::Verdict),
+        Some(R::Visibility) => browser.review_toggle(T::Visibility),
+        Some(R::Free) => browser.review_toggle(T::Free),
+        Some(R::Comments) => browser.review_toggle(T::Comments),
+        None => match input {
+            KeyCode::Esc => browser.cancel_review(),
+            KeyCode::Enter | KeyCode::Char('\n') => browser.review_push('\n'),
+            KeyCode::Backspace => browser.review_pop(),
+            KeyCode::Char(c) if !key.ctrl && !key.alt => browser.review_push(c),
+            _ => {}
+        },
+    }
+}

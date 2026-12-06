@@ -22,8 +22,6 @@ mod relocate;
 pub mod settings;
 #[cfg(feature = "store")]
 pub mod shop;
-#[cfg(feature = "store")]
-pub mod store;
 #[cfg(feature = "workshop")]
 pub mod workshop;
 
@@ -268,7 +266,7 @@ pub struct Browser {
     pub user_profile: Option<crate::screens::user_profile::ProfileView>,
     /// The Store overlay (`Y`), when open.
     #[cfg(feature = "store")]
-    pub store: Option<store::StoreView>,
+    pub store: Option<crate::screens::store::StoreView>,
     /// The Installs overlay (`X`), when open.
     #[cfg(feature = "install")]
     pub installs: Option<installs::InstallsView>,
