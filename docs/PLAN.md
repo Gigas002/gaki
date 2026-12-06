@@ -2535,7 +2535,9 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       lists windowed and the profile editor wrapped in the view) split into state and
       keys; `app::keys::overlays` now only routes keys to the screens; the chat
       (wrapping, alignment and bottom-anchoring in the view, shared with the
-      stand-alone window),
+      stand-alone window), and the screens before the library (`screens/login`: their
+      keys, their boxes' wording in the view model, the splash and the QR code sized
+      in the view; ui::login's inline tests moved to the view's `tests.rs`),
       `view_model::build` and `view::draw`, each with its sketch and both layers'
       tests. TUI golden identical at all three levels.
 - [ ] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens

@@ -32,6 +32,7 @@ pub mod installs;
 pub mod inventory;
 pub mod launch;
 pub mod launch_targets;
+pub mod login;
 #[cfg(feature = "market")]
 pub mod market;
 #[cfg(feature = "market")]

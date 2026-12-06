@@ -8,7 +8,6 @@ pub mod artwork;
 pub mod detail;
 pub mod library;
 pub mod list;
-pub mod login;
 pub mod overlays;
 pub mod status;
 pub mod tabs;
@@ -52,7 +51,10 @@ pub fn draw(
             marquee_tick,
         );
     } else {
-        login::draw(frame, app, client);
+        crate::screens::login::view::draw(
+            frame,
+            &crate::screens::login::view_model::build(app, client),
+        );
     }
 }
 

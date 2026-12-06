@@ -53,7 +53,9 @@ pub fn run() -> AppResult {
 pub fn run_with(events: &dyn EventSource, clock: Arc<dyn Clock>) -> AppResult {
     let (_guard, mut terminal) = TerminalGuard::enter(true)?;
     terminal::clear(&mut terminal)?;
-    terminal.draw(ui::login::startup)?;
+    terminal.draw(|frame| {
+        crate::screens::login::view::draw(frame, &crate::screens::login::view_model::startup())
+    })?;
 
     let mut lib = Library::start(clock)?;
     loop {

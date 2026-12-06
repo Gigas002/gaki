@@ -1,7 +1,6 @@
 //! Key handling for the library window, split by screen.
 
 mod browse;
-mod login;
 mod overlays;
 pub(crate) mod shared;
 
@@ -13,7 +12,7 @@ use crate::keymap::Key;
 
 /// Whether the loop keeps going after a key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Flow {
+pub(crate) enum Flow {
     Continue,
     Quit,
 }
@@ -36,7 +35,7 @@ impl Library {
             | Mode::LoginUser
             | Mode::LoginPass
             | Mode::LoginClassic
-            | Mode::LoginGuard => login::key(self, input)?,
+            | Mode::LoginGuard => crate::screens::login::key(self, input)?,
         };
         // `q` also leaves the loading screen, including one a key just opened.
         if flow == Flow::Quit || (self.app.mode == Mode::Loading && input == KeyCode::Char('q')) {

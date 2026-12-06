@@ -1,12 +1,29 @@
-//! Keys on the sign-in screens.
+//! The screens before the library: the splash while the session is probed, sign-in
+//! (the landing page, username and password, Steam Guard, QR), loading, and the crash
+//! page. They keep no state of their own: they read the app's mode and sign-in fields
+//! and the client's login phase. This module holds their keys.
+//!
+//! ```text
+//! ╭Enter your Steam Guard code (Enter to submit, Esc to cancel)──────────────────╮
+//! │AB1                                                                           │
+//! │                                                                              │
+//! ╰──────────────────────────────────────────────────────────────────────────────╯
+//! ╭Enter your Steam Guard code (Enter to submit, Esc to cancel)──────────────────╮
+//! │AB1                                                                           │
+//! ╰──────────────────────────────────────────────────────────────────────────────╯
+//! ```
+
+pub mod view;
+pub mod view_model;
 
 use ratatui::crossterm::event::KeyCode;
 
-use super::Flow;
+use crate::app::keys::Flow;
 use crate::app::library::Library;
 use crate::app::{AppResult, Mode};
 
-pub(super) fn key(lib: &mut Library, input: KeyCode) -> AppResult<Flow> {
+/// Keys on the sign-in screens: each mode's keys, and `q` where it quits.
+pub(crate) fn key(lib: &mut Library, input: KeyCode) -> AppResult<Flow> {
     let Library {
         app,
         client,

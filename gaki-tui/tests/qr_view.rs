@@ -1,7 +1,7 @@
 //! The QR sign-in page draws a complete, scannable code: decoding the drawn
 //! cells gives back exactly the QR matrix, quiet zone included, black on white.
 
-use gaki_tui::ui::login;
+use gaki_tui::screens::login::view as login;
 use qrcode::{Color as Module, QrCode};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
