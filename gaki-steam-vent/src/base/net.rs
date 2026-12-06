@@ -57,11 +57,18 @@ impl RawSteamId {
 /// The header send with every message
 #[derive(Debug, Clone, Default)]
 pub struct NetMessageHeader {
+    /// The job this message belongs to, on the sender's side.
     pub source_job_id: JobId,
+    /// The job this message answers, on the receiver's side.
     pub target_job_id: JobId,
+    /// The Steam ID of the session.
     pub steam_id: RawSteamId,
+    /// The session's ID.
     pub session_id: i32,
+    /// The service method this message calls, if any.
     pub target_job_name: Option<Cow<'static, str>>,
+    /// The result code (an [`crate::EResult`]) of a response.
     pub result: Option<i32>,
+    /// The app the message is sent for.
     pub source_app_id: Option<u32>,
 }

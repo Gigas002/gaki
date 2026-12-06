@@ -6,8 +6,10 @@ use tokio_stream::Stream;
 
 /// A trait for connections that only allow listening for messages coming from steam
 pub trait ReadonlyConnection {
+    /// The error receiving gives.
     type Error;
 
+    /// Listen for notification messages from steam
     fn on_notification<T: ServiceNotification>(
         &self,
     ) -> impl Stream<Item = Result<T, Self::Error>> + 'static;
@@ -35,6 +37,7 @@ pub trait ReadonlyConnection {
 
 /// A trait for sending messages to steam
 pub trait ConnectionTrait {
+    /// The error sending or receiving gives.
     type Error;
 
     /// Listen for notification messages from steam

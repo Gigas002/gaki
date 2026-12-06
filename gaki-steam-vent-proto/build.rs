@@ -1,18 +1,18 @@
 // Based on steam-vent-proto (MIT); see README.md and LICENSE-MIT.
-// Generate the Steam protobuf bindings from `protos/` at build time, with
-// pure-Rust rust-protobuf codegen (no protoc), like libgaki's own protos.
-//
-// Port of the upstream steam-vent-proto-build generator: on top of the plain
-// rust-protobuf output, every file gets
-// - `RpcMessage` (and, when an `EMsg`-style enum names it, `RpcMessageWithKind`)
-//   impls for its messages,
-// - an `RpcService` marker struct per service and an `RpcMethod` impl per
-//   method request, so `Connection::service_method` knows the method name and
-//   response type,
-// - `MsgKindEnum` impls for its `E*Msg`/`E*Messages` enums.
-//
-// Generating here instead of vendoring the output keeps the generated code in
-// step with the `protobuf` runtime the workspace pins.
+//! Generate the Steam protobuf bindings from `protos/` at build time, with
+//! pure-Rust rust-protobuf codegen (no protoc), like libgaki's own protos.
+//!
+//! Port of the upstream steam-vent-proto-build generator: on top of the plain
+//! rust-protobuf output, every file gets
+//! - `RpcMessage` (and, when an `EMsg`-style enum names it, `RpcMessageWithKind`)
+//!   impls for its messages,
+//! - an `RpcService` marker struct per service and an `RpcMethod` impl per
+//!   method request, so `Connection::service_method` knows the method name and
+//!   response type,
+//! - `MsgKindEnum` impls for its `E*Msg`/`E*Messages` enums.
+//!
+//! Generating here instead of vendoring the output keeps the generated code in
+//! step with the `protobuf` runtime the workspace pins.
 
 use protobuf::reflect::{FileDescriptor, MessageDescriptor, ServiceDescriptor};
 use protobuf::{Message, SpecialFields, UnknownValueRef};

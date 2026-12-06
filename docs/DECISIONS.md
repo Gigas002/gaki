@@ -146,3 +146,15 @@ for the many list overlays).
 methods (open, close, scroll) move with them out of `app::browser`; the fields stay on
 the `Browser`, which the screens share. **Why**: a screen's state and keys sit together
 (ARCHITECTURE.md §4.1) without changing which overlay takes a key first.
+
+## 2026-12-06 Workspace lints, crate by crate
+
+**Decision**: `missing_docs` warns and `unsafe_code` is denied in `[workspace.lints]`;
+each crate inherits them once its public items are documented, so the gates pass at
+every step. `unsafe_code` is allowed at its sites only: the proxy variables set before
+the runtime starts (`libgaki::core::net`), `setsid` between fork and exec
+(`libgaki::core::utils`), and the tests that point `XDG_CACHE_HOME` at a temp dir.
+`gaki_steam_vent::EResult` allows `missing_docs`: its variants mirror Steam's EResult
+table, a name and number each, which a doc line per code would only repeat. **Why**: the
+template's rules (ARCHITECTURE.md), as in the other repositories. **Alternatives**: one
+commit for every crate (too large to review); documenting each EResult code.

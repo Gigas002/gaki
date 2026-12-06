@@ -382,6 +382,7 @@ pub fn start_steam_detached() -> Result<()> {
     {
         use std::os::unix::process::CommandExt;
         // SAFETY: setsid is a single syscall, safe to make between fork and exec.
+        #[allow(unsafe_code)]
         unsafe {
             cmd.pre_exec(|| {
                 // It fails only for a process-group leader, which a fresh

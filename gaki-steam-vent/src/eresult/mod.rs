@@ -1,9 +1,14 @@
 use num_enum::TryFromPrimitive;
 use std::convert::TryFrom;
 
+/// Steam's result codes. The variants are Steam's own `EResult` names and numbers.
 #[derive(TryFromPrimitive, Debug, Copy, Clone)]
 #[repr(i32)]
 #[non_exhaustive]
+#[allow(
+    missing_docs,
+    reason = "the variants mirror Steam's EResult table, one name and number each"
+)]
 pub enum EResult {
     Invalid = 0,
     OK = 1,
@@ -136,6 +141,8 @@ pub enum EResult {
 }
 
 impl EResult {
+    /// `Ok` for [`EResult::OK`], the code as an error otherwise; an unknown number is
+    /// [`EResult::Invalid`].
     pub fn from_result(result: i32) -> Result<(), EResult> {
         let result = EResult::try_from(result).unwrap_or(EResult::Invalid);
         match result {

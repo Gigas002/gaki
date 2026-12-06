@@ -1,3 +1,6 @@
+//! `gaki-cli`: gaki's command line. It parses the arguments, reads the settings and
+//! runs each command through `gaki-app` and `libgaki`, printing the result.
+
 use anyhow::Result;
 #[cfg(feature = "authentication")]
 use anyhow::bail;

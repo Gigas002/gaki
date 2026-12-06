@@ -9,26 +9,37 @@ use thiserror::Error;
 
 use crate::cdn::manifest::error::ManifestError;
 
+/// What can go wrong talking to the CDN.
 #[derive(Debug, Error)]
 pub enum Error {
+    /// Reading or writing a file failed.
     #[error("{0}")]
     Io(#[from] std::io::Error),
+    /// The data ended before a structure was complete.
     #[error("lack of data: {0}")]
     Eof(String),
+    /// A chunk or manifest failed to decompress.
     #[error("decompress: {0}")]
     Decompress(String),
+    /// The server sent something this client doesn't expect.
     #[error("unexpected: {0}")]
     Unexpected(String),
+    /// An HTTP request failed.
     #[error("web request - {0}")]
     Request(String),
+    /// The server answered with an error status.
     #[error("http status - {0}")]
     HttpStatus(StatusCode),
+    /// The Steam connection failed.
     #[error("{0}")]
     Network(String),
+    /// An app's product info isn't valid VDF.
     #[error("malformed vdf - {0}")]
     InvalidVDF(String),
+    /// A manifest couldn't be read.
     #[error("manifest {0}")]
     Manifest(#[from] ManifestError),
+    /// A value the protocol requires was missing.
     #[error("unexpected none")]
     NoneOption,
     /// A manifest entry would land outside the install directory.

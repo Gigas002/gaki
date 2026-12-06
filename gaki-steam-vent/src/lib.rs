@@ -10,12 +10,15 @@
 //! [aurelia-steam-vent]: https://codeberg.org/Drackrath/aurelia-steam-vent
 //! [steam-vent]: https://codeberg.org/steam-vent/steam-vent
 
+/// Signing in: credentials, QR codes, Steam Guard confirmations and refresh tokens.
 pub mod auth;
 mod base;
 #[cfg(feature = "chat")]
 pub mod chat;
+/// The connection to a Steam CM server, signed in or anonymous.
 pub mod connection;
 mod eresult;
+/// Messages received from Steam, decoded by kind.
 pub mod message;
 mod net;
 mod serverlist;

@@ -64,7 +64,10 @@ pub fn install_proxy_env(config: &ProxyConfig) {
             // SAFETY: `install_proxy_env` is documented to run from `main` before the
             // Tokio runtime and worker threads start, so the process is single-threaded
             // here and no other thread can be reading the environment concurrently.
-            unsafe { std::env::set_var(name, url) };
+            #[allow(unsafe_code)]
+            unsafe {
+                std::env::set_var(name, url)
+            };
         }
     }
 
@@ -77,7 +80,10 @@ pub fn install_proxy_env(config: &ProxyConfig) {
         && std::env::var_os("no_proxy").is_none()
     {
         // SAFETY: as above — single-threaded startup.
-        unsafe { std::env::set_var("NO_PROXY", no_proxy) };
+        #[allow(unsafe_code)]
+        unsafe {
+            std::env::set_var("NO_PROXY", no_proxy)
+        };
     }
 }
 

@@ -369,8 +369,11 @@ pub struct ThemeFile {
 /// A whole theme.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Theme {
+    /// The colours.
     pub palette: Palette,
+    /// The styles, by tone.
     pub styles: Styles,
+    /// The widgets' looks (borders, symbols).
     pub widgets: Widgets,
 }
 

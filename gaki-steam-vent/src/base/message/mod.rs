@@ -42,6 +42,7 @@ pub trait DecodableMessage: Sized + Debug + Send {
 ///
 /// Unlike [`ReceivableMessage`], this doesn't have a static associated kind, and thus can't be received.
 pub trait SendableMessage: EncodableMessage {
+    /// The enum the message's kind is taken from.
     type KindEnum: MsgKindEnum;
 
     ///  The message kind
@@ -100,6 +101,7 @@ impl<Msg: EncodableMessage, Kind: MsgKindEnum> SendableMessage for DynamicKind<M
 ///
 /// Unlike [`SendableMessage`] this requires the assotiacted kind to be constant
 pub trait ReceivableMessage: DecodableMessage {
+    /// The enum the message's kind is taken from.
     type KindEnum: MsgKindEnum;
     ///  The message kind
     const KIND: Self::KindEnum;

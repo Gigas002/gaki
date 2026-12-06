@@ -74,11 +74,14 @@ pub(crate) enum StartedAuth {
     Credentials(CAuthentication_BeginAuthSessionViaCredentials_Response),
 }
 
+/// Why a login confirmation didn't complete.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum ConfirmationError {
+    /// The connection failed.
     #[error(transparent)]
     Network(#[from] NetworkError),
+    /// The confirmation was given up.
     #[error("Aborted")]
     Aborted,
 }
@@ -342,7 +345,9 @@ pub(crate) async fn perform_confirmation<C: AuthConfirmationHandler>(
 #[derive(Debug, Clone)]
 pub struct RefreshToken {
     raw: String,
+    /// The account the token is for.
     pub subject: SteamID,
+    /// When the token expires.
     pub expiration: SystemTime,
 }
 
@@ -425,14 +430,19 @@ impl PartialEq for RefreshToken {
     }
 }
 
+/// Why a refresh token can't be used.
 #[derive(Debug, Error)]
 pub enum RefreshTokenError {
+    /// It isn't a well-formed token; the text says which part.
     #[error("malformed token supplied: {0}")]
     Malformed(&'static str),
+    /// It wasn't issued by Steam.
     #[error("invalid issuer")]
     InvalidIssuer,
+    /// Its subject isn't a valid Steam ID.
     #[error("invalid subject steam id")]
     InvalidSubject,
+    /// It has expired.
     #[error("refresh token is expired")]
     Expired,
 }

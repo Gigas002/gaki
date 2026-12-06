@@ -10,10 +10,14 @@ use std::io::{Error, Read, Result, Write};
 ///
 /// [`service_method`]: `crate::ConnectionTrait::service_method`
 pub trait ServiceMethodRequest: Debug + Send {
+    /// The method's name, as `Service.Method#1`.
     const REQ_NAME: &'static str;
+    /// The message the method answers with.
     type Response: RpcMessage;
 
+    /// Write the request to `writer`.
     fn write(&self, writer: &mut dyn Write) -> Result<()>;
+    /// The request's encoded size in bytes.
     fn encode_size(&self) -> usize;
 }
 

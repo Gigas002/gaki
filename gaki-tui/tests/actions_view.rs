@@ -23,6 +23,7 @@ fn isolate_config() {
     // A repeat call in the same process keeps the first dir, which is fine.
     libgaki::core::config::set_config_dir(dir.clone());
     // SAFETY: set before any Config::cached() call in this test process.
+    #[allow(unsafe_code)]
     unsafe {
         std::env::set_var("XDG_CACHE_HOME", &dir);
     }

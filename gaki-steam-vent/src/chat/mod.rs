@@ -204,6 +204,7 @@ impl TryFrom<i32> for MessageType {
 pub struct MessageResult {
     /// Chat message with bbcode added
     pub modified_message: Option<String>,
+    /// When the server received the message.
     pub server_timestamp: u64,
 }
 

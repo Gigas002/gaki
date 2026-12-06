@@ -26,6 +26,7 @@ fn a_custom_keymap_shows_everywhere() {
     let dir = std::env::temp_dir().join("gaki-tui-keymap-live");
     libgaki::core::config::set_config_dir(dir.clone());
     // SAFETY: set before anything reads it, in this single-test process.
+    #[allow(unsafe_code)]
     unsafe {
         std::env::set_var("XDG_CACHE_HOME", &dir);
     }

@@ -71,6 +71,7 @@ impl ChunkData {
     }
 }
 
+/// A file (or directory, or link) in a depot manifest.
 #[derive(Debug)]
 pub struct ManifestFile {
     pub(super) inner: Arc<InnerClient>,
@@ -86,12 +87,14 @@ pub struct ManifestFile {
 }
 
 impl ManifestFile {
+    /// The path in the depot, with `/` separators.
     pub fn full_path(&self) -> String {
         self.filename
             .trim_matches(|c: char| c.is_whitespace() || c == '\0')
             .replace("\\", "/")
     }
 
+    /// The directory part of the path.
     pub fn path(&self) -> String {
         let full_path = self.full_path();
         if let Some(pos) = full_path.rfind('/') {
@@ -101,6 +104,7 @@ impl ManifestFile {
         }
     }
 
+    /// The file's name, without its directory.
     pub fn filename(&self) -> String {
         self.full_path()
             .rsplit("/")
@@ -109,26 +113,32 @@ impl ManifestFile {
             .to_string()
     }
 
+    /// The size in bytes.
     pub fn size(&self) -> u64 {
         self.size
     }
 
+    /// Steam's flags for the entry (see the `FLAG_*` constants).
     pub fn flags(&self) -> u32 {
         self.flags
     }
 
+    /// The SHA-1 of the file's name.
     pub fn sha_filename(&self) -> Vec<u8> {
         self.sha_filename.clone()
     }
 
+    /// The SHA-1 of the file's content.
     pub fn sha_content(&self) -> Vec<u8> {
         self.sha_content.clone()
     }
 
+    /// The chunks the content is made of.
     pub fn chunks(&self) -> &Vec<ChunkData> {
         self.chunks.as_ref()
     }
 
+    /// A link's target; empty for other entries.
     pub fn linktarget(&self) -> String {
         self.linktarget.clone()
     }
