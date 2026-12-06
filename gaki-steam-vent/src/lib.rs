@@ -30,6 +30,9 @@ mod test_support;
 /// again does nothing.
 pub fn install_crypto_provider() {
     // Fails only when a provider is already installed, which is the goal.
+    // rustls 0.23.48 deprecates ring's provider (no post-quantum key
+    // exchange); gaki keeps it (docs/DECISIONS.md, 2026-12-06).
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
 }
 
