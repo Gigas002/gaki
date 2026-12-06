@@ -8,8 +8,6 @@ use ratatui::crossterm::event::KeyCode;
 use crate::keymap::{Key, OverlayAction as O};
 use crate::screens::{common, own};
 
-#[cfg(feature = "install")]
-use super::shared;
 use crate::app::AppResult;
 use crate::app::library::Library;
 use crate::app::steam;
@@ -376,17 +374,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "install")]
     if browser.confirm_install {
-        // "Not installed — install now?" prompt: y opens the
-        // install-location picker for the game, anything cancels.
-        match input {
-            KeyCode::Char('y') | KeyCode::Char('Y') => {
-                browser.confirm_install = false;
-                if let Some(game) = browser.selected() {
-                    shared::install(browser, client, &game)?;
-                }
-            }
-            _ => browser.confirm_install = false,
-        }
+        crate::screens::confirm::install_key(browser, client, key)?;
         return Ok(true);
     }
     #[cfg(feature = "install")]
@@ -423,60 +411,16 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "install")]
     if browser.confirm_uninstall {
-        // Uninstall confirmation prompt: y confirms, anything else cancels.
-        match input {
-            KeyCode::Char('y') | KeyCode::Char('Y') => {
-                // In the background: deleting a big game takes a while.
-                // The finished job refreshes the game's install state,
-                // or puts the error in the status bar.
-                if let Some(id) = browser.selected().map(|game| game.id) {
-                    browser.start_uninstall(id);
-                }
-                browser.confirm_uninstall = false;
-            }
-            _ => browser.confirm_uninstall = false,
-        }
+        crate::screens::confirm::uninstall_key(browser, key);
         return Ok(true);
     }
     if browser.show_dlc {
-        // DLC overlay: navigate and toggle the highlighted DLC.
-        use crate::keymap::DlcAction as Dl;
-        match own::<Dl>(key, None) {
-            _ if input == KeyCode::Esc => browser.close_dlc(),
-            Some(action) => {
-                if let Some(entry) = browser.selected_dlc() {
-                    let _ = steam::set_dlc(entry.app_id as i32, action == Dl::Enable);
-                    let _ = browser.refresh_dlc();
-                }
-            }
-            None => match common(key) {
-                Some(O::Close) => browser.close_dlc(),
-                Some(O::Down) => browser.dlc_next(),
-                Some(O::Up) => browser.dlc_previous(),
-                _ => {}
-            },
-        }
+        crate::screens::dlc::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "versioning")]
     if browser.show_branches {
-        // Branches overlay: navigate and switch to the highlighted branch.
-        use crate::keymap::BranchesAction as Br;
-        match own::<Br>(key, None) {
-            _ if input == KeyCode::Esc => browser.close_branches(),
-            Some(Br::Switch) => {
-                if let Some(branch) = browser.selected_branch() {
-                    let _ = steam::set_branch(browser.branch_app_id(), &branch.name);
-                    browser.close_branches();
-                }
-            }
-            None => match common(key) {
-                Some(O::Close) => browser.close_branches(),
-                Some(O::Down) => browser.branch_next(),
-                Some(O::Up) => browser.branch_previous(),
-                _ => {}
-            },
-        }
+        crate::screens::branches::key(browser, key);
         return Ok(true);
     }
     if browser.show_running {
@@ -663,48 +607,17 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "install")]
     if browser.show_move {
-        // Move prompt: type the destination library path, Enter
-        // to relocate (kept open to show status), Esc to cancel.
-        match input {
-            KeyCode::Esc => browser.close_move(),
-            KeyCode::Char('\n') | KeyCode::Enter => {
-                browser.do_move();
-            }
-            KeyCode::Backspace => browser.move_pop(),
-            KeyCode::Char(c) => browser.move_push(c),
-            _ => {}
-        }
+        crate::screens::relocate::key(browser, crate::screens::relocate::Prompt::Move, key);
         return Ok(true);
     }
     #[cfg(feature = "install")]
     if browser.show_relink {
-        // Relink prompt: type the destination library path, Enter
-        // to relink (kept open to show status), Esc to cancel.
-        match input {
-            KeyCode::Esc => browser.close_relink(),
-            KeyCode::Char('\n') | KeyCode::Enter => {
-                browser.do_relink();
-            }
-            KeyCode::Backspace => browser.relink_pop(),
-            KeyCode::Char(c) => browser.relink_push(c),
-            _ => {}
-        }
+        crate::screens::relocate::key(browser, crate::screens::relocate::Prompt::Relink, key);
         return Ok(true);
     }
     #[cfg(feature = "install")]
     if browser.show_import {
-        // Import prompt: type the library path holding the existing
-        // files, Enter to register (kept open to show status), Esc
-        // to cancel.
-        match input {
-            KeyCode::Esc => browser.close_import(),
-            KeyCode::Char('\n') | KeyCode::Enter => {
-                browser.do_import();
-            }
-            KeyCode::Backspace => browser.import_pop(),
-            KeyCode::Char(c) => browser.import_push(c),
-            _ => {}
-        }
+        crate::screens::relocate::key(browser, crate::screens::relocate::Prompt::Import, key);
         return Ok(true);
     }
     if browser.show_help {

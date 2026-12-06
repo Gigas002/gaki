@@ -49,7 +49,8 @@ fn a_custom_keymap_shows_everywhere() {
 
     let dlc = render(80, 10, |f| {
         let browser = Browser::new(Vec::new());
-        f.render_widget(ui::dlc::dlc(&browser), f.area())
+        let vm = gaki_tui::screens::dlc::view_model::build(&browser);
+        gaki_tui::screens::dlc::view::draw(f, f.area(), &vm)
     });
     assert!(dlc.contains("[+] enable"), "{dlc}");
 

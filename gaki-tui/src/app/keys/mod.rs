@@ -4,7 +4,7 @@ mod actions;
 mod browse;
 mod login;
 mod overlays;
-mod shared;
+pub(crate) mod shared;
 
 use ratatui::crossterm::event::KeyCode;
 

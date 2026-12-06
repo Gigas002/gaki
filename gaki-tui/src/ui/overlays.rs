@@ -176,7 +176,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     {
         let area = ui::centered_rect(40, 20, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::confirm::confirm_install(&game.get_name()), area);
+        crate::screens::confirm::view::draw(
+            frame,
+            area,
+            &crate::screens::confirm::view_model::install(&game.get_name()),
+        );
     }
 
     // Install-location picker floats above the library.
@@ -194,14 +198,22 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     {
         let area = ui::centered_rect(40, 20, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::confirm::confirm_uninstall(&game.get_name()), area);
+        crate::screens::confirm::view::draw(
+            frame,
+            area,
+            &crate::screens::confirm::view_model::uninstall(&game.get_name()),
+        );
     }
 
     // DLC overlay floats above everything.
     if browser.show_dlc {
         let area = ui::centered_rect(70, 80, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::dlc::dlc(browser), area);
+        crate::screens::dlc::view::draw(
+            frame,
+            area,
+            &crate::screens::dlc::view_model::build(browser),
+        );
     }
 
     // Branches overlay floats above everything.
@@ -209,7 +221,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_branches {
         let area = ui::centered_rect(60, 60, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::branches::branches(browser), area);
+        crate::screens::branches::view::draw(
+            frame,
+            area,
+            &crate::screens::branches::view_model::build(browser),
+        );
     }
 
     #[cfg(feature = "install")]
@@ -254,7 +270,14 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_move {
         let area = ui::centered_rect(60, 25, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::move_game::move_overlay(browser), area);
+        crate::screens::relocate::view::draw(
+            frame,
+            area,
+            &crate::screens::relocate::view_model::build(
+                browser,
+                crate::screens::relocate::Prompt::Move,
+            ),
+        );
     }
 
     // Relink (relink install) prompt floats above everything.
@@ -262,7 +285,14 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_relink {
         let area = ui::centered_rect(60, 25, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::relink::relink_overlay(browser), area);
+        crate::screens::relocate::view::draw(
+            frame,
+            area,
+            &crate::screens::relocate::view_model::build(
+                browser,
+                crate::screens::relocate::Prompt::Relink,
+            ),
+        );
     }
 
     // Import (register existing install) prompt floats above everything.
@@ -270,7 +300,14 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_import {
         let area = ui::centered_rect(60, 25, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::import::import_overlay(browser), area);
+        crate::screens::relocate::view::draw(
+            frame,
+            area,
+            &crate::screens::relocate::view_model::build(
+                browser,
+                crate::screens::relocate::Prompt::Import,
+            ),
+        );
     }
 
     // Proton runtimes overlay floats above everything.
@@ -284,10 +321,10 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
         if browser.confirm_proton_uninstall
             && let Some(p) = browser.selected_proton()
         {
-            let prompt = ui::confirm::confirm_uninstall(&p.name);
+            let question = crate::screens::confirm::view_model::uninstall(&p.name);
             let confirm_area = ui::centered_rect(40, 20, frame.area());
             frame.render_widget(Cover, confirm_area);
-            frame.render_widget(prompt, confirm_area);
+            crate::screens::confirm::view::draw(frame, confirm_area, &question);
         }
     }
 
@@ -325,9 +362,10 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     {
         let area = ui::centered_rect(40, 20, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(
-            ui::confirm::confirm_remove_friend(&friend.display_name()),
+        crate::screens::confirm::view::draw(
+            frame,
             area,
+            &crate::screens::confirm::view_model::remove_friend(&friend.display_name()),
         );
     }
 }

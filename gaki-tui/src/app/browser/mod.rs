@@ -6,8 +6,6 @@
 //! The state lives in [`Browser`]; each submodule holds one view's methods.
 
 mod actions;
-#[cfg(feature = "versioning")]
-mod branches;
 #[cfg(feature = "social")]
 mod chat;
 #[cfg(feature = "cloud")]
@@ -15,7 +13,6 @@ pub mod cloud;
 #[cfg(feature = "collections")]
 mod collections;
 pub mod depots;
-mod dlc;
 #[cfg(feature = "social")]
 mod friends;
 pub(crate) mod game_config;
@@ -266,7 +263,7 @@ pub struct Browser {
     /// The highlighted row within the DLC overlay.
     pub dlc_index: usize,
     /// The base app id the DLC overlay is showing (for re-fetching after a toggle).
-    dlc_app_id: i32,
+    pub(crate) dlc_app_id: i32,
     /// Whether the branches overlay is open.
     pub show_branches: bool,
     /// Beta branches for the game the overlay was opened for.
@@ -275,7 +272,7 @@ pub struct Browser {
     pub branch_index: usize,
     /// The app id the branches overlay is showing (used when switching branch).
     #[cfg(feature = "versioning")]
-    branch_app_id: i32,
+    pub(crate) branch_app_id: i32,
     /// Whether the depots overlay is open.
     pub show_depots: bool,
     /// The depots overlay's list (and, with `depot`, its file view).

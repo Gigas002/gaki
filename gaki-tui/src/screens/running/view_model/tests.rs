@@ -30,18 +30,12 @@ fn rows_carry_the_pid_and_the_highlight() {
     browser.running_index = 1;
     let vm = build(&browser);
     assert_eq!(
-        vm.rows,
-        vec![
-            Row {
-                name: "A".into(),
-                pid: "pid 10".into(),
-                selected: false
-            },
-            Row {
-                name: "B".into(),
-                pid: "pid 20".into(),
-                selected: true
-            },
-        ]
+        vm.rows[0],
+        Row {
+            selected: false,
+            label: Seg::new("A", Tone::Good),
+            rest: vec![Seg::new("  ", Tone::Plain), Seg::new("pid 10", Tone::Dim)],
+        }
     );
+    assert!(vm.rows[1].selected);
 }

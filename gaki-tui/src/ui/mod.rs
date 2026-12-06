@@ -6,8 +6,6 @@
 pub mod actions;
 #[cfg(feature = "art")]
 pub mod artwork;
-#[cfg(feature = "versioning")]
-pub mod branches;
 #[cfg(feature = "social")]
 pub mod chat;
 #[cfg(feature = "cloud")]
@@ -15,11 +13,8 @@ pub mod cloud;
 #[cfg(feature = "collections")]
 pub mod collections;
 pub mod config;
-#[cfg(any(feature = "install", feature = "social"))]
-pub mod confirm;
 pub mod depots;
 pub mod detail;
-pub mod dlc;
 #[cfg(feature = "social")]
 pub mod friend_add;
 #[cfg(feature = "social")]
@@ -27,8 +22,6 @@ pub mod friends;
 pub mod game_config;
 pub mod game_info;
 pub mod help;
-#[cfg(feature = "install")]
-pub mod import;
 #[cfg(feature = "install")]
 pub mod install_picker;
 #[cfg(feature = "install")]
@@ -39,12 +32,8 @@ pub mod list;
 pub mod login;
 #[cfg(feature = "market")]
 pub mod market_search;
-#[cfg(feature = "install")]
-pub mod move_game;
 pub mod overlays;
 pub mod proton;
-#[cfg(feature = "install")]
-pub mod relink;
 #[cfg(feature = "store")]
 pub mod shop;
 pub mod status;

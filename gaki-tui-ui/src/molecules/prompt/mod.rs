@@ -37,3 +37,27 @@ pub fn prompt_overlay(
         .style(s.base)
         .alignment(Alignment::Left)
 }
+
+/// A one-line text entry.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Props {
+    /// The panel's title.
+    pub title: String,
+    /// What to type.
+    pub label: String,
+    /// What's typed so far.
+    pub value: String,
+    /// A line under the entry; none when empty.
+    pub status: String,
+}
+
+/// [`prompt_overlay`] of `props`.
+pub fn render(theme: &Theme, props: &Props) -> Paragraph<'static> {
+    prompt_overlay(
+        theme,
+        &props.label,
+        &props.value,
+        &props.status,
+        &props.title,
+    )
+}

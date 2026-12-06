@@ -4,11 +4,18 @@
 
 pub mod account;
 pub mod achievements;
+#[cfg(feature = "versioning")]
+pub mod branches;
+#[cfg(any(feature = "install", feature = "social"))]
+pub mod confirm;
+pub mod dlc;
 #[cfg(feature = "inventory")]
 pub mod inventory;
 pub mod launch;
 #[cfg(feature = "market")]
 pub mod market;
+#[cfg(feature = "install")]
+pub mod relocate;
 pub mod running;
 #[cfg(test)]
 pub(crate) mod test_support;

@@ -1,7 +1,23 @@
-//! The DLC overlay.
+//! The DLC overlay: the highlighted game's DLC with what state each is in; up and down
+//! pick one, the enable and disable keys switch it, `Esc`/`q` close.
+//!
+//! ```text
+//! ╭DLC (e enable, d disable)─────────────────────╮
+//! │▶ Soundtrack  [installed]                     │
+//! │  Expansion  [owned]                          │
+//! │  Season Pass  [not owned]                    │
+//! ╰──────────────────────────────────────────────╯
+//! ```
 
-use super::Browser;
+pub mod view;
+pub mod view_model;
+
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 use crate::utils::error::TuiError;
 
 impl Browser {
@@ -57,5 +73,27 @@ impl Browser {
             self.dlc_index = self.dlc.len() - 1;
         }
         Ok(())
+    }
+}
+
+/// Keys in the DLC overlay: enable or disable the highlighted DLC, move, close.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    // DLC overlay: navigate and toggle the highlighted DLC.
+    use crate::keymap::DlcAction as Dl;
+    match own::<Dl>(key, None) {
+        _ if input == KeyCode::Esc => browser.close_dlc(),
+        Some(action) => {
+            if let Some(entry) = browser.selected_dlc() {
+                let _ = steam::set_dlc(entry.app_id as i32, action == Dl::Enable);
+                let _ = browser.refresh_dlc();
+            }
+        }
+        None => match common(key) {
+            Some(O::Close) => browser.close_dlc(),
+            Some(O::Down) => browser.dlc_next(),
+            Some(O::Up) => browser.dlc_previous(),
+            _ => {}
+        },
     }
 }

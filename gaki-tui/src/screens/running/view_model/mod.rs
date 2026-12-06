@@ -1,5 +1,9 @@
 //! What the running games overlay says: the stop key in the title, and a row per game
-//! with its pid and whether it's highlighted.
+//! with its pid.
+
+use gaki_tui_ui::atoms::text::Seg;
+use gaki_tui_ui::molecules::pick_list::{Props, Row};
+use gaki_tui_ui::tokens::Tone;
 
 use crate::app::browser::Browser;
 use crate::keymap::{RunningAction, hints, key_of};
@@ -7,31 +11,9 @@ use crate::keymap::{RunningAction, hints, key_of};
 #[cfg(test)]
 mod tests;
 
-/// A running game's row.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Row {
-    /// The game's name.
-    pub name: String,
-    /// `pid <n>`.
-    pub pid: String,
-    /// Whether it's the highlighted row.
-    pub selected: bool,
-}
-
-/// The overlay.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RunningVm {
-    /// The panel's title, with the stop key.
-    pub title: String,
-    /// The games; empty when none runs.
-    pub rows: Vec<Row>,
-    /// What an empty list says.
-    pub empty: String,
-}
-
 /// The overlay's title and rows.
-pub fn build(browser: &Browser) -> RunningVm {
-    RunningVm {
+pub fn build(browser: &Browser) -> Props {
+    Props {
         title: format!(
             "Running ({})",
             hints(&[(key_of(RunningAction::Stop), "stop")])
@@ -41,9 +23,12 @@ pub fn build(browser: &Browser) -> RunningVm {
             .iter()
             .enumerate()
             .map(|(i, entry)| Row {
-                name: entry.name.clone(),
-                pid: format!("pid {}", entry.pid),
                 selected: i == browser.running_index,
+                label: Seg::new(entry.name.clone(), Tone::Good),
+                rest: vec![
+                    Seg::new("  ", Tone::Plain),
+                    Seg::new(format!("pid {}", entry.pid), Tone::Dim),
+                ],
             })
             .collect(),
         empty: "No games running.".into(),

@@ -7,7 +7,7 @@ pub mod chat;
 pub mod client;
 pub mod clock;
 pub mod game;
-mod keys;
+pub(crate) mod keys;
 pub mod library;
 pub mod marks;
 mod marquee;

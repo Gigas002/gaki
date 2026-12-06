@@ -13,7 +13,7 @@ use crate::config::Config;
 /// Install `game`. The location picker opens first; when no libraries can
 /// be listed, it installs into the default one.
 #[cfg(feature = "install")]
-pub(super) fn install(browser: &mut Browser, client: &Client, game: &Game) -> AppResult {
+pub(crate) fn install(browser: &mut Browser, client: &Client, game: &Game) -> AppResult {
     if !browser.open_install_picker(game.id) {
         let control = browser.begin_install(game.id, None);
         client.install(game, control, None)?;
