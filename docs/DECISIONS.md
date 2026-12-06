@@ -186,3 +186,11 @@ sets one, so nothing moves for users; the tests set one and their cache goes wit
 which is unsound while other test threads read the environment; it was the last `unsafe`
 in gaki-tui's tests (the allowed sites in "Workspace lints, crate by crate" are now
 libgaki's two).
+
+## 2026-12-07 Version 0.2.0 after the architecture refactor's audit
+
+**Decision**: the audit ends with the version bump docs/agents/AUDIT.md §7 asks for:
+0.1.0 → 0.2.0, a minor bump, since the refactor changed libgaki's API (its operations moved
+to gaki-app). No tag and no release: that waits for the owner.
+**Why**: the unreleased changes are breaking for libgaki's users, and before 1.0 a breaking
+change bumps the minor version (RELEASE.md).

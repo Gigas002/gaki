@@ -1014,7 +1014,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "libgaki",
@@ -1032,7 +1032,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -1053,7 +1053,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-steam-cdn"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "aes 0.9.4",
  "base64 0.23.1",
@@ -1080,7 +1080,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-steam-vent"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -1108,7 +1108,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-steam-vent-crypto"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "hex",
@@ -1121,7 +1121,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-steam-vent-proto"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "protobuf",
  "protobuf-codegen",
@@ -1130,7 +1130,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-tui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -1151,7 +1151,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-tui-ui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ratatui",
  "serde",
@@ -1728,7 +1728,7 @@ dependencies = [
 
 [[package]]
 name = "libgaki"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "async-trait",

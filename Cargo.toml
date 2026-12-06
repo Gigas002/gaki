@@ -17,19 +17,19 @@ missing_docs = "warn"
 unsafe_code = "deny"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "GPL-3.0-only"
 repository = "https://github.com/Gigas002/gaki"
 
 [workspace.dependencies]
-gaki-steam-vent-proto = { path = "gaki-steam-vent-proto", version = "0.1.0" }
-gaki-steam-vent-crypto = { path = "gaki-steam-vent-crypto", version = "0.1.0" }
-gaki-steam-vent = { path = "gaki-steam-vent", version = "0.1.0" }
-gaki-steam-cdn = { path = "gaki-steam-cdn", version = "0.1.0" }
-libgaki = { path = "libgaki", version = "0.1.0", default-features = false }
-gaki-app = { path = "gaki-app", version = "0.1.0", default-features = false }
-gaki-tui-ui = { path = "gaki-tui-ui", version = "0.1.0" }
+gaki-steam-vent-proto = { path = "gaki-steam-vent-proto", version = "0.2.0" }
+gaki-steam-vent-crypto = { path = "gaki-steam-vent-crypto", version = "0.2.0" }
+gaki-steam-vent = { path = "gaki-steam-vent", version = "0.2.0" }
+gaki-steam-cdn = { path = "gaki-steam-cdn", version = "0.2.0" }
+libgaki = { path = "libgaki", version = "0.2.0", default-features = false }
+gaki-app = { path = "gaki-app", version = "0.2.0", default-features = false }
+gaki-tui-ui = { path = "gaki-tui-ui", version = "0.2.0" }
 # The profile format and its shared checks (D9), shared with lootrs and sruman
 libgameprofiles = "0.1"
 
