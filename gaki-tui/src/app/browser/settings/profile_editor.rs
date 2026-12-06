@@ -1,11 +1,11 @@
 //! The Profiles tab's editing: a new profile (`a`), the profile editor
 //! (`Enter`/`e`: one row per setting, `Enter` changes it, `x` removes it),
 //! and deleting one (`x`, after a y/n). Every save goes through
-//! `libgaki::ops::config`, which keeps the file's comments and refuses a
+//! `gaki_app::config`, which keeps the file's comments and refuses a
 //! change that would break the profile.
 
+use gaki_app::config::{Change, EnvChange, ProfileChange};
 use libgaki::config::{Profile, Runner, ShaderCache, SteamIntegration};
-use libgaki::ops::config::{Change, EnvChange, ProfileChange};
 
 use super::{ProfilesTab, SettingsView};
 use crate::app::browser::Browser;

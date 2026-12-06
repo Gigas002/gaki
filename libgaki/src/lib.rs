@@ -11,7 +11,6 @@ pub mod core;
 pub mod infra;
 pub mod launch;
 pub mod library;
-pub mod ops;
 pub mod settings;
 #[cfg(feature = "authentication")]
 pub mod steam_client;

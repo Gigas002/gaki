@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use libgaki::ops::depot::{DepotFiles, EntryKind, ManifestFileEntry, glob_match};
+use gaki_app::depot::{DepotFiles, EntryKind, ManifestFileEntry, glob_match};
 
 use crate::app::browser::Browser;
 use crate::app::browser::job::{Load, spawn, take};

@@ -13,8 +13,8 @@ pub(crate) async fn cmd_cloud_sync(
     path: Option<PathBuf>,
     resolve: Option<CloudResolve>,
 ) -> Result<()> {
+    use gaki_app::cloud;
     use libgaki::library::cloud_sync::{ConflictPolicy, SyncDirection};
-    use libgaki::ops::cloud;
 
     let client = authed_client().await?;
     // No flag = full sync (down then up); `--down`/`--up` restrict the direction.
@@ -138,7 +138,7 @@ const SKIP_SAMPLE: usize = 5;
 
 pub(crate) async fn cmd_cloud_list(app_id: u32) -> Result<()> {
     let client = authed_client().await?;
-    let files = libgaki::ops::cloud::files(&client, app_id).await?;
+    let files = gaki_app::cloud::files(&client, app_id).await?;
 
     if files.is_empty() {
         cli_println!("No Steam Cloud files for app {app_id}.");

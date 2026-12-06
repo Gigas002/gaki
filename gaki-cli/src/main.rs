@@ -125,7 +125,7 @@ fn must_run_locally(cli: &Cli) -> bool {
 
     // With `reauth_sensitive`, an interactive sensitive read signs in again
     // first, which needs the terminal for the same reason as `login`.
-    let interactive_reauth = is_sensitive(&cli.command) && libgaki::ops::auth::reauth_sensitive();
+    let interactive_reauth = is_sensitive(&cli.command) && gaki_app::auth::reauth_sensitive();
 
     interactive_login
         || web_token_login
@@ -300,7 +300,7 @@ async fn run(cli: Cli) -> Result<()> {
             check_updates,
             sort,
         } => {
-            let options = libgaki::ops::library::ListOptions {
+            let options = gaki_app::library::ListOptions {
                 installed,
                 search,
                 collection,

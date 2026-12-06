@@ -21,7 +21,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use libgaki::ops::auth::SessionStatus;
+use gaki_app::auth::SessionStatus;
 use libgaki::steam_client::SteamClient;
 use tokio::runtime::Runtime;
 use tokio::sync::{Mutex, mpsc as async_mpsc};
@@ -156,7 +156,7 @@ impl Session {
     /// across the restore makes concurrent restores wait for the first.
     pub async fn restore(&self) -> Result<SteamClient> {
         let mut slot = self.0.lock().await;
-        let client = libgaki::ops::session::restore_client().await?;
+        let client = gaki_app::session::restore_client().await?;
         *slot = Some(client.clone());
         Ok(client)
     }
@@ -174,7 +174,7 @@ impl Session {
 
     /// A logged-in client, or a typed error saying why there isn't one.
     pub async fn authed(&self) -> Result<SteamClient> {
-        libgaki::ops::session::require_authenticated(self.ensure().await?, None)
+        gaki_app::session::require_authenticated(self.ensure().await?, None)
     }
 
     /// Adopt a client that just logged in, replacing any previous one.
@@ -209,10 +209,10 @@ async fn handle(request: Request, session: &Session) -> Response {
     match request {
         Request::SessionStatus => {
             let client = session.client().await;
-            Response::SessionStatus(libgaki::ops::auth::session_status(client.as_ref()).await)
+            Response::SessionStatus(gaki_app::auth::session_status(client.as_ref()).await)
         }
         Request::Restore => Response::Restored(match session.restore().await {
-            Ok(client) => Ok(libgaki::ops::auth::session_status(Some(&client)).await),
+            Ok(client) => Ok(gaki_app::auth::session_status(Some(&client)).await),
             Err(e) => Err(e),
         }),
     }

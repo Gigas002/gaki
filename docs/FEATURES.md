@@ -1,8 +1,8 @@
 # Cargo features
 
-Every capability of gaki is a Cargo feature defined in `libgaki`. The two
-binaries forward the same names (`library = ["authentication",
-"libgaki/library"]`) and gate their commands, views, key bindings and help text
+Every capability of gaki is a Cargo feature defined in `libgaki`. `gaki-app` and the
+two binaries forward the same names (`library = ["authentication",
+"libgaki/library", "gaki-app/library"]`) and gate their commands, views, key bindings and help text
 on them, so a slim build has nothing it can't run and offers nothing it doesn't
 have.
 
@@ -135,7 +135,7 @@ Before merging a change to the gates, also check each feature on its own:
 ```sh
 for f in authentication library install cloud collections versioning \
          depot workshop social inventory market store; do
-  cargo clippy -p libgaki -p gaki-cli --all-targets \
+  cargo clippy -p libgaki -p gaki-app -p gaki-cli --all-targets \
     --no-default-features --features "$f" -- -D warnings || echo "FAILED: $f"
 done
 for f in install cloud collections versioning depot workshop social \
@@ -148,7 +148,8 @@ done
 ## Adding or gating a feature
 
 - Define it in `libgaki/Cargo.toml`, with what it requires and the
-  `dep:` dependencies only it needs. Forward it from `gaki-cli` and, unless
+  `dep:` dependencies only it needs. Forward it from `gaki-app` (to libgaki's), from
+  `gaki-cli` (to both) and, unless
   it's `authentication` or `library`, from `gaki-tui`.
 - Gate at module boundaries (`#[cfg(feature = "...")]` on `mod`) where the
   module is all one feature; otherwise gate the items, and the match arms and

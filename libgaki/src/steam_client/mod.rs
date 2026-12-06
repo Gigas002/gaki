@@ -617,6 +617,9 @@ mod profile;
 pub use chat::{ChatMessage, SentMessage};
 #[cfg(feature = "social")]
 pub use friends::{AddedFriend, Friend, Roster};
+/// The chat connection and its events, so callers need not name the protocol crate.
+#[cfg(feature = "social")]
+pub use gaki_steam_vent::chat::{ChatClient, ChatEvent};
 #[cfg(feature = "social")]
 pub use profile::UserProfile;
 

@@ -46,7 +46,7 @@ fn closing_drops_the_list() {
 mod file_view {
     use super::*;
     use crate::app::browser::depots::files::{FilesInput, FilesView, passes};
-    use libgaki::ops::depot::{DepotFiles, EntryKind, ManifestFileEntry};
+    use gaki_app::depot::{DepotFiles, EntryKind, ManifestFileEntry};
     use std::path::PathBuf;
 
     fn entry(path: &str, kind: EntryKind) -> ManifestFileEntry {

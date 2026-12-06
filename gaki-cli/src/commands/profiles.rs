@@ -1,8 +1,8 @@
 //! `profiles` command handlers.
 
 use anyhow::Result;
+use gaki_app::config::{EnvChange, ProfileChange, ProfileInfo};
 use libgaki::config::{Runner, Severity};
-use libgaki::ops::config::{EnvChange, ProfileChange, ProfileInfo};
 
 use super::common::confirm_write;
 use super::config::change;
@@ -43,7 +43,7 @@ fn has_errors(info: &ProfileInfo) -> bool {
 
 /// `profiles list`.
 pub(crate) fn cmd_profiles_list() -> Result<()> {
-    let (dir, infos, errors) = libgaki::ops::config::profiles()?;
+    let (dir, infos, errors) = gaki_app::config::profiles()?;
     if infos.is_empty() && errors.is_empty() {
         cli_println!("No profiles in {}.", dir.display());
         cli_println!("See `examples/profiles/` in the gaki repository for a starting point.");
@@ -94,7 +94,7 @@ pub(crate) fn cmd_profiles_list() -> Result<()> {
 
 /// `profiles show NAME`.
 pub(crate) fn cmd_profiles_show(name: &str) -> Result<()> {
-    let info = libgaki::ops::config::profile(name)?;
+    let info = gaki_app::config::profile(name)?;
     cli_println!("# {}", info.path.display());
     match std::fs::read_to_string(&info.path) {
         Ok(text) => cli_print!("{}", text.trim_end().to_owned() + "\n"),
@@ -120,7 +120,7 @@ pub(crate) fn cmd_profiles_show(name: &str) -> Result<()> {
 fn vars(texts: &[String]) -> Result<std::collections::BTreeMap<String, String>> {
     texts
         .iter()
-        .map(|text| libgaki::ops::config::parse_env_var(text))
+        .map(|text| gaki_app::config::parse_env_var(text))
         .collect()
 }
 
@@ -185,7 +185,7 @@ fn print_warnings(info: &ProfileInfo) {
 /// `profiles new NAME`.
 pub(crate) fn cmd_profiles_new(name: &str, runner: Runner, args: ProfileArgs) -> Result<()> {
     let change = profile_change(None, args)?;
-    let info = libgaki::ops::config::create_profile(name, runner, &change)?;
+    let info = gaki_app::config::create_profile(name, runner, &change)?;
     cli_println!("Created {}.", info.path.display());
     print_warnings(&info);
     Ok(())
@@ -198,7 +198,7 @@ pub(crate) fn cmd_profiles_set(
     args: ProfileArgs,
 ) -> Result<()> {
     let change = profile_change(runner, args)?;
-    let (info, changed) = libgaki::ops::config::update_profile(name, &change)?;
+    let (info, changed) = gaki_app::config::update_profile(name, &change)?;
     if changed {
         cli_println!("Updated {}.", info.path.display());
     } else {
@@ -210,16 +210,16 @@ pub(crate) fn cmd_profiles_set(
 
 /// `profiles delete NAME`.
 pub(crate) fn cmd_profiles_delete(name: &str, force: bool, yes: bool) -> Result<()> {
-    let info = libgaki::ops::config::profile(name)?;
+    let info = gaki_app::config::profile(name)?;
     if !force && (info.is_default || !info.games.is_empty()) {
         // Refused before asking; nothing is deleted.
-        libgaki::ops::config::delete_profile(name, false)?;
+        gaki_app::config::delete_profile(name, false)?;
     }
     confirm_write(
         &format!("Delete {}? Its prefix stays. [y/N] ", info.path.display()),
         yes,
     )?;
-    let info = libgaki::ops::config::delete_profile(name, force)?;
+    let info = gaki_app::config::delete_profile(name, force)?;
     cli_println!("Deleted {}.", info.path.display());
     if info.is_default {
         cli_println!("`default_profile` still names it: `gaki-cli config unset default_profile`.");

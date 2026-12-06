@@ -7,7 +7,7 @@ use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Wrap};
 
-use libgaki::ops::social::{persona_state_label, visibility_label};
+use gaki_app::social::{persona_state_label, visibility_label};
 use libgaki::steam_client::{UserProfile, unix_to_ymd};
 
 use crate::app::browser::job::Load;

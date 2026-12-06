@@ -6,25 +6,26 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
-# libgaki's capabilities, forwarded one-to-one (docs/PLAN.md "Feature matrix").
+# libgaki's and gaki-app's capabilities, forwarded one-to-one (docs/PLAN.md "Feature matrix").
 # Each gates its commands and their help text.
 [features]
 default = ["authentication", "library", "install", "cloud", "collections"]
 # `login`, `logout`, the session daemon, `kill`.
-authentication = ["libgaki/authentication", "dep:qrcode", "dep:rpassword"]
-library = ["authentication", "libgaki/library"]
-install = ["library", "libgaki/install"]
-cloud = ["library", "libgaki/cloud"]
-collections = ["library", "libgaki/collections"]
-versioning = ["install", "libgaki/versioning"]
-depot = ["install", "libgaki/depot"]
-workshop = ["install", "libgaki/workshop"]
-social = ["authentication", "libgaki/social", "dep:tokio-stream"]
-inventory = ["authentication", "libgaki/inventory"]
-market = ["inventory", "libgaki/market"]
-store = ["library", "libgaki/store"]
+authentication = ["libgaki/authentication", "gaki-app/authentication", "dep:qrcode", "dep:rpassword"]
+library = ["authentication", "libgaki/library", "gaki-app/library"]
+install = ["library", "libgaki/install", "gaki-app/install"]
+cloud = ["library", "libgaki/cloud", "gaki-app/cloud"]
+collections = ["library", "libgaki/collections", "gaki-app/collections"]
+versioning = ["install", "libgaki/versioning", "gaki-app/versioning"]
+depot = ["install", "libgaki/depot", "gaki-app/depot"]
+workshop = ["install", "libgaki/workshop", "gaki-app/workshop"]
+social = ["authentication", "libgaki/social", "gaki-app/social", "dep:tokio-stream"]
+inventory = ["authentication", "libgaki/inventory", "gaki-app/inventory"]
+market = ["inventory", "libgaki/market", "gaki-app/market"]
+store = ["library", "libgaki/store", "gaki-app/store"]
 
 [dependencies]
+gaki-app = { workspace = true, default-features = false }
 libgaki = { workspace = true, default-features = false }
 anyhow.workspace = true
 clap.workspace = true

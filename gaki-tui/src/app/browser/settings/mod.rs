@@ -11,8 +11,8 @@
 //! * Daemons: the running `gaki-cli` session daemons; `s` stops the
 //!   highlighted one and `S` all of them, each after a y/n.
 
-use libgaki::ops::clean::Item as CleanItem;
-use libgaki::ops::daemon::GakiProcess;
+use gaki_app::clean::Item as CleanItem;
+use gaki_app::daemon::GakiProcess;
 
 use crate::app::browser::job::Load;
 

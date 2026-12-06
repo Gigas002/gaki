@@ -1,5 +1,5 @@
 use super::*;
-use libgaki::ops::store::{Listing, Wishlist};
+use gaki_app::store::{Listing, Wishlist};
 use libgaki::steam_client::{StoreAppInfo, StoreEvent, WishlistEntry};
 use std::sync::{Arc, Mutex};
 

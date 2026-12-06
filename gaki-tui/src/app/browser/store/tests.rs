@@ -1,5 +1,5 @@
 use super::*;
-use libgaki::ops::store::{Listing, OwnReview, PriceQuote, Prices, ReviewWritten};
+use gaki_app::store::{Listing, OwnReview, PriceQuote, Prices, ReviewWritten};
 use libgaki::web::discovery::ReviewPage;
 
 fn quote(country: &str) -> PriceQuote {

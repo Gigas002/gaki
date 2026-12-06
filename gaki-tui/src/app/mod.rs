@@ -110,7 +110,7 @@ impl App {
     /// page and open it afterwards.
     #[cfg(feature = "inventory")]
     pub fn open_sensitive(&mut self, browser: &mut browser::Browser, view: SensitiveView) {
-        if libgaki::ops::auth::reauth_needed() {
+        if gaki_app::auth::reauth_needed() {
             self.reauth = Some(view);
             self.mode = Mode::Login;
         } else {
@@ -128,7 +128,7 @@ impl App {
         let Some(view) = self.reauth.take() else {
             return;
         };
-        if libgaki::ops::auth::reauth_needed() {
+        if gaki_app::auth::reauth_needed() {
             browser.notice = Some(format!(
                 "The {} needs a fresh sign-in (reauth_sensitive).",
                 view.label()

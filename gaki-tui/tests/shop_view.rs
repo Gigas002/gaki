@@ -1,10 +1,10 @@
 //! Renders the Steam Store overlay (`J`) into an off-screen `TestBackend`.
 #![cfg(feature = "store")]
 
+use gaki_app::store::Listing;
 use gaki_tui::app::browser::job::Load;
 use gaki_tui::app::browser::shop::{FriendWishlist, ShopSection, ShopView, WishChange};
 use gaki_tui::ui;
-use libgaki::ops::store::Listing;
 use libgaki::steam_client::{StoreAppInfo, StoreEvent};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;

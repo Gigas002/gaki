@@ -199,7 +199,7 @@ fn the_daemon_argv_rule_matches_clap() {
             })
         );
         assert_eq!(
-            libgaki::ops::daemon::is_daemon_command(&argv),
+            gaki_app::daemon::is_daemon_command(&argv),
             clap_says,
             "{line:?}"
         );
@@ -208,8 +208,8 @@ fn the_daemon_argv_rule_matches_clap() {
 
 #[test]
 fn profiles_new_set_delete_parse_into_a_change() {
+    use gaki_app::config::Change;
     use libgaki::config::Runner;
-    use libgaki::ops::config::Change;
     let parse = |args: &[&str]| Cli::try_parse_from(args).map(|cli| cli.command);
     let Ok(Command::Profiles {
         command:
@@ -304,7 +304,7 @@ fn profiles_new_set_delete_parse_into_a_change() {
 #[cfg(feature = "store")]
 #[test]
 fn review_flags_make_a_draft_over_the_current_review() {
-    use libgaki::ops::store::OwnReview;
+    use gaki_app::store::OwnReview;
     let args = |argv: &[&str]| {
         let mut all = vec!["gaki-cli", "review", "440"];
         all.extend_from_slice(argv);

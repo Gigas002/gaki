@@ -5,7 +5,7 @@
 //! confirm) and open the store page (`E`). Every load runs in the
 //! background (see [`super::job`]).
 
-use libgaki::ops::store::{Listing, Wishlist};
+use gaki_app::store::{Listing, Wishlist};
 use libgaki::steam_client::{DealsScope, StoreAppInfo, StoreEvent};
 
 use super::Browser;

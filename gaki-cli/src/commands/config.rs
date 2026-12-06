@@ -4,12 +4,12 @@ use crate::cli::*;
 use crate::commands::common::*;
 
 use anyhow::Result;
+use gaki_app::config::{Change, EnvChange, GameEntryChange, ProxyChange};
 use libgaki::config::Config;
-use libgaki::ops::config::{Change, EnvChange, GameEntryChange, ProxyChange};
 
 /// `config show`: the `config.toml` settings, defaults filled in.
 pub(crate) async fn cmd_config_show() -> Result<()> {
-    let config = libgaki::ops::config::global()?;
+    let config = gaki_app::config::global()?;
     let path = libgaki::core::config::config_dir()?.join(libgaki::config::CONFIG_FILE);
     cli_println!("# {}", path.display());
     cli_print!("{}", config.to_toml());
@@ -18,7 +18,7 @@ pub(crate) async fn cmd_config_show() -> Result<()> {
 
 /// `config check`: load and validate every config file.
 pub(crate) async fn cmd_config_check() -> Result<()> {
-    let report = libgaki::ops::config::check()?;
+    let report = gaki_app::config::check()?;
     if report.load_errors.is_empty() && report.issues.is_empty() {
         cli_println!("No problems found.");
     } else {
@@ -37,7 +37,7 @@ pub(crate) async fn cmd_config_check() -> Result<()> {
 
 /// `config get KEY`.
 pub(crate) async fn cmd_config_get(key: &str) -> Result<()> {
-    let value = libgaki::ops::config::get_global(key)?;
+    let value = gaki_app::config::get_global(key)?;
     if let Some(value) = value {
         cli_println!("{value}");
     }
@@ -46,8 +46,8 @@ pub(crate) async fn cmd_config_get(key: &str) -> Result<()> {
 
 /// `config set KEY VALUE` / `config unset KEY`.
 pub(crate) async fn cmd_config_set(key: &str, value: Option<&str>) -> Result<()> {
-    let (_, changed) = libgaki::ops::config::set_global(key, value)?;
-    let now = libgaki::ops::config::get_global(key)?;
+    let (_, changed) = gaki_app::config::set_global(key, value)?;
+    let now = gaki_app::config::get_global(key)?;
     match (&now, changed) {
         (Some(value), true) => cli_println!("{key} = {value}"),
         (None, true) => cli_println!("{key} unset."),
@@ -73,8 +73,8 @@ pub(crate) async fn cmd_config_presence(mode: Option<ChatPresenceArg>) -> Result
     use libgaki::core::config::ChatPresence;
     let changed = mode.is_some();
     let config = match mode {
-        Some(mode) => libgaki::ops::config::set_presence(mode.into())?,
-        None => libgaki::ops::config::global()?,
+        Some(mode) => gaki_app::config::set_presence(mode.into())?,
+        None => gaki_app::config::global()?,
     };
     let current = match config.presence {
         ChatPresence::Online => "online",
@@ -93,17 +93,17 @@ pub(crate) async fn cmd_config_presence(mode: Option<ChatPresenceArg>) -> Result
 /// Read `config.toml`, or with a value, set `key` to it first.
 fn view_or_set(key: &str, value: Option<String>) -> Result<(Config, bool)> {
     match value {
-        Some(value) => libgaki::ops::config::set_global(key, Some(&value)),
-        None => Ok((libgaki::ops::config::global()?, false)),
+        Some(value) => gaki_app::config::set_global(key, Some(&value)),
+        None => Ok((gaki_app::config::global()?, false)),
     }
 }
 
 /// Apply a [`Change`] to an optional `config.toml` key.
 fn set_optional(key: &str, change: Change<String>) -> Result<(Config, bool)> {
     match change {
-        Change::Keep => Ok((libgaki::ops::config::global()?, false)),
-        Change::Clear => libgaki::ops::config::set_global(key, None),
-        Change::Set(value) => libgaki::ops::config::set_global(key, Some(&value)),
+        Change::Keep => Ok((gaki_app::config::global()?, false)),
+        Change::Clear => gaki_app::config::set_global(key, None),
+        Change::Set(value) => gaki_app::config::set_global(key, Some(&value)),
     }
 }
 
@@ -111,7 +111,7 @@ fn set_optional(key: &str, change: Change<String>) -> Result<(Config, bool)> {
 /// that unlocks `login --openid` and `login --web-token`. See [`ConfigCommand::Experimental`].
 pub(crate) async fn cmd_config_experimental(enabled: Option<bool>) -> Result<()> {
     let changed = enabled.is_some();
-    let status = libgaki::ops::config::experimental(enabled).await?;
+    let status = gaki_app::config::experimental(enabled).await?;
 
     cli_println!(
         "Experimental features: {}",
@@ -143,7 +143,7 @@ pub(crate) async fn cmd_config_proxy(
         no_proxy,
     };
     let changed = !change.is_noop();
-    let proxy = libgaki::ops::config::update_proxy(change).await?;
+    let proxy = gaki_app::config::update_proxy(change).await?;
 
     match proxy.url.as_deref() {
         Some(url) => cli_println!("Proxy: {url}"),
@@ -207,7 +207,7 @@ pub(crate) async fn cmd_config_info_cache_ttl(change: Change<u64>) -> Result<()>
 /// `config protons`: list the Proton/Wine runtimes actually installed on disk.
 /// Shares discovery with `proton list --installed` (no hardcoded placeholders).
 pub(crate) async fn cmd_config_protons() -> Result<()> {
-    let listing = libgaki::ops::proton::listing().await?;
+    let listing = gaki_app::proton::listing().await?;
     let installed = &listing.installed;
     let steam: Vec<&str> = installed
         .iter()
@@ -244,7 +244,7 @@ pub(crate) async fn cmd_config_protons() -> Result<()> {
 
 /// `config clear-games`: reset every game's per-game settings (both stores).
 pub(crate) async fn cmd_config_clear_games(yes: bool) -> Result<()> {
-    let ids = libgaki::ops::config::games_with_settings().await?;
+    let ids = gaki_app::config::games_with_settings().await?;
     if ids.is_empty() {
         cli_println!("No per-game settings to clear.");
 
@@ -257,7 +257,7 @@ pub(crate) async fn cmd_config_clear_games(yes: bool) -> Result<()> {
         ),
         yes,
     )?;
-    let cleared = libgaki::ops::config::clear_all_game_settings().await?;
+    let cleared = gaki_app::config::clear_all_game_settings().await?;
     cli_println!("Cleared the per-game settings of {cleared} game(s).");
 
     Ok(())
@@ -289,7 +289,7 @@ pub(crate) async fn cmd_config_game(args: GameConfigArgs) -> Result<()> {
 
     let set = env
         .iter()
-        .map(|var| libgaki::ops::config::parse_env_var(var))
+        .map(|var| gaki_app::config::parse_env_var(var))
         .collect::<Result<_>>()?;
 
     let change = GameEntryChange {
@@ -315,7 +315,7 @@ pub(crate) async fn cmd_config_game(args: GameConfigArgs) -> Result<()> {
             shader_cache.map(|text| libgaki::config::ShaderCache::parse(&text)),
         ),
     };
-    let (game, changed) = libgaki::ops::config::update_game_entry(app_id, change).await?;
+    let (game, changed) = gaki_app::config::update_game_entry(app_id, change).await?;
     let entry = game.entry.as_ref();
     let set_or = |value: Option<String>, fallback: String| match value {
         Some(value) => value,

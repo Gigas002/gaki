@@ -1013,11 +1013,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "gaki-app"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libgaki",
+ "rustix 1.1.6",
+ "secrecy",
+ "serde",
+ "serde_json",
+ "sysinfo",
+ "tempfile",
+ "tokio",
+ "toml",
+ "toml_edit",
+ "tracing",
+]
+
+[[package]]
 name = "gaki-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
+ "gaki-app",
  "libgaki",
  "qrcode",
  "rpassword",
@@ -1116,6 +1135,7 @@ dependencies = [
  "anyhow",
  "clap",
  "fuzzy-matcher",
+ "gaki-app",
  "image",
  "libgaki",
  "qrcode",

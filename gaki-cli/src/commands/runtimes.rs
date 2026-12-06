@@ -6,7 +6,7 @@ use anyhow::Result;
 
 /// `proton list`: show the installable official Proton builds and what's installed.
 pub(crate) async fn cmd_proton_list(installed_only: bool) -> Result<()> {
-    let listing = libgaki::ops::proton::listing().await?;
+    let listing = gaki_app::proton::listing().await?;
     let default = &listing.default;
     if installed_only {
         if listing.installed.is_empty() {
@@ -67,14 +67,14 @@ pub(crate) async fn cmd_proton_list(installed_only: bool) -> Result<()> {
 /// the global default.
 #[cfg(feature = "install")]
 pub(crate) async fn cmd_proton_install(version: String) -> Result<()> {
-    let pkg = libgaki::ops::proton::find(&version)?;
+    let pkg = gaki_app::proton::find(&version)?;
     cli_println!("Installing {} via Steam (app {}) ...", pkg.name, pkg.app_id);
 
     let client = authed_client().await?;
-    let rx = libgaki::ops::proton::start_install(&client, &pkg).await?;
+    let rx = gaki_app::proton::start_install(&client, &pkg).await?;
     drive_progress(rx).await?;
     // The freshly installed runtime becomes the global default ("last downloaded").
-    libgaki::ops::proton::set_default(&pkg.name).await?;
+    gaki_app::proton::set_default(&pkg.name).await?;
 
     cli_println!("Installed {} and set it as the global default.", pkg.name);
 
@@ -84,9 +84,9 @@ pub(crate) async fn cmd_proton_install(version: String) -> Result<()> {
 /// `proton uninstall`: uninstall an official Proton build through Steam.
 #[cfg(feature = "install")]
 pub(crate) async fn cmd_proton_uninstall(version: String) -> Result<()> {
-    let pkg = libgaki::ops::proton::find(&version)?;
+    let pkg = gaki_app::proton::find(&version)?;
     let client = authed_client().await?;
-    let was_default = libgaki::ops::proton::uninstall(&client, &pkg).await?;
+    let was_default = gaki_app::proton::uninstall(&client, &pkg).await?;
 
     cli_println!("Uninstalled {}.", pkg.name);
     if was_default {
@@ -102,7 +102,7 @@ pub(crate) async fn cmd_proton_uninstall(version: String) -> Result<()> {
 
 /// `proton default`: set the global default Proton version.
 pub(crate) async fn cmd_proton_default(version: String) -> Result<()> {
-    let present = libgaki::ops::proton::set_default(&version).await?;
+    let present = gaki_app::proton::set_default(&version).await?;
     cli_println!("Global default Proton set to {version}.");
     if !present {
         cli_eprintln!(

@@ -38,7 +38,7 @@ impl ChatPresence {
 
 /// The `config.toml` settings the Steam session, installs and launches read,
 /// with defaults filled in and paths expanded. Built by
-/// [`load_launcher_config`]; changed through [`crate::ops::config::set_global`].
+/// [`load_launcher_config`]; changed through gaki-app's `config::set_global`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LauncherConfig {
     pub steam_library_path: String,

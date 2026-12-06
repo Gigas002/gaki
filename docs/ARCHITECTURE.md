@@ -15,7 +15,7 @@ onto this repository, and what doesn't follow them yet.
 | `gaki-steam-vent` | Protocol library | exists | Steam CM network client: discovery, login, session, RPC |
 | `gaki-steam-cdn` | Protocol library | exists | Steam content delivery: servers, depot keys, manifests, chunks |
 | `libgaki` | Domain and its IO | exists | Steam session and protocol, library, install, cloud, launch pipeline, Proton discovery, the config model (§16) |
-| `gaki-app` | Use cases | planned | The use cases gaki-cli and gaki-tui share: what each does with libgaki beyond reading input and showing results (§16.1), so neither copies the other |
+| `gaki-app` | Use cases | exists | The use cases gaki-cli and gaki-tui share: what each does with libgaki beyond reading input and showing results (§16.1), so neither copies the other |
 | `gaki-tui-ui` | Design system | planned | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values |
 | `gaki-cli` | Frontend | exists | Argument parsing, output formatting, the session daemon |
 | `gaki-tui` | Frontend | exists | The terminal UI: the loop, keymap, screens (state, view model, view) and widgets |
@@ -29,9 +29,8 @@ The code predates these rules; the refactor that brings it here comes next (the 
 2026-12-05). Until it lands, this is what differs. Nothing here excuses new code from a rule:
 new code follows the rules, and a change that touches an item below moves it toward them.
 
-- **New crates** to create: `gaki-app`, `gaki-tui-ui`.
+- **New crate** to create: `gaki-tui-ui`.
 - **UI** (§4.1): the look moves into the design system crate (tokens, atoms, molecules); each screen splits into state (`mod.rs`), `view_model/` and `view/`; widgets become `Props` + `props(...)` + `render`; the loop takes its clock and key source as ports; UI tests by layer (§7.8).
-- **Use cases**: what the frontends share moves into `gaki-app`; which modules move, and how much IO stays in the library below it, is decided in the refactor's plan, with the user.
 - **Tooling** from the template: `scripts/gates.sh` (with the `crates` gate, `scripts/check_crates.py`), `stress.sh`, `coverage.sh` and `measure.py`. Until then, the commands in AGENTS.md.
 - **Tests**: hand-written fakes at ports (§7.7) wherever a test needs time, input, a terminal or a service.
 
@@ -625,7 +624,7 @@ The migration toward this layout is tracked in [`PLAN.md`](PLAN.md).
 
 The crates, their layers and the target are in §0 and [CRATES.md](CRATES.md).
 
-- `libgaki` (and, once it exists, `gaki-app`: §0) is the **only** source of logic. The
+- `libgaki` and `gaki-app` are the **only** source of logic. The
   binaries never shell out to each other or parse each other's output.
 - `gaki-steam-cdn` knows only the CDN protocol. It never reads gaki's config;
   `libgaki` hands it servers, keys and callbacks.
@@ -650,7 +649,8 @@ modules add the CLI layer on top and hand a fully resolved `Settings` down, so t
 ### 16.3 Features
 
 Capabilities are Cargo features defined in `libgaki` and forwarded one-to-one by
-both binaries (e.g. `library = ["authentication", "libgaki/library"]`); `gaki-tui`
+`gaki-app` and both binaries (e.g. `library = ["authentication", "libgaki/library",
+"gaki-app/library"]`); `gaki-tui`
 always builds `authentication` and `library`. Binaries gate commands, views, key
 bindings, and help text on the same feature names. `FEATURES.md` has the list,
 the dependency graph, what each feature gates in each binary, and the matrix.

@@ -6,7 +6,8 @@ fn assert_redacted(what: &str, debug: String) {
     assert!(!debug.contains(SECRET), "{what} leaks a secret: {debug}");
 }
 
-/// `{:?}` of every type that holds a token or password shows none.
+/// `{:?}` of every type that holds a token or password shows none (gaki-app's
+/// `PasswordLogin` is checked in its own tests).
 #[test]
 fn debug_output_never_shows_a_secret() {
     let session = SessionState {
@@ -28,13 +29,4 @@ fn debug_output_never_shows_a_secret() {
 
     let web = crate::web::web_session::WebSession::new(1, SECRET, Some("US")).unwrap();
     assert_redacted("WebSession", format!("{web:?}"));
-
-    let login = crate::ops::auth::PasswordLogin {
-        username: "acct".into(),
-        password: SECRET.to_owned().into(),
-        guard_code: None,
-        read_code_from_stdin: false,
-        timeout: None,
-    };
-    assert_redacted("PasswordLogin", format!("{login:?}"));
 }

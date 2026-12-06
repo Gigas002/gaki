@@ -12,3 +12,6 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dependencies updated to their latest compatible versions; dependabot groups its updates
   into one weekly pull request. TLS keeps ring's
   provider, which rustls now deprecates (DECISIONS.md).
+- `libgaki`: the use cases (`ops`) are a crate of their own, `gaki-app` (`libgaki::ops::x`
+  is `gaki_app::x`); the logging set-up (`infra::logging::cli`) moved into gaki-cli;
+  `web::fetch` and `web::protondb` are new.

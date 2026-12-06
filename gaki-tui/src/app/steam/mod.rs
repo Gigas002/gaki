@@ -1,5 +1,5 @@
 //! The TUI's view of Steam: one function per operation, each running a
-//! `libgaki::ops` call in-process on the shared worker
+//! `gaki_app` call in-process on the shared worker
 //! ([`crate::app::worker`]) and mapping the result into the plain structs the
 //! views render.
 
@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 use crate::app::game::status::GameStatus;
 use crate::app::worker;
 use crate::utils::error::TuiError;
-use libgaki::ops::config::{Change, GameEntryChange};
+use gaki_app::config::{Change, GameEntryChange};
 
 /// Session health.
 #[derive(Debug, Clone)]
@@ -508,7 +508,7 @@ pub fn market_search_async(
     cell: Arc<Mutex<(u64, MarketSearchState)>>,
 ) {
     let result =
-        in_process(libgaki::ops::market::search(Some(&query), None, 20)).map(|(_, results)| {
+        in_process(gaki_app::market::search(Some(&query), None, 20)).map(|(_, results)| {
             results
                 .into_iter()
                 .map(|r| MarketSearchResult {
@@ -537,7 +537,7 @@ pub fn market_search_async(
 /// publish the outcome into `cell`. Intended to run on a dedicated thread.
 #[cfg(feature = "market")]
 pub fn market_price_async(app_id: u32, name: String, cell: Arc<Mutex<MarketPriceState>>) {
-    let result = in_process(libgaki::ops::market::price(app_id, &name, 1)).map(|p| MarketPrice {
+    let result = in_process(gaki_app::market::price(app_id, &name, 1)).map(|p| MarketPrice {
         market_hash_name: p.market_hash_name,
         lowest_price: p.lowest_price,
         median_price: p.median_price,
@@ -662,7 +662,7 @@ fn in_process<T>(
 pub fn health() -> Result<SessionHealth, TuiError> {
     in_process(async {
         let client = worker::global().session().ensure().await?;
-        let status = libgaki::ops::auth::session_status(Some(&client)).await;
+        let status = gaki_app::auth::session_status(Some(&client)).await;
         Ok(SessionHealth {
             logged_in: status.authenticated,
             account: status.account,
@@ -676,7 +676,7 @@ pub fn health() -> Result<SessionHealth, TuiError> {
 pub fn account() -> Result<Account, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let data = libgaki::ops::library::account(&client).await;
+        let data = gaki_app::library::account(&client).await;
         Ok(Account {
             steam_id: data.steam_id,
             account_name: data.account_name,
@@ -692,25 +692,25 @@ pub fn account() -> Result<Account, TuiError> {
 
 /// What `gaki-cli clean` would delete, with every kind picked; `all_shaders`
 /// adds the installed games' shader caches.
-pub fn clean_scan(all_shaders: bool) -> Result<Vec<libgaki::ops::clean::Item>, TuiError> {
-    let selection = libgaki::ops::clean::Selection {
+pub fn clean_scan(all_shaders: bool) -> Result<Vec<gaki_app::clean::Item>, TuiError> {
+    let selection = gaki_app::clean::Selection {
         kinds: Vec::new(),
         all_shaders,
     };
-    in_process(libgaki::ops::clean::plan(&selection))
+    in_process(gaki_app::clean::plan(&selection))
 }
 
 /// Delete what [`clean_scan`] found.
-pub fn clean_delete(items: &[libgaki::ops::clean::Item]) -> libgaki::ops::clean::Report {
-    libgaki::ops::clean::delete(items)
+pub fn clean_delete(items: &[gaki_app::clean::Item]) -> gaki_app::clean::Report {
+    gaki_app::clean::delete(items)
 }
 
 /// Every `config.toml` key with the text it is set to (`None` when unset),
 /// in the order `gaki-cli config show` lists them.
 pub fn settings_values() -> Result<Vec<(&'static str, Option<String>)>, TuiError> {
-    libgaki::ops::config::KEYS
+    gaki_app::config::KEYS
         .iter()
-        .map(|(key, _)| Ok((*key, local(libgaki::ops::config::get_global_text(key))?)))
+        .map(|(key, _)| Ok((*key, local(gaki_app::config::get_global_text(key))?)))
         .collect()
 }
 
@@ -728,7 +728,7 @@ pub fn settings_set(key: &str, value: Option<&str>) -> Result<(), TuiError> {
         },
         ("proxy", Some(url)) => config_proxy_set(url),
         ("no_proxy", Some(list)) => config_proxy_set_no_proxy(list),
-        _ => local(libgaki::ops::config::set_global(key, value)).map(drop),
+        _ => local(gaki_app::config::set_global(key, value)).map(drop),
     }
 }
 
@@ -761,7 +761,7 @@ pub struct Profiles {
 
 /// Every profile, sorted by name, with the games using it.
 pub fn profiles() -> Result<Profiles, TuiError> {
-    let (dir, infos, errors) = local(libgaki::ops::config::profiles())?;
+    let (dir, infos, errors) = local(gaki_app::config::profiles())?;
     let rows = infos
         .into_iter()
         .map(|info| ProfileRow {
@@ -794,7 +794,7 @@ pub struct CheckFinding {
 /// `config check`: files that didn't load, then errors, then warnings.
 pub fn config_check() -> Result<Vec<CheckFinding>, TuiError> {
     use libgaki::config::Severity;
-    let report = local(libgaki::ops::config::check())?;
+    let report = local(gaki_app::config::check())?;
     let mut findings: Vec<CheckFinding> = report
         .load_errors
         .into_iter()
@@ -810,14 +810,14 @@ pub fn config_check() -> Result<Vec<CheckFinding>, TuiError> {
 }
 
 /// The running `gaki-cli` session daemons (read from the process table).
-pub fn daemons() -> Vec<libgaki::ops::daemon::GakiProcess> {
-    libgaki::ops::daemon::daemons()
+pub fn daemons() -> Vec<gaki_app::daemon::GakiProcess> {
+    gaki_app::daemon::daemons()
 }
 
 /// Stop the daemons `pids` the way `gaki-cli daemon stop` does; returns how
 /// many were signalled.
 pub fn stop_daemons(pids: &[u32]) -> usize {
-    libgaki::ops::daemon::kill_pids(pids)
+    gaki_app::daemon::kill_pids(pids)
 }
 
 /// A copy of a game that another library's copy supersedes.
@@ -874,16 +874,16 @@ pub fn duplicates() -> Result<Vec<DuplicateRow>, TuiError> {
 
 /// The names of the profiles in the profiles directory, sorted.
 pub fn profile_names() -> Result<Vec<String>, TuiError> {
-    let (_, infos, _) = local(libgaki::ops::config::profiles())?;
+    let (_, infos, _) = local(gaki_app::config::profiles())?;
     Ok(infos.into_iter().map(|i| i.profile.name).collect())
 }
 
 /// Create a `proton` profile named `name`.
 pub fn profile_create(name: &str) -> Result<(), TuiError> {
-    local(libgaki::ops::config::create_profile(
+    local(gaki_app::config::create_profile(
         name,
         libgaki::config::Runner::Proton,
-        &libgaki::ops::config::ProfileChange::default(),
+        &gaki_app::config::ProfileChange::default(),
     ))
     .map(drop)
 }
@@ -891,22 +891,22 @@ pub fn profile_create(name: &str) -> Result<(), TuiError> {
 /// Apply `change` to profile `name`.
 pub fn profile_update(
     name: &str,
-    change: &libgaki::ops::config::ProfileChange,
+    change: &gaki_app::config::ProfileChange,
 ) -> Result<(), TuiError> {
-    local(libgaki::ops::config::update_profile(name, change)).map(drop)
+    local(gaki_app::config::update_profile(name, change)).map(drop)
 }
 
 /// Delete profile `name`'s file; refused while games or `default_profile`
 /// name it.
 pub fn profile_delete(name: &str) -> Result<(), TuiError> {
-    local(libgaki::ops::config::delete_profile(name, false)).map(drop)
+    local(gaki_app::config::delete_profile(name, false)).map(drop)
 }
 
 /// Set the friends/chat presence, and announce it right away when logged in.
 pub fn set_presence(online: bool) -> Result<(), TuiError> {
     use libgaki::core::config::ChatPresence;
     in_process(async {
-        libgaki::ops::config::set_presence(if online {
+        gaki_app::config::set_presence(if online {
             ChatPresence::Online
         } else {
             ChatPresence::Offline
@@ -933,8 +933,8 @@ pub struct ProxySettings {
 }
 
 /// Apply a proxy change and return the resulting setting.
-fn update_proxy(change: libgaki::ops::config::ProxyChange) -> Result<ProxySettings, TuiError> {
-    let proxy = in_process(libgaki::ops::config::update_proxy(change))?;
+fn update_proxy(change: gaki_app::config::ProxyChange) -> Result<ProxySettings, TuiError> {
+    let proxy = in_process(gaki_app::config::update_proxy(change))?;
     Ok(ProxySettings {
         url: proxy.url,
         no_proxy: proxy.no_proxy,
@@ -949,7 +949,7 @@ pub fn config_proxy_show() -> Result<ProxySettings, TuiError> {
 /// Set the proxy URL (validated); an empty string reverts to a direct
 /// connection.
 pub fn config_proxy_set(url: &str) -> Result<(), TuiError> {
-    update_proxy(libgaki::ops::config::ProxyChange {
+    update_proxy(gaki_app::config::ProxyChange {
         url: Some(url.to_string()),
         ..Default::default()
     })
@@ -958,7 +958,7 @@ pub fn config_proxy_set(url: &str) -> Result<(), TuiError> {
 
 /// Set the proxy bypass list (`NO_PROXY`).
 pub fn config_proxy_set_no_proxy(list: &str) -> Result<(), TuiError> {
-    update_proxy(libgaki::ops::config::ProxyChange {
+    update_proxy(gaki_app::config::ProxyChange {
         no_proxy: Some(list.to_string()),
         ..Default::default()
     })
@@ -967,7 +967,7 @@ pub fn config_proxy_set_no_proxy(list: &str) -> Result<(), TuiError> {
 
 /// Clear the configured proxy, reverting to a direct connection.
 pub fn config_proxy_clear() -> Result<(), TuiError> {
-    update_proxy(libgaki::ops::config::ProxyChange {
+    update_proxy(gaki_app::config::ProxyChange {
         clear: true,
         ..Default::default()
     })
@@ -985,7 +985,7 @@ pub fn logout() -> Result<(), TuiError> {
             Some(client) if client.is_authenticated() => client,
             _ => libgaki::steam_client::SteamClient::new()?,
         };
-        let result = libgaki::ops::auth::logout(&mut client).await;
+        let result = gaki_app::auth::logout(&mut client).await;
         session.reset().await;
         result.map(drop)
     })
@@ -995,9 +995,9 @@ pub fn logout() -> Result<(), TuiError> {
 #[cfg(feature = "inventory")]
 pub fn wallet() -> Result<Wallet, TuiError> {
     in_process(async {
-        let grant = libgaki::ops::auth::sensitive_grant()?;
+        let grant = gaki_app::auth::sensitive_grant()?;
         let web = web_session().await?;
-        let w = libgaki::ops::market::wallet(&web, grant).await?;
+        let w = gaki_app::market::wallet(&web, grant).await?;
         Ok(Wallet {
             balance_cents: w.balance_cents,
             currency: w.currency,
@@ -1013,7 +1013,7 @@ pub fn wallet() -> Result<Wallet, TuiError> {
 #[cfg(feature = "inventory")]
 async fn web_session() -> anyhow::Result<libgaki::web::web_session::WebSession> {
     let client = worker::global().session().ensure().await?;
-    libgaki::ops::session::web_session(&client).await
+    gaki_app::session::web_session(&client).await
 }
 
 /// Check the installed games for updates: the app ids with one available.
@@ -1023,7 +1023,7 @@ async fn web_session() -> anyhow::Result<libgaki::web::web_session::WebSession> 
 pub fn fetch_updates() -> Result<Vec<u32>, TuiError> {
     in_process(async {
         let mut client = worker::global().session().ensure().await?;
-        let check = libgaki::ops::install::check_updates(&mut client).await?;
+        let check = gaki_app::install::check_updates(&mut client).await?;
         Ok(check.updates.iter().map(|g| g.app_id).collect())
     })
 }
@@ -1033,8 +1033,8 @@ pub fn fetch_library() -> Result<Vec<LibraryGame>, TuiError> {
     use libgaki::core::steam_urls;
     in_process(async {
         let mut client = worker::global().session().ensure().await?;
-        let options = libgaki::ops::library::ListOptions::default();
-        let listing = libgaki::ops::library::list(&mut client, &options).await?;
+        let options = gaki_app::library::ListOptions::default();
+        let listing = gaki_app::library::list(&mut client, &options).await?;
         Ok(listing
             .games
             .into_iter()
@@ -1083,7 +1083,7 @@ pub struct LibraryFolder {
 /// drive/location, with each drive's free space.
 pub fn libraries() -> Result<Vec<LibraryFolder>, TuiError> {
     in_process(async {
-        Ok(libgaki::ops::library::folders()
+        Ok(gaki_app::library::folders()
             .await
             .into_iter()
             .map(|f| LibraryFolder {
@@ -1091,7 +1091,7 @@ pub fn libraries() -> Result<Vec<LibraryFolder>, TuiError> {
                 free_bytes: f.free_bytes,
                 kind: f.kind.label(),
                 active: f.active,
-                setting: libgaki::ops::library::setting_text(&f.path),
+                setting: gaki_app::library::setting_text(&f.path),
             })
             .collect())
     })
@@ -1103,20 +1103,20 @@ pub fn libraries() -> Result<Vec<LibraryFolder>, TuiError> {
 pub fn install_estimate(id: i32) -> Result<u64, TuiError> {
     in_process(async {
         let mut client = worker::global().session().authed().await?;
-        let estimate = libgaki::ops::install::estimate(&mut client, id as u32, None).await?;
+        let estimate = gaki_app::install::estimate(&mut client, id as u32, None).await?;
         Ok(estimate.size.disk_size)
     })
 }
 
 /// Fetch store metadata for a single app.
 pub fn fetch_info(id: i32) -> Result<StoreInfo, TuiError> {
-    use libgaki::ops::info::{InfoRequest, app_info};
+    use gaki_app::info::{InfoRequest, app_info};
     in_process(async {
         let request = InfoRequest {
             app_ids: vec![id as u32],
             extended: false,
             no_cache: false,
-            country: libgaki::ops::info::resolve_country(None)?,
+            country: gaki_app::info::resolve_country(None)?,
         };
         let session = worker::global().session();
         let mut infos = app_info(&request, async || session.authed().await).await?;
@@ -1141,19 +1141,19 @@ pub fn fetch_info(id: i32) -> Result<StoreInfo, TuiError> {
 #[derive(Debug, Clone)]
 pub struct GameInfo {
     pub details: libgaki::steam_client::StoreAppInfo,
-    pub extended: Option<libgaki::ops::info::ExtendedInfo>,
+    pub extended: Option<gaki_app::info::ExtendedInfo>,
     pub dlc_count: usize,
 }
 
 /// A game's full store record, with the extended fields.
 pub fn game_info(id: i32) -> Result<GameInfo, TuiError> {
-    use libgaki::ops::info::{InfoRequest, app_info};
+    use gaki_app::info::{InfoRequest, app_info};
     in_process(async {
         let request = InfoRequest {
             app_ids: vec![id as u32],
             extended: true,
             no_cache: false,
-            country: libgaki::ops::info::resolve_country(None)?,
+            country: gaki_app::info::resolve_country(None)?,
         };
         let session = worker::global().session();
         let info = app_info(&request, async || session.authed().await)
@@ -1188,7 +1188,7 @@ pub fn drm_check(id: i32) -> Result<DrmResult, TuiError> {
     use libgaki::steam_client::EncryptedTicketOutcome;
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let report = libgaki::ops::info::drm_check(&client, id as u32).await;
+        let report = gaki_app::info::drm_check(&client, id as u32).await;
         let ownership = match &report.ownership {
             Ok(len) => CheckLine {
                 ok: true,
@@ -1240,7 +1240,7 @@ pub struct FilesCheck {
 
 #[cfg(feature = "install")]
 pub fn files_check(id: i32) -> Result<FilesCheck, TuiError> {
-    let a = in_process(libgaki::ops::install::availability(id as u32))?;
+    let a = in_process(gaki_app::install::availability(id as u32))?;
     Ok(FilesCheck {
         available: a.available,
         install_path: a.install_path,
@@ -1264,9 +1264,8 @@ pub fn save_artwork(id: i32, dir: std::path::PathBuf) -> Result<Vec<SavedImage>,
     in_process(async move {
         let session = worker::global().session();
         let info =
-            libgaki::ops::info::record_with_media(id as u32, async || session.authed().await)
-                .await?;
-        let saved = libgaki::ops::info::save_artwork(&info, &dir).await?;
+            gaki_app::info::record_with_media(id as u32, async || session.authed().await).await?;
+        let saved = gaki_app::info::save_artwork(&info, &dir).await?;
         Ok(saved
             .into_iter()
             .map(|s| SavedImage {
@@ -1285,7 +1284,7 @@ pub fn save_artwork(id: i32, dir: std::path::PathBuf) -> Result<Vec<SavedImage>,
 pub fn cloud_list(app_id: i32) -> Result<Vec<CloudFile>, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        Ok(libgaki::ops::cloud::files(&client, app_id as u32)
+        Ok(gaki_app::cloud::files(&client, app_id as u32)
             .await?
             .into_iter()
             .map(|f| CloudFile {
@@ -1355,7 +1354,7 @@ pub fn cloud_sync(
     resolve: CloudResolve,
 ) -> Result<CloudSyncResult, TuiError> {
     use libgaki::library::cloud_sync::{ConflictPolicy, SyncDirection};
-    let request = libgaki::ops::cloud::SyncRequest {
+    let request = gaki_app::cloud::SyncRequest {
         app_id: app_id as u32,
         direction: match direction {
             CloudDirection::Both => SyncDirection::Both,
@@ -1371,7 +1370,7 @@ pub fn cloud_sync(
     };
     let report = in_process(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::cloud::sync(&client, &request).await
+        gaki_app::cloud::sync(&client, &request).await
     })?;
     let conflicts = report
         .outcome
@@ -1424,7 +1423,7 @@ fn sync_problem(outcome: &libgaki::library::cloud_sync::SyncOutcome) -> Option<S
 pub fn achievements(app_id: i32) -> Result<Vec<Achievement>, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let list = libgaki::ops::info::achievements(&client, app_id as u32).await?;
+        let list = gaki_app::info::achievements(&client, app_id as u32).await?;
         Ok(list
             .into_iter()
             .map(|a| Achievement {
@@ -1444,8 +1443,7 @@ pub fn achievements(app_id: i32) -> Result<Vec<Achievement>, TuiError> {
 pub fn friends() -> Result<Vec<Friend>, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let friends =
-            libgaki::ops::social::friends(&client, libgaki::ops::social::FRIENDS_WAIT).await?;
+        let friends = gaki_app::social::friends(&client, gaki_app::social::FRIENDS_WAIT).await?;
         Ok(friends
             .into_iter()
             .map(|f| Friend {
@@ -1465,8 +1463,8 @@ pub fn friends() -> Result<Vec<Friend>, TuiError> {
 pub fn friends_search(query: &str) -> Result<FriendLookup, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let steam_id = libgaki::ops::session::resolve_user_ident(&client, query, None).await?;
-        let profile = libgaki::ops::social::profile(&client, steam_id).await?;
+        let steam_id = gaki_app::session::resolve_user_ident(&client, query, None).await?;
+        let profile = gaki_app::social::profile(&client, steam_id).await?;
         Ok(FriendLookup {
             steam_id: profile.steam_id,
             persona_name: profile.persona_name,
@@ -1481,8 +1479,8 @@ pub fn friends_search(query: &str) -> Result<FriendLookup, TuiError> {
 pub fn user_profile(query: &str) -> Result<libgaki::steam_client::UserProfile, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let steam_id = libgaki::ops::session::resolve_user_ident(&client, query, None).await?;
-        libgaki::ops::social::profile(&client, steam_id).await
+        let steam_id = gaki_app::session::resolve_user_ident(&client, query, None).await?;
+        gaki_app::social::profile(&client, steam_id).await
     })
 }
 
@@ -1491,8 +1489,8 @@ pub fn user_profile(query: &str) -> Result<libgaki::steam_client::UserProfile, T
 pub fn friends_add(query: &str) -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let steam_id = libgaki::ops::session::resolve_user_ident(&client, query, None).await?;
-        libgaki::ops::social::add_friend(&client, steam_id).await
+        let steam_id = gaki_app::session::resolve_user_ident(&client, query, None).await?;
+        gaki_app::social::add_friend(&client, steam_id).await
     })
     .map(drop)
 }
@@ -1502,7 +1500,7 @@ pub fn friends_add(query: &str) -> Result<(), TuiError> {
 pub fn friends_remove(steamid: u64) -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::social::remove_friend(&client, steamid).await
+        gaki_app::social::remove_friend(&client, steamid).await
     })
 }
 
@@ -1511,7 +1509,7 @@ pub fn friends_remove(steamid: u64) -> Result<(), TuiError> {
 pub fn chat_history(steamid: u64, count: u32) -> Result<Vec<ChatMessage>, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let messages = libgaki::ops::social::history(&client, steamid, count).await?;
+        let messages = gaki_app::social::history(&client, steamid, count).await?;
         Ok(messages
             .into_iter()
             .map(|m| ChatMessage {
@@ -1529,7 +1527,7 @@ pub fn chat_history(steamid: u64, count: u32) -> Result<Vec<ChatMessage>, TuiErr
 pub fn chat_send(steamid: u64, message: &str) -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::social::send_message(&client, steamid, message.to_string()).await
+        gaki_app::social::send_message(&client, steamid, message.to_string()).await
     })
     .map(drop)
 }
@@ -1538,9 +1536,9 @@ pub fn chat_send(steamid: u64, message: &str) -> Result<(), TuiError> {
 #[cfg(feature = "inventory")]
 pub fn inventory(app_id: i32) -> Result<Vec<InventoryItem>, TuiError> {
     in_process(async {
-        let grant = libgaki::ops::auth::sensitive_grant()?;
+        let grant = gaki_app::auth::sensitive_grant()?;
         let web = web_session().await?;
-        let items = libgaki::ops::market::inventory(&web, app_id as u32, 2, grant).await?;
+        let items = gaki_app::market::inventory(&web, app_id as u32, 2, grant).await?;
         Ok(items
             .into_iter()
             .map(|i| InventoryItem {
@@ -1559,7 +1557,7 @@ pub fn inventory(app_id: i32) -> Result<Vec<InventoryItem>, TuiError> {
 pub fn dlc(app_id: i32) -> Result<Vec<Dlc>, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let list = libgaki::ops::info::dlc_list(&client, app_id as u32).await?;
+        let list = gaki_app::info::dlc_list(&client, app_id as u32).await?;
         Ok(list
             .into_iter()
             .map(|d| Dlc {
@@ -1577,7 +1575,7 @@ pub fn dlc(app_id: i32) -> Result<Vec<Dlc>, TuiError> {
 pub fn depots(app_id: i32) -> Result<Vec<Depot>, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let list = libgaki::ops::info::depots(&client, app_id as u32).await?;
+        let list = gaki_app::info::depots(&client, app_id as u32).await?;
         Ok(list
             .into_iter()
             .map(|d| Depot {
@@ -1598,8 +1596,8 @@ pub fn depot_files(
     app_id: i32,
     depot_id: u32,
     branch: &str,
-) -> Result<libgaki::ops::depot::DepotFiles, TuiError> {
-    use libgaki::ops::depot::{self, ManifestRef};
+) -> Result<gaki_app::depot::DepotFiles, TuiError> {
+    use gaki_app::depot::{self, ManifestRef};
     in_process(async {
         let client = worker::global().session().authed().await?;
         let manifest = ManifestRef::Branch(branch.to_string());
@@ -1617,7 +1615,7 @@ pub fn download_depot_file(
     path: &str,
     out_dir: &std::path::Path,
 ) -> Result<std::path::PathBuf, TuiError> {
-    use libgaki::ops::depot::{self, FileDownload, ManifestRef};
+    use gaki_app::depot::{self, FileDownload, ManifestRef};
     let request = FileDownload {
         app_id: app_id as u32,
         depot_id,
@@ -1637,18 +1635,15 @@ pub fn download_depot_file(
 #[cfg(feature = "store")]
 async fn account_country(client: &libgaki::steam_client::SteamClient) -> String {
     let country = client.get_account_data().await.country;
-    libgaki::ops::store::resolve_country(Some(&country))
-        .unwrap_or_else(|_| libgaki::ops::store::DEFAULT_COUNTRY.to_string())
+    gaki_app::store::resolve_country(Some(&country))
+        .unwrap_or_else(|_| gaki_app::store::DEFAULT_COUNTRY.to_string())
 }
 
 /// A game's price in each of `regions` (country codes; empty means the
 /// account's own country).
 #[cfg(feature = "store")]
-pub fn store_prices(
-    app_id: i32,
-    regions: &[String],
-) -> Result<libgaki::ops::store::Prices, TuiError> {
-    use libgaki::ops::store;
+pub fn store_prices(app_id: i32, regions: &[String]) -> Result<gaki_app::store::Prices, TuiError> {
+    use gaki_app::store;
     in_process(async {
         let client = worker::global().session().authed().await?;
         let mut regions = store::parse_regions(regions)?;
@@ -1664,14 +1659,14 @@ pub fn store_prices(
 pub fn store_players(app_id: i32) -> Result<i32, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::store::players(&client, app_id as u32).await
+        gaki_app::store::players(&client, app_id as u32).await
     })
 }
 
 /// A game's latest announcements.
 #[cfg(feature = "store")]
 pub fn store_news(app_id: i32) -> Result<Vec<libgaki::web::discovery::NewsItem>, TuiError> {
-    in_process(libgaki::ops::store::news(app_id as u32, 10, 600))
+    in_process(gaki_app::store::news(app_id as u32, 10, 600))
 }
 
 /// A game's review summary and its most helpful recent reviews.
@@ -1684,15 +1679,15 @@ pub fn store_reviews(app_id: i32) -> Result<libgaki::web::discovery::ReviewPage,
         count: 10,
         cursor: None,
     };
-    in_process(async move { libgaki::ops::store::reviews(app_id as u32, &query).await })
+    in_process(async move { gaki_app::store::reviews(app_id as u32, &query).await })
 }
 
 /// Your review of a game, if you wrote one.
 #[cfg(feature = "store")]
-pub fn store_my_review(app_id: i32) -> Result<Option<libgaki::ops::store::OwnReview>, TuiError> {
+pub fn store_my_review(app_id: i32) -> Result<Option<gaki_app::store::OwnReview>, TuiError> {
     in_process(async move {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::store::my_review(&client, app_id as u32).await
+        gaki_app::store::my_review(&client, app_id as u32).await
     })
 }
 
@@ -1700,31 +1695,31 @@ pub fn store_my_review(app_id: i32) -> Result<Option<libgaki::ops::store::OwnRev
 #[cfg(feature = "store")]
 pub fn store_write_review(
     app_id: i32,
-    draft: libgaki::ops::store::ReviewDraft,
-) -> Result<libgaki::ops::store::ReviewWritten, TuiError> {
+    draft: gaki_app::store::ReviewDraft,
+) -> Result<gaki_app::store::ReviewWritten, TuiError> {
     in_process(async move {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::store::write_review(&client, app_id as u32, &draft).await
+        gaki_app::store::write_review(&client, app_id as u32, &draft).await
     })
 }
 
 /// Games the store relates to this one, priced for the account's country.
 #[cfg(feature = "store")]
-pub fn store_similar(app_id: i32) -> Result<libgaki::ops::store::Listing, TuiError> {
+pub fn store_similar(app_id: i32) -> Result<gaki_app::store::Listing, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
         let country = account_country(&client).await;
-        libgaki::ops::store::similar(&client, app_id as u32, 15, &country).await
+        gaki_app::store::similar(&client, app_id as u32, 15, &country).await
     })
 }
 
 /// Store search results for `term`, priced for the account's country.
 #[cfg(feature = "store")]
-pub fn store_search(term: &str) -> Result<libgaki::ops::store::Listing, TuiError> {
+pub fn store_search(term: &str) -> Result<gaki_app::store::Listing, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
         let country = account_country(&client).await;
-        libgaki::ops::store::search(&client, term, 25, &country).await
+        gaki_app::store::search(&client, term, 25, &country).await
     })
 }
 
@@ -1732,8 +1727,8 @@ pub fn store_search(term: &str) -> Result<libgaki::ops::store::Listing, TuiError
 #[cfg(feature = "store")]
 pub fn store_deals(
     scope: libgaki::steam_client::DealsScope,
-) -> Result<libgaki::ops::store::Listing, TuiError> {
-    use libgaki::ops::store::{self, DealsQuery};
+) -> Result<gaki_app::store::Listing, TuiError> {
+    use gaki_app::store::{self, DealsQuery};
     in_process(async {
         let client = worker::global().session().authed().await?;
         let country = account_country(&client).await;
@@ -1753,28 +1748,28 @@ pub fn store_events() -> Result<Vec<libgaki::steam_client::StoreEvent>, TuiError
     in_process(async {
         let client = worker::global().session().authed().await?;
         let country = account_country(&client).await;
-        libgaki::ops::store::events(&client, &country).await
+        gaki_app::store::events(&client, &country).await
     })
 }
 
 /// The signed-in account's wishlist (its first 100 items), with store
 /// records.
 #[cfg(feature = "store")]
-pub fn store_wishlist() -> Result<libgaki::ops::store::Wishlist, TuiError> {
+pub fn store_wishlist() -> Result<gaki_app::store::Wishlist, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
         let country = account_country(&client).await;
-        libgaki::ops::store::wishlist(&client, None, 0, 100, &country).await
+        gaki_app::store::wishlist(&client, None, 0, 100, &country).await
     })
 }
 
 /// A friend's wishlist (its first 100 items), with store records.
 #[cfg(feature = "store")]
-pub fn store_wishlist_of(steam_id: u64) -> Result<libgaki::ops::store::Wishlist, TuiError> {
+pub fn store_wishlist_of(steam_id: u64) -> Result<gaki_app::store::Wishlist, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
         let country = account_country(&client).await;
-        libgaki::ops::store::wishlist(&client, Some(steam_id), 0, 100, &country).await
+        gaki_app::store::wishlist(&client, Some(steam_id), 0, 100, &country).await
     })
 }
 
@@ -1784,9 +1779,9 @@ pub fn store_wishlist_set(app_id: u32, add: bool) -> Result<u32, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
         if add {
-            libgaki::ops::store::wishlist_add(&client, app_id).await
+            gaki_app::store::wishlist_add(&client, app_id).await
         } else {
-            libgaki::ops::store::wishlist_remove(&client, app_id).await
+            gaki_app::store::wishlist_remove(&client, app_id).await
         }
     })
 }
@@ -1795,7 +1790,7 @@ pub fn store_wishlist_set(app_id: u32, add: bool) -> Result<u32, TuiError> {
 pub fn launch_options(app_id: i32) -> Result<Vec<LaunchOption>, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let list = libgaki::ops::info::launch_options(&client, app_id as u32).await?;
+        let list = gaki_app::info::launch_options(&client, app_id as u32).await?;
         Ok(list
             .into_iter()
             .map(|o| LaunchOption {
@@ -1818,7 +1813,7 @@ pub fn launch_options(app_id: i32) -> Result<Vec<LaunchOption>, TuiError> {
 pub fn workshop_status(app_id: i32) -> Result<Vec<WorkshopItem>, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let rows = libgaki::ops::workshop::status(&client, app_id as u32).await?;
+        let rows = gaki_app::workshop::status(&client, app_id as u32).await?;
         Ok(rows
             .into_iter()
             .map(|r| WorkshopItem {
@@ -1840,7 +1835,7 @@ pub fn workshop_status(app_id: i32) -> Result<Vec<WorkshopItem>, TuiError> {
 pub fn workshop_install(ids: Vec<u64>, progress: Arc<Mutex<String>>) -> Result<usize, TuiError> {
     in_process(async move {
         let client = worker::global().session().authed().await?;
-        let items = libgaki::ops::workshop::resolve(&client, ids, true).await?;
+        let items = gaki_app::workshop::resolve(&client, ids, true).await?;
         if items.is_empty() {
             anyhow::bail!("no installable Workshop items resolved");
         }
@@ -1852,10 +1847,8 @@ pub fn workshop_install(ids: Vec<u64>, progress: Arc<Mutex<String>>) -> Result<u
                 format!("Installing {}", item.title)
             };
             set_line(&progress, format!("{label}…"));
-            libgaki::ops::workshop::install(&client, item, |rx| {
-                drive_workshop(rx, &progress, &label)
-            })
-            .await?;
+            gaki_app::workshop::install(&client, item, |rx| drive_workshop(rx, &progress, &label))
+                .await?;
         }
         Ok(total)
     })
@@ -1908,9 +1901,9 @@ async fn drive_workshop(
 pub fn workshop_uninstall(ids: Vec<u64>) -> Result<usize, TuiError> {
     in_process(async move {
         let client = worker::global().session().authed().await?;
-        let items = libgaki::ops::workshop::resolve(&client, ids, true).await?;
+        let items = gaki_app::workshop::resolve(&client, ids, true).await?;
         for item in &items {
-            libgaki::ops::workshop::uninstall(&client, item).await?;
+            gaki_app::workshop::uninstall(&client, item).await?;
         }
         Ok(items.len())
     })
@@ -1921,7 +1914,7 @@ pub fn workshop_uninstall(ids: Vec<u64>) -> Result<usize, TuiError> {
 pub fn workshop_post_comment(item_id: u64, text: String) -> Result<u64, TuiError> {
     in_process(async move {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::workshop::post_comment(&client, item_id, &text).await
+        gaki_app::workshop::post_comment(&client, item_id, &text).await
     })
 }
 
@@ -1945,15 +1938,15 @@ pub fn workshop_browse(app_id: i32, search: &str) -> Result<Vec<WorkshopItem>, T
     let search = Some(search.trim().to_string()).filter(|s| !s.is_empty());
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let query = libgaki::ops::workshop::Query {
+        let query = gaki_app::workshop::Query {
             app_id: app_id as u32,
             search,
-            sort: libgaki::ops::workshop::Sort::Trend,
+            sort: gaki_app::workshop::Sort::Trend,
             cursor: "*".to_string(),
             count: 20,
             tags: Vec::new(),
         };
-        let page = libgaki::ops::workshop::browse(&client, &query).await?;
+        let page = gaki_app::workshop::browse(&client, &query).await?;
         Ok(page
             .items
             .into_iter()
@@ -1967,8 +1960,8 @@ pub fn workshop_browse(app_id: i32, search: &str) -> Result<Vec<WorkshopItem>, T
 pub fn workshop_subscribe(item_id: u64) -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        for item in libgaki::ops::workshop::resolve(&client, vec![item_id], true).await? {
-            libgaki::ops::workshop::subscribe(&client, &item).await?;
+        for item in gaki_app::workshop::resolve(&client, vec![item_id], true).await? {
+            gaki_app::workshop::subscribe(&client, &item).await?;
         }
         Ok(())
     })
@@ -1979,8 +1972,8 @@ pub fn workshop_subscribe(item_id: u64) -> Result<(), TuiError> {
 pub fn workshop_unsubscribe(item_id: u64) -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        for item in libgaki::ops::workshop::resolve(&client, vec![item_id], true).await? {
-            libgaki::ops::workshop::unsubscribe(&client, &item).await?;
+        for item in gaki_app::workshop::resolve(&client, vec![item_id], true).await? {
+            gaki_app::workshop::unsubscribe(&client, &item).await?;
         }
         Ok(())
     })
@@ -1991,7 +1984,7 @@ pub fn workshop_unsubscribe(item_id: u64) -> Result<(), TuiError> {
 pub fn workshop_rate(item_id: u64, up: bool) -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::workshop::rate(&client, item_id, up).await
+        gaki_app::workshop::rate(&client, item_id, up).await
     })
 }
 
@@ -2001,7 +1994,7 @@ pub fn workshop_comments(item_id: u64, count: u32) -> Result<Vec<WorkshopComment
     let count = i32::try_from(count).unwrap_or(i32::MAX);
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let comments = libgaki::ops::workshop::comments(&client, item_id, 0, count).await?;
+        let comments = gaki_app::workshop::comments(&client, item_id, 0, count).await?;
         Ok(comments
             .into_iter()
             .map(|c| WorkshopComment {
@@ -2017,9 +2010,9 @@ pub fn workshop_comments(item_id: u64, count: u32) -> Result<Vec<WorkshopComment
 #[cfg(feature = "market")]
 pub fn market_listings() -> Result<Vec<MarketListing>, TuiError> {
     let state = in_process(async {
-        let grant = libgaki::ops::auth::sensitive_grant()?;
+        let grant = gaki_app::auth::sensitive_grant()?;
         let web = web_session().await?;
-        libgaki::ops::market::listings(&web, grant).await
+        gaki_app::market::listings(&web, grant).await
     })?;
     let mut rows = Vec::with_capacity(state.listings.len() + state.buy_orders.len());
     for l in state.listings {
@@ -2046,7 +2039,7 @@ pub fn market_listings() -> Result<Vec<MarketListing>, TuiError> {
 pub fn set_dlc(app_id: i32, enable: bool) -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().ensure().await?;
-        libgaki::ops::info::set_dlc(&client, app_id as u32, enable).await
+        gaki_app::info::set_dlc(&client, app_id as u32, enable).await
     })
     .map(drop)
 }
@@ -2056,7 +2049,7 @@ pub fn set_dlc(app_id: i32, enable: bool) -> Result<(), TuiError> {
 pub fn branches(app_id: i32) -> Result<Vec<Branch>, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let names = libgaki::ops::info::branches(&client, app_id as u32).await?;
+        let names = gaki_app::info::branches(&client, app_id as u32).await?;
         Ok(names
             .into_iter()
             .map(|name| Branch {
@@ -2073,14 +2066,14 @@ pub fn branches(app_id: i32) -> Result<Vec<Branch>, TuiError> {
 pub fn set_branch(app_id: i32, branch: &str) -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::info::set_branch(&client, app_id as u32, branch).await
+        gaki_app::info::set_branch(&client, app_id as u32, branch).await
     })
 }
 
 /// List the Proton/Wine runtimes: every official build, marked installed and
 /// default as they are, then any other runtime found on disk.
 pub fn proton_list() -> Result<Vec<ProtonRuntime>, TuiError> {
-    let listing = in_process(libgaki::ops::proton::listing())?;
+    let listing = in_process(gaki_app::proton::listing())?;
     let is_default = |name: &str| name.eq_ignore_ascii_case(&listing.default);
     let mut protons: Vec<ProtonRuntime> = listing
         .available
@@ -2111,7 +2104,7 @@ pub fn proton_list() -> Result<Vec<ProtonRuntime>, TuiError> {
 
 /// Make `version` the global default Proton/Wine runtime.
 pub fn proton_default(version: &str) -> Result<(), TuiError> {
-    in_process(libgaki::ops::proton::set_default(version)).map(drop)
+    in_process(gaki_app::proton::set_default(version)).map(drop)
 }
 
 /// Install an official Proton build through Steam and make it the default,
@@ -2121,13 +2114,13 @@ pub fn proton_default(version: &str) -> Result<(), TuiError> {
 pub fn proton_install(name: String, status: Arc<Mutex<Option<GameStatus>>>) {
     set_status(&status, "processing...");
     let outcome = worker::global().block_on(async {
-        let package = libgaki::ops::proton::find(&name)?;
+        let package = gaki_app::proton::find(&name)?;
         let client = worker::global().session().authed().await?;
-        let rx = libgaki::ops::proton::start_install(&client, &package).await?;
+        let rx = gaki_app::proton::start_install(&client, &package).await?;
         if !drive_progress(rx, &status, ProgressLabel::Install).await? {
             anyhow::bail!("the install of {} stopped before it finished", package.name);
         }
-        libgaki::ops::proton::set_default(&package.name).await?;
+        gaki_app::proton::set_default(&package.name).await?;
         Ok(())
     });
     finish(&status, outcome, "Installed!");
@@ -2137,16 +2130,16 @@ pub fn proton_install(name: String, status: Arc<Mutex<Option<GameStatus>>>) {
 #[cfg(feature = "install")]
 pub fn proton_uninstall(name: &str) -> Result<(), TuiError> {
     in_process(async {
-        let package = libgaki::ops::proton::find(name)?;
+        let package = gaki_app::proton::find(name)?;
         let client = worker::global().session().authed().await?;
-        libgaki::ops::proton::uninstall(&client, &package).await
+        gaki_app::proton::uninstall(&client, &package).await
     })
     .map(drop)
 }
 
 /// The games gaki launched that are still running (stale records are dropped).
 pub fn running() -> Result<Vec<RunningGame>, TuiError> {
-    Ok(libgaki::ops::launch::running()
+    Ok(gaki_app::launch::running()
         .into_iter()
         .map(|g| RunningGame {
             app_id: g.app_id,
@@ -2158,7 +2151,7 @@ pub fn running() -> Result<Vec<RunningGame>, TuiError> {
 
 /// Stop a running game launched by gaki.
 pub fn stop(app_id: i32) -> Result<(), TuiError> {
-    libgaki::ops::launch::stop(app_id as u32, false)
+    gaki_app::launch::stop(app_id as u32, false)
         .map(|_| ())
         .map_err(|e| TuiError::Problem(format!("{e:#}")))
 }
@@ -2179,18 +2172,15 @@ pub fn login_qr(
     use libgaki::core::models::QrEvent;
     in_process(async {
         let mut client = libgaki::steam_client::SteamClient::new()?;
-        let login = libgaki::ops::auth::login_qr(
-            &mut client,
-            libgaki::ops::auth::QR_DEFAULT_TIMEOUT,
-            |event| {
+        let login =
+            gaki_app::auth::login_qr(&mut client, gaki_app::auth::QR_DEFAULT_TIMEOUT, |event| {
                 if let QrEvent::Challenge(url) = event
                     && !cancelled()
                     && let Ok(mut slot) = qr_cell.lock()
                 {
                     *slot = Some(url.to_string());
                 }
-            },
-        );
+            });
         let watch = async {
             while !cancelled() {
                 tokio::time::sleep(std::time::Duration::from_millis(200)).await;
@@ -2224,7 +2214,7 @@ pub fn login_classic(
     phase: &Arc<Mutex<LoginPhase>>,
     guard_rx: Receiver<String>,
 ) -> Result<(), TuiError> {
-    use libgaki::ops::auth::{LoginStep, PasswordLogin};
+    use gaki_app::auth::{LoginStep, PasswordLogin};
     set_phase(phase, LoginPhase::Connecting);
     let result = in_process(async {
         let mut client = libgaki::steam_client::SteamClient::new()?;
@@ -2233,13 +2223,13 @@ pub fn login_classic(
             password: password.to_string().into(),
             guard_code: None,
             read_code_from_stdin: false,
-            timeout: Some(libgaki::ops::auth::LOGIN_TIMEOUT),
+            timeout: Some(gaki_app::auth::LOGIN_TIMEOUT),
         };
         // The attempt blocks while Steam waits for a Mobile-app approval, so
         // say that up front.
         set_phase(phase, LoginPhase::AwaitingConfirmation);
         loop {
-            match libgaki::ops::auth::login(&mut client, &request).await? {
+            match gaki_app::auth::login(&mut client, &request).await? {
                 LoginStep::LoggedIn => break,
                 LoginStep::CodeRequired(kind) if request.guard_code.is_none() => {
                     set_phase(phase, LoginPhase::GuardCode(kind.as_str().to_string()));
@@ -2329,8 +2319,8 @@ impl Default for InstallControl {
 
 /// Running installs here, then the install backlog (local; no network).
 #[cfg(feature = "install")]
-pub fn install_rows() -> Result<Vec<libgaki::ops::install::InstallRow>, TuiError> {
-    libgaki::ops::install::list().map_err(|e| TuiError::Problem(format!("{e:#}")))
+pub fn install_rows() -> Result<Vec<gaki_app::install::InstallRow>, TuiError> {
+    gaki_app::install::list().map_err(|e| TuiError::Problem(format!("{e:#}")))
 }
 
 /// Write the library to `path` as a library file (`gaki-cli library
@@ -2342,7 +2332,7 @@ pub fn export_library(path: std::path::PathBuf, all: bool) -> Result<usize, TuiE
     use libgaki::library::transfer;
     in_process(async move {
         let mut client = worker::global().session().ensure().await?;
-        let games = libgaki::ops::library::load_library(&mut client).await;
+        let games = gaki_app::library::load_library(&mut client).await;
         let file = transfer::export(&games, all);
         std::fs::write(&path, transfer::to_toml(&file)?)
             .with_context(|| format!("failed writing {}", path.display()))?;
@@ -2360,7 +2350,7 @@ pub fn plan_library_import(
     in_process(async move {
         let file = transfer::read(&path)?;
         let mut client = worker::global().session().ensure().await?;
-        let games = libgaki::ops::library::load_library(&mut client).await;
+        let games = gaki_app::library::load_library(&mut client).await;
         Ok(transfer::plan(&file, &games))
     })
 }
@@ -2371,7 +2361,7 @@ pub fn plan_library_import(
 pub fn queue_library_import(
     entries: Vec<libgaki::library::transfer::LibraryEntry>,
 ) -> Result<Vec<u32>, TuiError> {
-    in_process(async move { libgaki::ops::install::queue_import(&entries, None).await })
+    in_process(async move { gaki_app::install::queue_import(&entries, None).await })
 }
 
 /// too, when that is provably safe. Returns the deleted folder.
@@ -2380,19 +2370,15 @@ pub fn install_forget(
     app_id: u32,
     delete_files: bool,
 ) -> Result<Option<std::path::PathBuf>, TuiError> {
-    libgaki::ops::install::forget(app_id, delete_files)
-        .map_err(|e| TuiError::Problem(format!("{e:#}")))
+    gaki_app::install::forget(app_id, delete_files).map_err(|e| TuiError::Problem(format!("{e:#}")))
 }
 
 /// Stop or pause an install that may not be tracked by this UI: one in
 /// this process, a backlog entry (relabelled), or one another gaki process
 /// runs (refused).
 #[cfg(feature = "install")]
-pub fn install_signal(
-    app_id: u32,
-    pause: bool,
-) -> Result<libgaki::ops::install::Signalled, TuiError> {
-    libgaki::ops::install::signal(app_id, pause).map_err(|e| TuiError::Problem(format!("{e:#}")))
+pub fn install_signal(app_id: u32, pause: bool) -> Result<gaki_app::install::Signalled, TuiError> {
+    gaki_app::install::signal(app_id, pause).map_err(|e| TuiError::Problem(format!("{e:#}")))
 }
 
 /// Stop a running install. The download loop aborts and the partial download
@@ -2412,7 +2398,7 @@ pub fn install_pause(app_id: i32) -> Result<(), TuiError> {
 
 #[cfg(feature = "install")]
 fn signal_install(app_id: i32, pause: bool) -> Result<(), TuiError> {
-    libgaki::ops::install::signal(app_id as u32, pause)
+    gaki_app::install::signal(app_id as u32, pause)
         .map(|_| ())
         .map_err(|e| TuiError::Problem(format!("{e:#}")))
 }
@@ -2445,7 +2431,7 @@ pub fn install(
     control: InstallControl,
     library: Option<String>,
 ) {
-    use libgaki::ops::install::InstallRequest;
+    use gaki_app::install::InstallRequest;
     let request = InstallRequest {
         app_id: id as u32,
         platform: None,
@@ -2477,7 +2463,7 @@ pub fn resume_installs(jobs: Vec<ResumeJob>) {
         if job.control.get() == InstallAction::Stopped {
             continue;
         }
-        match libgaki::ops::install::resume_request(job.app_id as u32, false) {
+        match gaki_app::install::resume_request(job.app_id as u32, false) {
             Ok(Some((request, _entry))) => run_install_request(request, &job.status, &job.control),
             Ok(None) => {}
             Err(e) => finish(&job.status, Err(e), "Installed!"),
@@ -2489,11 +2475,11 @@ pub fn resume_installs(jobs: Vec<ResumeJob>) {
 /// on the user's pause/stop intent.
 #[cfg(feature = "install")]
 fn run_install_request(
-    request: libgaki::ops::install::InstallRequest,
+    request: gaki_app::install::InstallRequest,
     status: &Arc<Mutex<Option<GameStatus>>>,
     control: &InstallControl,
 ) {
-    use libgaki::ops::install::prepare;
+    use gaki_app::install::prepare;
     set_status(status, "processing...");
     let app_id = request.app_id;
     let outcome = worker::global().block_on(async {
@@ -2549,8 +2535,8 @@ async fn drive_progress(
     status: &Arc<Mutex<Option<GameStatus>>>,
     label: ProgressLabel,
 ) -> anyhow::Result<bool> {
+    use gaki_app::progress::{RateTracker, percent_of};
     use libgaki::core::models::DownloadProgressState as State;
-    use libgaki::ops::progress::{RateTracker, percent_of};
     let mut rate = RateTracker::new();
     while let Some(p) = rx.recv().await {
         match p.state {
@@ -2620,7 +2606,7 @@ fn finish(status: &Arc<Mutex<Option<GameStatus>>>, outcome: anyhow::Result<()>, 
 pub fn uninstall(app_id: i32) -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::install::uninstall(&client, app_id as u32, false).await
+        gaki_app::install::uninstall(&client, app_id as u32, false).await
     })
 }
 
@@ -2628,7 +2614,7 @@ pub fn uninstall(app_id: i32) -> Result<(), TuiError> {
 /// `libraryfolders.vdf` on exit.
 #[cfg(feature = "install")]
 fn require_steam_stopped() -> anyhow::Result<()> {
-    libgaki::ops::steam::stop_for_edit(false, || {})
+    gaki_app::steam::stop_for_edit(false, || {})
         .map(|_| ())
         .map_err(|e| {
             if libgaki::core::error::classify(&e).kind
@@ -2650,7 +2636,7 @@ pub fn move_game(app_id: i32, library: &str) -> Result<(), TuiError> {
     in_process(async move {
         require_steam_stopped()?;
         let client = worker::global().session().authed().await?;
-        libgaki::ops::install::move_to(&client, app_id as u32, library, |mut rx| async move {
+        gaki_app::install::move_to(&client, app_id as u32, library, |mut rx| async move {
             use libgaki::core::models::DownloadProgressState as State;
             while let Some(p) = rx.recv().await {
                 match p.state {
@@ -2673,7 +2659,7 @@ pub fn relink(app_id: i32, library: &str) -> Result<(), TuiError> {
     in_process(async move {
         require_steam_stopped()?;
         let client = worker::global().session().authed().await?;
-        libgaki::ops::install::relink(&client, app_id as u32, library).await?;
+        gaki_app::install::relink(&client, app_id as u32, library).await?;
         Ok(())
     })
 }
@@ -2686,7 +2672,7 @@ pub fn import_game(app_id: i32, library: &str) -> Result<(), TuiError> {
     in_process(async move {
         require_steam_stopped()?;
         let client = worker::global().session().authed().await?;
-        libgaki::ops::install::import(&client, app_id as u32, library, None).await?;
+        gaki_app::install::import(&client, app_id as u32, library, None).await?;
         Ok(())
     })
 }
@@ -2699,7 +2685,7 @@ pub fn verify(id: i32, status: Arc<Mutex<Option<GameStatus>>>) {
     set_status(&status, "processing...");
     let outcome = worker::global().block_on(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::install::verify(&client, id as u32, |rx| {
+        gaki_app::install::verify(&client, id as u32, |rx| {
             drive_progress(rx, &status, ProgressLabel::Verify)
         })
         .await
@@ -2715,7 +2701,7 @@ pub fn update(id: i32, status: Arc<Mutex<Option<GameStatus>>>) {
     set_status(&status, "processing...");
     let outcome = worker::global().block_on(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::install::update(&client, id as u32, false, |rx| {
+        gaki_app::install::update(&client, id as u32, false, |rx| {
             drive_progress(rx, &status, ProgressLabel::Update)
         })
         .await?;
@@ -2734,11 +2720,11 @@ async fn precache_after_install(
     app_id: u32,
     status: &Arc<Mutex<Option<GameStatus>>>,
 ) {
-    if !libgaki::ops::shaders::wanted_after_install(app_id) {
+    if !gaki_app::shaders::wanted_after_install(app_id) {
         return;
     }
     set_status(status, "pre-caching shaders...");
-    match libgaki::ops::shaders::precache(client, app_id, Default::default()).await {
+    match gaki_app::shaders::precache(client, app_id, Default::default()).await {
         Ok(report) => tracing::info!(app_id, "{}", report.summary()),
         Err(e) => tracing::warn!(app_id, "shader pre-caching failed: {e:#}"),
     }
@@ -2752,11 +2738,11 @@ pub fn precache_shaders(id: i32, status: Arc<Mutex<Option<GameStatus>>>) {
     set_status(&status, "pre-caching shaders...");
     let outcome = worker::global().block_on(async {
         let client = worker::global().session().authed().await?;
-        let options = libgaki::ops::shaders::Options {
+        let options = gaki_app::shaders::Options {
             replay: true,
             force_replay: true,
         };
-        libgaki::ops::shaders::precache(&client, id as u32, options).await
+        gaki_app::shaders::precache(&client, id as u32, options).await
     });
     match outcome {
         Ok(report) => {
@@ -2913,7 +2899,7 @@ impl LaunchTarget {
 pub fn launch_targets(app_id: i32) -> Result<Vec<LaunchTarget>, TuiError> {
     in_process(async {
         let mut client = worker::global().session().authed().await?;
-        let targets = libgaki::ops::launch::targets(&mut client, app_id as u32, false).await?;
+        let targets = gaki_app::launch::targets(&mut client, app_id as u32, false).await?;
         Ok(targets
             .targets
             .into_iter()
@@ -2936,7 +2922,7 @@ pub fn launch_targets(app_id: i32) -> Result<Vec<LaunchTarget>, TuiError> {
 pub fn manifests(app_id: i32, depot: Option<u32>) -> Result<Vec<DepotManifestInfo>, TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        let list = libgaki::ops::install::manifests(&client, app_id as u32, depot).await?;
+        let list = gaki_app::install::manifests(&client, app_id as u32, depot).await?;
         Ok(list
             .into_iter()
             .map(|m| DepotManifestInfo {
@@ -2954,7 +2940,7 @@ pub fn manifests(app_id: i32, depot: Option<u32>) -> Result<Vec<DepotManifestInf
 /// logon, so per-game polling is cheap).
 #[cfg(feature = "versioning")]
 pub fn available(app_id: i32) -> Result<PinState, TuiError> {
-    let a = in_process(libgaki::ops::install::availability(app_id as u32))?;
+    let a = in_process(gaki_app::install::availability(app_id as u32))?;
     Ok(PinState {
         app_id: app_id as u32,
         available: a.available,
@@ -2973,7 +2959,7 @@ fn manifest_map(map: &std::collections::HashMap<u32, u64>) -> BTreeMap<String, u
 /// Pin a game to its currently-installed manifests, holding gaki's updates.
 #[cfg(feature = "versioning")]
 pub fn pin(app_id: i32) -> Result<PinResult, TuiError> {
-    let manifests = in_process(libgaki::ops::install::pin(app_id as u32))?;
+    let manifests = in_process(gaki_app::install::pin(app_id as u32))?;
     Ok(PinResult {
         app_id: app_id as u32,
         pinned: true,
@@ -2984,7 +2970,7 @@ pub fn pin(app_id: i32) -> Result<PinResult, TuiError> {
 /// Remove a game's version pin. Returns whether it had been pinned.
 #[cfg(feature = "versioning")]
 pub fn unpin(app_id: i32) -> Result<bool, TuiError> {
-    in_process(libgaki::ops::install::unpin(app_id as u32))
+    in_process(gaki_app::install::unpin(app_id as u32))
 }
 
 /// Install specific (usually older) depot manifests and pin them — a
@@ -3003,7 +2989,7 @@ pub fn downgrade(
     status: Arc<Mutex<Option<GameStatus>>>,
 ) {
     set_status(&status, "processing...");
-    let request = libgaki::ops::install::Downgrade {
+    let request = gaki_app::install::Downgrade {
         app_id: app_id as u32,
         manifests: overrides.iter().copied().collect(),
         library: None,
@@ -3013,7 +2999,7 @@ pub fn downgrade(
     };
     let outcome = worker::global().block_on(async {
         let mut client = worker::global().session().authed().await?;
-        libgaki::ops::install::downgrade(&mut client, &request, |rx| {
+        gaki_app::install::downgrade(&mut client, &request, |rx| {
             drive_progress(rx, &status, ProgressLabel::Downgrade)
         })
         .await
@@ -3028,8 +3014,8 @@ fn local<T>(result: anyhow::Result<T>) -> Result<T, TuiError> {
 
 /// A collection as the overlay shows it.
 #[cfg(feature = "collections")]
-fn collection_row(c: libgaki::ops::collections::Summary) -> Collection {
-    use libgaki::ops::collections::Kind;
+fn collection_row(c: gaki_app::collections::Summary) -> Collection {
+    use gaki_app::collections::Kind;
     Collection {
         count: Some(c.count() as u64),
         kind: c.kind.as_str().to_string(),
@@ -3051,44 +3037,44 @@ fn app_ids(ids: &[i32]) -> Result<Vec<u32>, TuiError> {
 /// The local library collections (not deleted).
 #[cfg(feature = "collections")]
 pub fn collections_list() -> Result<Vec<Collection>, TuiError> {
-    let (_, list) = local(libgaki::ops::collections::list())?;
+    let (_, list) = local(gaki_app::collections::list())?;
     Ok(list.into_iter().map(collection_row).collect())
 }
 
 /// One collection by name or id, with its members (none for a dynamic one).
 #[cfg(feature = "collections")]
 pub fn collection_show(name: &str) -> Result<Collection, TuiError> {
-    local(libgaki::ops::collections::show(name)).map(collection_row)
+    local(gaki_app::collections::show(name)).map(collection_row)
 }
 
 /// Create a new static collection.
 #[cfg(feature = "collections")]
 pub fn collection_create(name: &str) -> Result<(), TuiError> {
-    local(libgaki::ops::collections::create(name)).map(drop)
+    local(gaki_app::collections::create(name)).map(drop)
 }
 
 /// Mark a collection for deletion; the next push removes it from Steam.
 #[cfg(feature = "collections")]
 pub fn collection_delete(name: &str) -> Result<(), TuiError> {
-    local(libgaki::ops::collections::delete(name))
+    local(gaki_app::collections::delete(name))
 }
 
 /// Rename a collection.
 #[cfg(feature = "collections")]
 pub fn collection_rename(name: &str, new_name: &str) -> Result<(), TuiError> {
-    local(libgaki::ops::collections::rename(name, new_name))
+    local(gaki_app::collections::rename(name, new_name))
 }
 
 /// Add games to a collection.
 #[cfg(feature = "collections")]
 pub fn collection_add(name: &str, ids: &[i32]) -> Result<(), TuiError> {
-    local(libgaki::ops::collections::add(name, &app_ids(ids)?))
+    local(gaki_app::collections::add(name, &app_ids(ids)?))
 }
 
 /// Remove games from a collection.
 #[cfg(feature = "collections")]
 pub fn collection_remove(name: &str, ids: &[i32]) -> Result<(), TuiError> {
-    local(libgaki::ops::collections::remove(name, &app_ids(ids)?))
+    local(gaki_app::collections::remove(name, &app_ids(ids)?))
 }
 
 /// Download Steam's collections and merge them into the local store.
@@ -3096,7 +3082,7 @@ pub fn collection_remove(name: &str, ids: &[i32]) -> Result<(), TuiError> {
 pub fn collections_pull() -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::collections::pull(&client).await
+        gaki_app::collections::pull(&client).await
     })
     .map(drop)
 }
@@ -3107,7 +3093,7 @@ pub fn collections_pull() -> Result<(), TuiError> {
 pub fn collection_push() -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::collections::push(&client).await
+        gaki_app::collections::push(&client).await
     })
     .map(drop)
 }
@@ -3117,19 +3103,16 @@ pub fn collection_push() -> Result<(), TuiError> {
 pub fn collection_sync() -> Result<(), TuiError> {
     in_process(async {
         let client = worker::global().session().authed().await?;
-        libgaki::ops::collections::sync(&client).await
+        gaki_app::collections::sync(&client).await
     })
     .map(drop)
 }
 
 /// Apply a change to one game's `games.toml` entry and return its settings.
 fn update_game_config(app_id: i32, change: GameEntryChange) -> Result<GameSettings, TuiError> {
-    let (entry, _) = in_process(libgaki::ops::config::update_game_entry(
-        app_id as u32,
-        change,
-    ))?;
+    let (entry, _) = in_process(gaki_app::config::update_game_entry(app_id as u32, change))?;
     let (_, profiles, _) =
-        libgaki::ops::config::profiles().map_err(|e| TuiError::Problem(format!("{e:#}")))?;
+        gaki_app::config::profiles().map_err(|e| TuiError::Problem(format!("{e:#}")))?;
     let game = entry
         .entry
         .unwrap_or_else(|| libgaki::config::Game::new(app_id as u32));
@@ -3244,7 +3227,7 @@ pub fn config_game_set_env(
     update_game_config(
         app_id,
         GameEntryChange {
-            env: libgaki::ops::config::EnvChange::replace(env),
+            env: gaki_app::config::EnvChange::replace(env),
             ..Default::default()
         },
     )
@@ -3268,8 +3251,8 @@ pub fn config_game_set_shader_cache(app_id: i32, cache: Option<&str>) -> Result<
 /// stage (pre-launch update, launch, the build picked) in the status cell.
 /// Intended to be run on a dedicated thread.
 pub fn play_with(id: i32, opts: PlayOpts, status: Arc<Mutex<Option<GameStatus>>>) {
+    use gaki_app::launch::{LaunchEvent, PlayRequest};
     use libgaki::core::models::DepotPlatform;
-    use libgaki::ops::launch::{LaunchEvent, PlayRequest};
     set_status(&status, "launching...");
     let platform = match opts.platform.as_deref() {
         Some("linux") => Some(DepotPlatform::Linux),
@@ -3295,8 +3278,8 @@ pub fn play_with(id: i32, opts: PlayOpts, status: Arc<Mutex<Option<GameStatus>>>
     };
     let outcome = worker::global().block_on(async {
         let mut client = worker::global().session().authed().await?;
-        let game = libgaki::ops::library::find_game(&mut client, id as u32).await?;
-        libgaki::ops::launch::play(&mut client, game, &request, &on_event, |rx| {
+        let game = gaki_app::library::find_game(&mut client, id as u32).await?;
+        gaki_app::launch::play(&mut client, game, &request, &on_event, |rx| {
             drive_progress(rx, &status, ProgressLabel::Update)
         })
         .await

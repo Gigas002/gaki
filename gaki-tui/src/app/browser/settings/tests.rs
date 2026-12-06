@@ -7,7 +7,7 @@ fn spec(key: &str) -> Spec {
 #[test]
 fn every_config_key_has_a_spec_in_order() {
     let keys: Vec<&str> = SPECS.iter().map(|s| s.key).collect();
-    let config: Vec<&str> = libgaki::ops::config::KEYS.iter().map(|(k, _)| *k).collect();
+    let config: Vec<&str> = gaki_app::config::KEYS.iter().map(|(k, _)| *k).collect();
     assert_eq!(keys, config);
 }
 
@@ -137,7 +137,7 @@ fn the_daemons_tab_follows_the_check_tab() {
     assert_eq!(Tab::Clean.step(true), Tab::Settings);
 }
 
-fn clean_item(kind: libgaki::ops::clean::Kind, bytes: u64) -> CleanItem {
+fn clean_item(kind: gaki_app::clean::Kind, bytes: u64) -> CleanItem {
     CleanItem {
         kind,
         // Never deleted here: every answer below is no.
@@ -153,7 +153,7 @@ fn cleaning_asks_first_and_no_cancels() {
     let mut browser = Browser::new(vec![]);
     browser.settings.tab = Tab::Clean;
     browser.settings.clean = Some(CleanTab::with(vec![clean_item(
-        libgaki::ops::clean::Kind::Images,
+        gaki_app::clean::Kind::Images,
         10,
     )]));
     browser.begin_clean();

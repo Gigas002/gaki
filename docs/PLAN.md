@@ -2490,7 +2490,13 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       `libgaki::web::{fetch, protondb}` with 4 tests; `social::{ChatClient, ChatEvent}`
       re-exported. The CLI golden (every `--help`, 71 offline commands, at full and
       default features) is identical.
-- [ ] **10.3** `gaki-app` from `libgaki::ops`; the frontends call it.
+- [x] **10.3** `gaki-app` from `libgaki::ops`; the frontends call it.
+      _Done:_ `libgaki/src/ops/` became `gaki-app/src/` (its `mod.rs` the crate's
+      `lib.rs`); the HTTP `info` did itself (the artwork download, saving new files, the
+      HEAD probes) moved to `libgaki::web::fetch`, so gaki-app names no restricted crate;
+      the chat types come through `libgaki::steam_client`. `SteamClient::play_game` is
+      public (gaki-app's `launch::play` calls it). The `PasswordLogin` redaction check
+      moved with it. CLI golden identical at full and default features.
 - [ ] **10.4** Workspace lints (`missing_docs`, `unsafe_code` denied but at the
       process and environment calls that need it); the public items documented; the two
       inline test modules as sibling `tests.rs`; crate READMEs.

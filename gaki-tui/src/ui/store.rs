@@ -7,7 +7,7 @@ use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Wrap};
 
-use libgaki::ops::store::{Listing, OwnReview, Prices, ReviewDraft};
+use gaki_app::store::{Listing, OwnReview, Prices, ReviewDraft};
 use libgaki::steam_client::unix_to_ymd;
 use libgaki::web::discovery::{NewsItem, ReviewPage};
 

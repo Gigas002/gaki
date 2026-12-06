@@ -779,7 +779,7 @@ pub fn build_game_library(
     // Anything installed but absent from the owned list is not licensed to this
     // account: another account's install (Steam's libraries hold every account's
     // games), or one shared through Steam Family, which only Steam's Family
-    // Groups list can say (`ops::library::merge_family_shared`). A different
+    // Groups list can say (gaki-app's `library::merge_family_shared`). A different
     // `LastOwner` in the appmanifest only means another account installed it.
     for (app_id, info) in installed_info {
         if owned_app_ids.contains(&app_id) {

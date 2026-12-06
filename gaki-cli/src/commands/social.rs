@@ -6,7 +6,7 @@ use crate::output;
 use crate::commands::common::*;
 
 use anyhow::Result;
-use libgaki::ops::social;
+use gaki_app::social;
 
 /// `gaki-cli friends`: list the logged-in user's friends with status and game.
 ///

@@ -1,9 +1,9 @@
 //! Renders the Installs overlay (`X`) into an off-screen `TestBackend`.
 #![cfg(feature = "install")]
 
+use gaki_app::install::{InstallRow, RUNNING_ELSEWHERE};
 use gaki_tui::app::browser::installs::{ForgetConfirm, InstallsView};
 use gaki_tui::ui;
-use libgaki::ops::install::{InstallRow, RUNNING_ELSEWHERE};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 

@@ -59,8 +59,8 @@ fn a_failed_depot_list_says_why() {
 #[cfg(feature = "depot")]
 #[test]
 fn the_file_view_scrolls_to_the_highlight_and_shows_the_prompt() {
+    use gaki_app::depot::{DepotFiles, EntryKind, ManifestFileEntry};
     use gaki_tui::app::browser::depots::files::{FilesInput, FilesView};
-    use libgaki::ops::depot::{DepotFiles, EntryKind, ManifestFileEntry};
 
     let files = (0..50)
         .map(|i| ManifestFileEntry {

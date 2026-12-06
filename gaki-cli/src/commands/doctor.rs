@@ -1,7 +1,7 @@
 //! `doctor` command handler.
 
 use anyhow::Result;
-use libgaki::ops::doctor::{self, Level};
+use gaki_app::doctor::{self, Level};
 
 use crate::output::style;
 

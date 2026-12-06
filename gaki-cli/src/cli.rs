@@ -1417,7 +1417,7 @@ pub(crate) enum ListSort {
 }
 
 #[cfg(feature = "library")]
-impl From<ListSort> for libgaki::ops::library::SortBy {
+impl From<ListSort> for gaki_app::library::SortBy {
     fn from(value: ListSort) -> Self {
         match value {
             ListSort::Name => Self::Name,
@@ -1505,9 +1505,9 @@ pub(crate) enum WorkshopSort {
 }
 
 #[cfg(feature = "workshop")]
-impl From<WorkshopSort> for libgaki::ops::workshop::Sort {
+impl From<WorkshopSort> for gaki_app::workshop::Sort {
     fn from(value: WorkshopSort) -> Self {
-        use libgaki::ops::workshop::Sort;
+        use gaki_app::workshop::Sort;
         match value {
             WorkshopSort::Trend => Sort::Trend,
             WorkshopSort::Popular => Sort::Popular,

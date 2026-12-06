@@ -81,7 +81,7 @@ enum Mark {
 
 #[cfg(feature = "collections")]
 fn load() -> Result<Members, TuiError> {
-    use libgaki::ops::collections::{BuiltIn, builtin_members};
+    use gaki_app::collections::{BuiltIn, builtin_members};
     let read = |which| -> Result<HashSet<i32>, TuiError> {
         let ids = builtin_members(which).map_err(|e| TuiError::Problem(format!("{e:#}")))?;
         Ok(ids
@@ -111,7 +111,7 @@ fn load() -> Result<Members, TuiError> {
 pub fn migrate(config: &mut Config) -> Result<(), TuiError> {
     #[cfg(feature = "collections")]
     if !config.favorite_games.is_empty() || !config.hidden_games.is_empty() {
-        use libgaki::ops::collections::{BuiltIn, add};
+        use gaki_app::collections::{BuiltIn, add};
         let ids = |list: &[i32]| -> Vec<u32> {
             list.iter().filter_map(|&a| u32::try_from(a).ok()).collect()
         };
@@ -149,7 +149,7 @@ mod store {
     use crate::app::steam;
     use crate::config::Config;
     use crate::utils::error::TuiError;
-    use libgaki::ops::collections::BuiltIn;
+    use gaki_app::collections::BuiltIn;
 
     static SYNC_ERROR: Mutex<Option<String>> = Mutex::new(None);
 

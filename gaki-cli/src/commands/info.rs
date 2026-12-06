@@ -3,7 +3,7 @@
 use crate::commands::common::*;
 
 use anyhow::Result;
-use libgaki::ops::info::{self, AppInfo, ExtendedInfo, InfoRequest};
+use gaki_app::info::{self, AppInfo, ExtendedInfo, InfoRequest};
 use libgaki::steam_client::SteamClient;
 use std::path::PathBuf;
 
@@ -70,7 +70,7 @@ pub(crate) async fn cmd_info(
         app_ids,
         extended,
         no_cache,
-        country: libgaki::ops::info::resolve_country(country.as_deref())?,
+        country: gaki_app::info::resolve_country(country.as_deref())?,
     };
     let infos = info::app_info(&request, authed_client).await?;
 
@@ -439,10 +439,7 @@ pub(crate) async fn cmd_image_list(app_id: u32, probe: bool) -> Result<()> {
 pub(crate) async fn cmd_appinfo(app_id: u32) -> Result<()> {
     crate::commands::auth::require_experimental("appinfo").await?;
     let client = authed_client().await?;
-    cli_println!(
-        "{}",
-        libgaki::ops::info::appinfo_debug(&client, app_id).await?
-    );
+    cli_println!("{}", gaki_app::info::appinfo_debug(&client, app_id).await?);
     Ok(())
 }
 

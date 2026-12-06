@@ -475,7 +475,7 @@ fn draw_clean(frame: &mut Frame, area: Rect, view: &SettingsView) {
             theme::good(),
         ))],
         Some(Load::Ready(items)) => {
-            let mut lines: Vec<Line<'static>> = libgaki::ops::clean::totals(items)
+            let mut lines: Vec<Line<'static>> = gaki_app::clean::totals(items)
                 .into_iter()
                 .map(|(kind, (count, bytes))| {
                     Line::from(vec![

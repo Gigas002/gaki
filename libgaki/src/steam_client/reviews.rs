@@ -1,6 +1,6 @@
 //! Your own review of an app: read it and edit it over the CM
 //! (`UserReviews.*`). Steam has no service method that creates a review;
-//! [`crate::ops::store::write_review`] posts a new one through the store's
+//! gaki-app's `store::write_review` posts a new one through the store's
 //! form instead.
 //!
 //! Generated from `proto/service_userreviews.proto` (see `build.rs`); the

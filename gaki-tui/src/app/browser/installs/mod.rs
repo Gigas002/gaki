@@ -15,7 +15,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use libgaki::ops::install::{InstallRow, RUNNING_ELSEWHERE, Signalled};
+use gaki_app::install::{InstallRow, RUNNING_ELSEWHERE, Signalled};
 
 use super::Browser;
 use crate::app::browser::job::Load;

@@ -8,7 +8,7 @@ use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::ListItem;
 
-use libgaki::ops::install::InstallRow;
+use gaki_app::install::InstallRow;
 
 use crate::app::browser::installs::transfer::{PlanLine, TransferTab, entry_label, plan_lines};
 use crate::app::browser::installs::{DuplicatesTab, InstallsTab, InstallsView, RowKind, row_kind};

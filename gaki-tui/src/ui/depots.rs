@@ -129,7 +129,7 @@ pub(crate) fn draw_list(
 mod files {
     use super::*;
     use crate::app::browser::depots::files::{FilesInput, FilesView};
-    use libgaki::ops::depot::EntryKind;
+    use gaki_app::depot::EntryKind;
 
     pub(super) fn draw(frame: &mut Frame, area: Rect, view: &FilesView) {
         let name = if view.depot_name.is_empty() {

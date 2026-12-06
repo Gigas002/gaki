@@ -8,9 +8,9 @@ use crate::commands::common::*;
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
+use gaki_app::auth::{LoginStep, PasswordLogin, StoredSession};
 use libgaki::core::config::experimental_enabled;
 use libgaki::core::models::QrEvent;
-use libgaki::ops::auth::{LoginStep, PasswordLogin, StoredSession};
 use libgaki::steam_client::SteamClient;
 
 /// Refuse an experimental command unless experimental features are enabled.
@@ -33,7 +33,7 @@ pub(crate) async fn require_experimental(what: &str) -> Result<()> {
 
 /// Warn (on stderr) when a session already exists.
 async fn warn_if_already_logged_in() {
-    match libgaki::ops::auth::stored_session().await {
+    match gaki_app::auth::stored_session().await {
         StoredSession::Account(name) => cli_eprintln!(
             "Warning: already logged in as {name} — logging in again replaces that session."
         ),
@@ -117,13 +117,13 @@ async fn password_login_interactive(
         read_code_from_stdin: code,
         timeout: None,
     };
-    match libgaki::ops::auth::login(&mut client, &request).await? {
+    match gaki_app::auth::login(&mut client, &request).await? {
         LoginStep::LoggedIn => {}
         LoginStep::CodeRequired(_) => {
             tracing::info!("Login method awaited: Steam Guard code");
             request.guard_code = Some(prompt_line("Steam Guard code: ")?);
             request.read_code_from_stdin = false;
-            match libgaki::ops::auth::login(&mut client, &request)
+            match gaki_app::auth::login(&mut client, &request)
                 .await
                 .context("login failed after providing Steam Guard code")?
             {
@@ -146,9 +146,9 @@ async fn password_login_interactive(
 #[cfg(feature = "inventory")]
 pub(crate) async fn sensitive_access() -> Result<(
     libgaki::web::web_session::WebSession,
-    libgaki::ops::auth::SensitiveGrant,
+    gaki_app::auth::SensitiveGrant,
 )> {
-    use libgaki::ops::auth::{reauth_needed, sensitive_grant};
+    use gaki_app::auth::{reauth_needed, sensitive_grant};
     if !reauth_needed() {
         let web = web_access().await?;
         return Ok((web, sensitive_grant()?));
@@ -169,9 +169,9 @@ pub(crate) async fn sensitive_access() -> Result<(
         .context("failed reading password")?;
     let client = if password.is_empty() {
         let mut client = SteamClient::new()?;
-        libgaki::ops::auth::login_qr(
+        gaki_app::auth::login_qr(
             &mut client,
-            libgaki::ops::auth::QR_DEFAULT_TIMEOUT,
+            gaki_app::auth::QR_DEFAULT_TIMEOUT,
             render_login_qr,
         )
         .await?;
@@ -180,7 +180,7 @@ pub(crate) async fn sensitive_access() -> Result<(
         password_login_interactive(username, password, None, false).await?
     };
     let grant = sensitive_grant()?;
-    let web = libgaki::ops::session::web_session(&client).await?;
+    let web = gaki_app::session::web_session(&client).await?;
     Ok((web, grant))
 }
 
@@ -189,9 +189,9 @@ pub(crate) async fn sensitive_access() -> Result<(
 pub(crate) async fn cmd_login_qr(timeout: Option<u64>) -> Result<()> {
     let timeout = timeout
         .map(Duration::from_secs)
-        .unwrap_or(libgaki::ops::auth::QR_DEFAULT_TIMEOUT);
+        .unwrap_or(gaki_app::auth::QR_DEFAULT_TIMEOUT);
     let mut client = SteamClient::new()?;
-    libgaki::ops::auth::login_qr(&mut client, timeout, render_login_qr).await?;
+    gaki_app::auth::login_qr(&mut client, timeout, render_login_qr).await?;
     report_login_success();
     Ok(())
 }
@@ -206,7 +206,7 @@ pub(crate) async fn cmd_login_qr(timeout: Option<u64>) -> Result<()> {
 ///
 /// The sign-in page opens in the default browser.
 pub(crate) async fn cmd_login_openid() -> Result<()> {
-    let identity = libgaki::ops::auth::verify_openid(|url| {
+    let identity = gaki_app::auth::verify_openid(|url| {
         cli_eprintln!("\nComplete the sign-in on the official Steam page:\n  {url}\n");
         if libgaki::web::openid::open_in_browser(url) {
             cli_eprintln!("(opened in your default browser)");
@@ -261,7 +261,7 @@ pub(crate) async fn cmd_login_web_token(pasted: Option<String>) -> Result<()> {
         }
     };
 
-    let saved = libgaki::ops::auth::store_web_token(&raw).await?;
+    let saved = gaki_app::auth::store_web_token(&raw).await?;
     let full_session = saved.full_session;
 
     cli_println!("Web token saved.");
@@ -322,7 +322,7 @@ pub(crate) fn report_login_success() {
 }
 
 pub(crate) async fn cmd_logout() -> Result<()> {
-    use libgaki::ops::auth::Revocation;
+    use gaki_app::auth::Revocation;
     // The daemon's live session can revoke without a second logon. Standalone,
     // logout restores only to revoke: a session that can't be restored is
     // still removed. In the daemon, the shared session is dropped afterwards.
@@ -331,7 +331,7 @@ pub(crate) async fn cmd_logout() -> Result<()> {
     } else {
         libgaki::steam_client::SteamClient::new()?
     };
-    let revocation = libgaki::ops::auth::logout(&mut client).await?;
+    let revocation = gaki_app::auth::logout(&mut client).await?;
     match &revocation {
         Revocation::Revoked => cli_println!("Logged out; Steam revoked the refresh token."),
         Revocation::NoToken => cli_println!("Logged out."),
@@ -356,7 +356,7 @@ pub(crate) async fn cmd_login_health() -> Result<()> {
         daemon::session_status().await
     } else {
         let client = restored_client().await?;
-        libgaki::ops::auth::session_status(Some(&client)).await
+        gaki_app::auth::session_status(Some(&client)).await
     };
     report_session_status(&status, via_daemon);
     Ok(())
@@ -377,7 +377,7 @@ pub(crate) async fn cmd_login_reconnect() -> Result<()> {
 }
 
 /// Print a session status for `--health`/`--reconnect`.
-pub(crate) fn report_session_status(status: &libgaki::ops::auth::SessionStatus, via_daemon: bool) {
+pub(crate) fn report_session_status(status: &gaki_app::auth::SessionStatus, via_daemon: bool) {
     cli_println!(
         "Session : {}",
         if status.authenticated {

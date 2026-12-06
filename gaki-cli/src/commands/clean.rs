@@ -1,8 +1,8 @@
 //! `gaki-cli clean`: list gaki's caches and leftovers, then delete them.
 
 use anyhow::Result;
+use gaki_app::clean::{self, Kind, Selection};
 use libgaki::core::utils::human_bytes;
-use libgaki::ops::clean::{self, Kind, Selection};
 
 use crate::commands::common::confirm_write;
 

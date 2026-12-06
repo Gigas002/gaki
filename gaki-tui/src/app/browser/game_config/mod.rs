@@ -87,7 +87,7 @@ pub(crate) fn join_words<S: AsRef<str>>(words: &[S]) -> String {
 pub(crate) fn parse_env(text: &str) -> Result<BTreeMap<String, String>, String> {
     split_words(text)?
         .iter()
-        .map(|w| libgaki::ops::config::parse_env_var(w).map_err(|e| format!("{e:#}")))
+        .map(|w| gaki_app::config::parse_env_var(w).map_err(|e| format!("{e:#}")))
         .collect()
 }
 

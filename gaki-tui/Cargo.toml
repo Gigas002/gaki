@@ -17,20 +17,21 @@ path = "src/main.rs"
 default = ["art", "install", "cloud", "collections"]
 # Game art in the detail pane, drawn in half-blocks (the image decoders)
 art = ["dep:image"]
-install = ["libgaki/install"]
-cloud = ["libgaki/cloud"]
-collections = ["libgaki/collections"]
-versioning = ["install", "libgaki/versioning"]
-depot = ["install", "libgaki/depot"]
-workshop = ["install", "libgaki/workshop"]
-social = ["libgaki/social"]
-inventory = ["libgaki/inventory"]
-market = ["inventory", "libgaki/market"]
-store = ["libgaki/store"]
+install = ["libgaki/install", "gaki-app/install"]
+cloud = ["libgaki/cloud", "gaki-app/cloud"]
+collections = ["libgaki/collections", "gaki-app/collections"]
+versioning = ["install", "libgaki/versioning", "gaki-app/versioning"]
+depot = ["install", "libgaki/depot", "gaki-app/depot"]
+workshop = ["install", "libgaki/workshop", "gaki-app/workshop"]
+social = ["libgaki/social", "gaki-app/social"]
+inventory = ["libgaki/inventory", "gaki-app/inventory"]
+market = ["inventory", "libgaki/market", "gaki-app/market"]
+store = ["libgaki/store", "gaki-app/store"]
 
 [dependencies]
 # A TUI always browses a library, so login and the library are its floor; the
-# rest are forwarded from libgaki one-to-one (see docs/PLAN.md, feature matrix).
+# rest are forwarded from libgaki and gaki-app one-to-one (see docs/PLAN.md, feature matrix).
+gaki-app = { workspace = true, default-features = false, features = ["library"] }
 libgaki = { workspace = true, default-features = false, features = ["library"] }
 anyhow.workspace = true
 clap.workspace = true

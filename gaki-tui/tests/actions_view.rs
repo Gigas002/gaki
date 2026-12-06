@@ -785,8 +785,8 @@ fn every_game_links_to_steam_protondb_steamdb_and_the_proton_tracker() {
     );
 }
 
-fn daemon(pid: u32, config_dir: Option<&str>) -> libgaki::ops::daemon::GakiProcess {
-    libgaki::ops::daemon::GakiProcess {
+fn daemon(pid: u32, config_dir: Option<&str>) -> gaki_app::daemon::GakiProcess {
+    gaki_app::daemon::GakiProcess {
         pid,
         is_daemon: true,
         command: format!("gaki-cli --config-dir {} daemon", config_dir.unwrap_or("-")),
@@ -841,7 +841,7 @@ fn settings_daemons_tab_says_when_none_run() {
 /// before deleting.
 #[test]
 fn clean_tab_lists_kinds_and_asks() {
-    use libgaki::ops::clean::{Item, Kind};
+    use gaki_app::clean::{Item, Kind};
     let item = |kind, bytes| Item {
         kind,
         path: "/nonexistent".into(),

@@ -3,7 +3,7 @@
 //! keeps what it loaded until the overlay closes. Reviews also shows your
 //! own review, and `w` there opens the composer to write or change it.
 
-use libgaki::ops::store::{Listing, OwnReview, Prices, ReviewDraft, ReviewWritten};
+use gaki_app::store::{Listing, OwnReview, Prices, ReviewDraft, ReviewWritten};
 use libgaki::web::discovery::{NewsItem, ReviewPage};
 
 use super::Browser;

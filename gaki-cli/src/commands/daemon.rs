@@ -1,6 +1,6 @@
 //! Session daemon and process admin: `daemon stop|list`, `kill`.
 
-use libgaki::ops::daemon as proc_admin;
+use gaki_app::daemon as proc_admin;
 
 use anyhow::{Result, bail};
 

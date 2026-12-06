@@ -1,10 +1,10 @@
 //! Renders the Store overlay into an off-screen `TestBackend`.
 #![cfg(feature = "store")]
 
+use gaki_app::store::{PriceQuote, Prices};
 use gaki_tui::app::browser::job::Load;
 use gaki_tui::app::browser::store::{Section, StoreView};
 use gaki_tui::ui;
-use libgaki::ops::store::{PriceQuote, Prices};
 use libgaki::web::discovery::{Review, ReviewPage, ReviewSummary};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
