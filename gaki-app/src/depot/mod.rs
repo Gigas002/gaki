@@ -116,9 +116,13 @@ pub fn glob_match(pattern: &str, path: &str) -> bool {
 /// The files of one depot manifest.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct DepotFiles {
+    /// The app.
     pub app_id: u32,
+    /// The depot.
     pub depot_id: u32,
+    /// The manifest listed.
     pub manifest_id: u64,
+    /// Its entries (after the filter).
     pub files: Vec<ManifestFileEntry>,
 }
 
@@ -160,8 +164,11 @@ pub async fn files(
 /// A request to download one depot file.
 #[derive(Debug, Clone)]
 pub struct FileDownload {
+    /// The app.
     pub app_id: u32,
+    /// The depot.
     pub depot_id: u32,
+    /// Which manifest to read the file from.
     pub manifest: ManifestRef,
     /// The file's path inside the depot.
     pub path: String,
@@ -174,8 +181,11 @@ pub struct FileDownload {
 /// A finished download.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct DownloadedFile {
+    /// The manifest the file came from.
     pub manifest_id: u64,
+    /// Where it was saved.
     pub path: PathBuf,
+    /// Its size in bytes.
     pub size: u64,
 }
 

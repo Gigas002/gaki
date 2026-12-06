@@ -13,6 +13,7 @@ const VALUE_FLAGS: &[&str] = &["--log", "--config-dir", "--socket"];
 /// A running `gaki-cli` process other than the current one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GakiProcess {
+    /// Its process ID.
     pub pid: u32,
     /// Whether this is a session daemon (`gaki-cli daemon`) rather than a
     /// thin client or one-off command.

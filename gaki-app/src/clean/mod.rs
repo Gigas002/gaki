@@ -40,6 +40,7 @@ pub enum Kind {
 }
 
 impl Kind {
+    /// Every kind, in the order they are listed.
     pub const ALL: [Kind; 7] = [
         Kind::Images,
         Kind::Info,
@@ -50,6 +51,7 @@ impl Kind {
         Kind::Shaders,
     ];
 
+    /// The kind's name on the command line.
     pub fn as_str(self) -> &'static str {
         match self {
             Kind::Images => "images",
@@ -81,7 +83,9 @@ impl Selection {
 /// One thing to delete.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Item {
+    /// What it is.
     pub kind: Kind,
+    /// Where it is.
     pub path: PathBuf,
     /// The size of the files in it.
     pub bytes: u64,
@@ -96,7 +100,9 @@ pub struct Item {
 /// What [`delete`] did.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct Report {
+    /// What was deleted.
     pub deleted: Vec<Item>,
+    /// The bytes freed.
     pub freed_bytes: u64,
     /// Paths that couldn't be deleted, with why.
     pub failed: Vec<(PathBuf, String)>,
@@ -106,12 +112,17 @@ pub struct Report {
 /// their own.
 #[derive(Debug, Clone)]
 pub struct Layout {
+    /// Cached game images.
     pub images: PathBuf,
     /// `info_cache/` and the store name tables sit here.
     pub data: PathBuf,
+    /// The cached library.
     pub library_cache: PathBuf,
+    /// gaki-tui's cache.
     pub tui_cache: PathBuf,
+    /// The launch logs.
     pub launch_logs: PathBuf,
+    /// The lock files.
     pub locks: PathBuf,
     /// Every directory games' shader caches can be under.
     pub shader_roots: Vec<PathBuf>,

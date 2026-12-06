@@ -13,10 +13,15 @@ use tokio::sync::mpsc::Receiver;
 /// Browse order, mapped to Steam's `EPublishedFileQueryType`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sort {
+    /// Trending.
     Trend,
+    /// Most popular.
     Popular,
+    /// Most recent.
     Recent,
+    /// Recently updated.
     Updated,
+    /// The account's subscriptions.
     Subscriptions,
     /// Text-search relevance.
     Text,
@@ -46,8 +51,11 @@ pub fn kind_name(kind: WorkshopItemKind) -> &'static str {
 /// A Workshop browse query.
 #[derive(Debug, Clone)]
 pub struct Query {
+    /// The game.
     pub app_id: u32,
+    /// Text to search for.
     pub search: Option<String>,
+    /// The order.
     pub sort: Sort,
     /// `"*"` for the first page, else a previous page's `next_cursor`.
     pub cursor: String,
@@ -120,6 +128,7 @@ pub async fn uninstall(client: &SteamClient, item: &WorkshopItem) -> Result<()> 
         .with_context(|| format!("failed to uninstall Workshop item {}", item.id))
 }
 
+/// Subscribe to `item`; Steam then installs it.
 pub async fn subscribe(client: &SteamClient, item: &WorkshopItem) -> Result<()> {
     client
         .subscribe_published_file(item.id, item.app_id)
@@ -127,6 +136,7 @@ pub async fn subscribe(client: &SteamClient, item: &WorkshopItem) -> Result<()> 
         .with_context(|| format!("failed to subscribe to Workshop item {}", item.id))
 }
 
+/// Unsubscribe from `item`.
 pub async fn unsubscribe(client: &SteamClient, item: &WorkshopItem) -> Result<()> {
     client
         .unsubscribe_published_file(item.id, item.app_id)
@@ -137,10 +147,13 @@ pub async fn unsubscribe(client: &SteamClient, item: &WorkshopItem) -> Result<()
 /// An installed or subscribed item.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ItemStatus {
+    /// The item's ID.
     pub id: u64,
     /// Empty when Steam returned no details.
     pub title: String,
+    /// Whether it is installed.
     pub installed: bool,
+    /// Whether the account is subscribed.
     pub subscribed: bool,
     /// Installed, but Steam has newer content.
     pub update_available: bool,

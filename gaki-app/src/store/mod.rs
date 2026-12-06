@@ -38,16 +38,27 @@ const REGION_SPACING: Duration = Duration::from_millis(150);
 /// One region's price for an app.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct PriceQuote {
+    /// The two-letter country code.
     pub country: String,
+    /// Whether the app is sold there.
     pub available: bool,
+    /// Whether it is free.
     pub is_free: bool,
+    /// The price, formatted in the local currency.
     pub price: Option<String>,
+    /// The price in cents.
     pub price_cents: Option<i64>,
+    /// The price before the discount, formatted.
     pub original_price: Option<String>,
+    /// The price before the discount, in cents.
     pub original_price_cents: Option<i64>,
+    /// The discount in percent.
     pub discount_pct: i32,
+    /// When the discount ends, as a Unix time.
     pub discount_end: Option<u64>,
+    /// When the discount ends, as `YYYY-MM-DD`.
     pub discount_end_date: Option<String>,
+    /// The packages and bundles it can be bought in.
     pub purchase_options: Vec<StorePurchaseOption>,
     /// Why the region could not be queried.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -93,7 +104,9 @@ impl PriceQuote {
 /// An app's prices across regions.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Prices {
+    /// The app's name.
     pub name: String,
+    /// One quote per region asked.
     pub regions: Vec<PriceQuote>,
 }
 
@@ -161,6 +174,7 @@ pub struct Listing {
     pub total: i32,
     /// Spelling suggestions (search only).
     pub suggestions: Vec<String>,
+    /// The apps on the page.
     pub records: Vec<StoreAppInfo>,
 }
 
@@ -191,9 +205,13 @@ pub async fn search(
 /// Which deals [`deals`] lists.
 #[derive(Debug, Clone, Copy)]
 pub struct DealsQuery {
+    /// Which deals.
     pub scope: DealsScope,
+    /// The smallest discount, in percent.
     pub min_discount: i32,
+    /// The first result to list.
     pub start: i32,
+    /// How many results to list.
     pub count: i32,
 }
 
@@ -254,6 +272,7 @@ pub async fn reviews(
 /// A page of a wishlist.
 #[derive(Debug, Clone)]
 pub struct Wishlist {
+    /// The wishlist's owner.
     pub steam_id: u64,
     /// Items on the whole wishlist.
     pub total: usize,
@@ -340,7 +359,9 @@ pub async fn my_review(client: &SteamClient, app_id: u32) -> Result<Option<OwnRe
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ReviewWritten {
+    /// A new review.
     Created,
+    /// The account's review was replaced.
     Updated,
 }
 

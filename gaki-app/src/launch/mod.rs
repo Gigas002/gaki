@@ -116,7 +116,9 @@ fn require_installed(game: &LibraryGame) -> Result<()> {
 /// An installed game and the ways it can be launched.
 #[derive(Debug, Clone)]
 pub struct Targets {
+    /// The game.
     pub game: LibraryGame,
+    /// Its launch options, as Steam lists them.
     pub targets: Vec<LaunchTargetChoice>,
 }
 
@@ -188,14 +190,23 @@ pub struct PlayRequest {
 #[derive(Debug)]
 pub enum LaunchEvent<'a> {
     /// An update is being installed before launch.
-    Updating { required: bool },
+    Updating {
+        /// The game can't start without it.
+        required: bool,
+    },
     /// Steam issued no ownership ticket; a DRM-protected game may not start
     /// without Steam integration. Launching anyway.
-    DrmUnverified { error: &'a anyhow::Error },
+    DrmUnverified {
+        /// Why there is no ticket.
+        error: &'a anyhow::Error,
+    },
     /// About to start the game.
     Launching,
     /// The build was picked: under this Proton, or native when `None`.
-    Target { proton: Option<&'a str> },
+    Target {
+        /// The Proton build's name.
+        proton: Option<&'a str>,
+    },
 }
 
 /// Launch an installed game (found with [`crate::library::find_game`])

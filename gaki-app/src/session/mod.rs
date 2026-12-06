@@ -13,8 +13,11 @@ use std::time::Duration;
 /// Why restoring the stored session failed, as recorded by whoever tried.
 #[derive(Debug, Clone)]
 pub struct RestoreFailure {
+    /// What kind of failure it was.
     pub kind: ErrorKind,
+    /// How long Steam asked to wait before trying again.
     pub retry_after: Option<Duration>,
+    /// What went wrong.
     pub reason: String,
 }
 

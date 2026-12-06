@@ -29,6 +29,7 @@ pub enum GuardCode {
 }
 
 impl GuardCode {
+    /// The code's kind as the command line names it: `email` or `device`.
     pub fn as_str(self) -> &'static str {
         match self {
             GuardCode::Email => "email",
@@ -51,6 +52,7 @@ pub enum LoginStep {
 /// Credentials and options for one password-login attempt.
 #[derive(Debug, Clone)]
 pub struct PasswordLogin {
+    /// The account name.
     pub username: String,
     /// Redacted in `Debug`, zeroed on drop.
     pub password: secrecy::SecretString,
@@ -221,7 +223,9 @@ pub async fn stored_session() -> StoredSession {
 pub struct SessionStatus {
     /// A live, logged-in client session exists.
     pub authenticated: bool,
+    /// The signed-in account's name, when known.
     pub account: Option<String>,
+    /// The signed-in account's Steam ID, when known.
     pub steam_id: Option<u64>,
     /// A browser web token is stored, so the web-only commands work even
     /// when `authenticated` is false.
@@ -249,6 +253,7 @@ pub async fn session_status(client: Option<&SteamClient>) -> SessionStatus {
 /// The result of a browser (OpenID) identity check.
 #[derive(Debug, Clone, Copy, serde::Serialize)]
 pub struct OpenIdIdentity {
+    /// The Steam ID Steam vouched for.
     pub steam_id: u64,
     /// Whether it is the stored session's account; `None` with no stored session.
     pub matches_stored_session: Option<bool>,
@@ -275,7 +280,9 @@ pub async fn verify_openid(on_url: impl FnMut(&str)) -> Result<OpenIdIdentity> {
 /// A web token that was stored.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct SavedWebToken {
+    /// The account the token is for.
     pub steam_id: u64,
+    /// The account's name, when known.
     pub account: Option<String>,
     /// Unix expiry; `None` for opaque tokens, whose expiry only Steam knows.
     pub expires_at: Option<u64>,

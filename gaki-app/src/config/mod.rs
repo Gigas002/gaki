@@ -40,9 +40,13 @@ impl<T> Change<T> {
 /// into TOML.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyKind {
+    /// Any text, as a TOML string.
     Text,
+    /// A path, as a TOML string.
     Path,
+    /// `true` or `false`.
     Bool,
+    /// A whole number.
     Integer,
 }
 
@@ -186,11 +190,14 @@ pub fn set_presence(presence: libgaki::core::config::ChatPresence) -> Result<Con
 /// the issues in the ones that did.
 #[derive(Debug, Default)]
 pub struct CheckReport {
+    /// The files that didn't load, with why.
     pub load_errors: Vec<String>,
+    /// The issues in the files that did.
     pub issues: Vec<libgaki::config::Issue>,
 }
 
 impl CheckReport {
+    /// Whether anything is an error rather than a warning.
     pub fn has_errors(&self) -> bool {
         !self.load_errors.is_empty()
             || self
@@ -291,6 +298,7 @@ pub fn leftover_json(config_dir: &std::path::Path) -> Vec<libgaki::config::Issue
 /// One profile, for `profiles list`/`profiles show`.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct ProfileInfo {
+    /// The profile's settings.
     pub profile: libgaki::config::Profile,
     /// The profile's file.
     pub path: PathBuf,
@@ -313,7 +321,9 @@ fn issue_strings<S: serde::Serializer>(
 /// A game by app id and alias.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct GameRef {
+    /// The game's app ID.
     pub app_id: u32,
+    /// Its alias in `games.toml`, if any.
     pub name: Option<String>,
 }
 
@@ -471,14 +481,21 @@ pub async fn clear_all_game_settings() -> Result<usize> {
 pub struct GameEntryChange {
     /// Remove the entry; the other fields are ignored.
     pub reset: bool,
+    /// The game's alias.
     pub name: Change<String>,
+    /// The profile it launches with.
     pub profile: Change<String>,
+    /// The platform build it runs.
     pub platform: Change<Platform>,
+    /// Commands the launch is wrapped in.
     pub wrappers: Change<Vec<String>>,
+    /// How it integrates with Steam.
     pub steam: Change<SteamIntegration>,
     /// Arguments passed to the game; an empty list clears them.
     pub args: Change<Vec<String>>,
+    /// Its environment variables.
     pub env: EnvChange,
+    /// Its shader cache setting.
     pub shader_cache: Change<libgaki::config::ShaderCache>,
 }
 
@@ -486,8 +503,11 @@ pub struct GameEntryChange {
 /// `unset`, then set those in `set`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct EnvChange {
+    /// Drop every variable first.
     pub clear: bool,
+    /// Variables to drop.
     pub unset: Vec<String>,
+    /// Variables to set, with their values.
     pub set: std::collections::BTreeMap<String, String>,
 }
 
@@ -557,6 +577,7 @@ fn list(change: Change<Vec<String>>) -> Option<Option<toml_edit::Value>> {
 /// One game's entry, and the settings it resolves to.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct GameEntry {
+    /// The game's app ID.
     pub app_id: u32,
     /// The `games.toml` entry; `None` when the game has none.
     pub entry: Option<libgaki::config::Game>,
@@ -564,6 +585,7 @@ pub struct GameEntry {
     pub profile: Option<String>,
     /// The resolved platform; `None` runs the installed build.
     pub platform: Option<Platform>,
+    /// How it integrates with Steam.
     pub steam: SteamIntegration,
     /// Every wrapper, the profile's first.
     pub wrappers: Vec<String>,

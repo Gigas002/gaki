@@ -25,6 +25,7 @@ pub struct RateTracker {
 }
 
 impl RateTracker {
+    /// A tracker with no samples yet.
     pub fn new() -> Self {
         Self::default()
     }

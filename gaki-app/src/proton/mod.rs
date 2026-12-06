@@ -18,8 +18,11 @@ use std::sync::{Arc, RwLock};
 /// Installed runtimes, installable official builds, and the global default.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct ProtonListing {
+    /// The global default runtime.
     pub default: String,
+    /// The runtimes installed.
     pub installed: Vec<InstalledProton>,
+    /// The official builds that can be installed.
     pub available: Vec<ProtonPackage>,
 }
 

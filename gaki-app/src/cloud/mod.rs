@@ -11,7 +11,9 @@ use std::path::PathBuf;
 /// A cloud sync to run.
 #[derive(Debug, Clone)]
 pub struct SyncRequest {
+    /// The game.
     pub app_id: u32,
+    /// Which way to copy.
     pub direction: SyncDirection,
     /// [`ConflictPolicy::Detect`] leaves both copies of a diverged save alone.
     pub policy: ConflictPolicy,
@@ -23,9 +25,11 @@ pub struct SyncRequest {
 /// What a sync did, and where.
 #[derive(Debug)]
 pub struct SyncReport {
+    /// Where classic (token-less) files were taken from or put.
     pub remote_root: PathBuf,
     /// The Proton prefix `%Win*%` roots were resolved against.
     pub wine_prefix: PathBuf,
+    /// What was copied, and any conflicts.
     pub outcome: SyncOutcome,
 }
 

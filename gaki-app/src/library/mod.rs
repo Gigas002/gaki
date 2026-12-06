@@ -157,6 +157,7 @@ pub struct ListOptions {
 /// The filtered library, in [`ListOptions::sort`] order.
 #[derive(Debug, Clone, Default)]
 pub struct Listing {
+    /// The games.
     pub games: Vec<LibraryGame>,
     /// Static-collection names per app id.
     pub collections: HashMap<u32, Vec<String>>,
@@ -328,6 +329,7 @@ pub enum LibraryKind {
 }
 
 impl LibraryKind {
+    /// The kind of the library folder at `path`.
     pub fn of(path: &Path) -> Self {
         if Layout::of(path).is_flat() {
             Self::Gaki
@@ -338,6 +340,7 @@ impl LibraryKind {
         }
     }
 
+    /// The kind as listed.
     pub fn label(self) -> &'static str {
         match self {
             Self::Steam => "Steam layout",
@@ -350,9 +353,11 @@ impl LibraryKind {
 /// A library folder that can be installed into.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct LibraryFolder {
+    /// The folder.
     pub path: PathBuf,
     /// Free space on its drive, when known.
     pub free_bytes: Option<u64>,
+    /// Its layout.
     pub kind: LibraryKind,
     /// It's `steam_library`: installs go here unless told otherwise.
     pub active: bool,

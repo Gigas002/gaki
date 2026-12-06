@@ -151,7 +151,9 @@ async fn choose_platform(
 /// The size of an install, estimated without downloading anything.
 #[derive(Debug, Clone)]
 pub struct Estimate {
+    /// The platform build estimated.
     pub platform: DepotPlatform,
+    /// The download and disk sizes.
     pub size: InstallSizeEstimate,
 }
 
@@ -172,6 +174,7 @@ pub async fn estimate(
 /// One install, fresh or resumed from the backlog.
 #[derive(Debug, Clone)]
 pub struct InstallRequest {
+    /// The app to install.
     pub app_id: u32,
     /// `None` picks one with [`auto_select_platform`].
     pub platform: Option<DepotPlatform>,
@@ -191,6 +194,7 @@ pub struct PreparedInstall {
     /// The app is a DLC (it installs into its base game, whose appmanifest a
     /// running Steam would overwrite).
     pub is_dlc: bool,
+    /// The platform build to install.
     pub platform: DepotPlatform,
     /// The platform was picked automatically.
     pub auto_selected: bool,
@@ -473,12 +477,17 @@ fn running_elsewhere(app_id: u32) -> anyhow::Error {
 /// One install, running or in the backlog.
 #[derive(Debug, Clone)]
 pub struct InstallRow {
+    /// The app.
     pub app_id: u32,
+    /// Its name.
     pub name: String,
+    /// The bytes to download in all.
     pub total_bytes: u64,
+    /// The bytes downloaded so far.
     pub downloaded_bytes: u64,
     /// Live status text, or the backlog's reason.
     pub status: String,
+    /// Whether it is downloading now.
     pub is_downloading: bool,
     /// `running`, `running elsewhere` (another gaki process), or the
     /// backlog state.
@@ -710,6 +719,7 @@ pub async fn uninstall(client: &SteamClient, app_id: u32, delete_prefix: bool) -
 /// A game's shader cache on disk.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ShaderCacheUsage {
+    /// The cache's directory.
     pub path: PathBuf,
     /// The size of the files in it.
     pub bytes: u64,
@@ -768,9 +778,13 @@ pub async fn import(
 /// only; needs no Steam session.
 #[derive(Debug, Clone)]
 pub struct Availability {
+    /// Whether the game is installed and can be launched.
     pub available: bool,
+    /// Where it is installed, if it is.
     pub install_path: Option<String>,
+    /// Whether its version is pinned.
     pub pinned: bool,
+    /// The pinned manifest of each depot.
     pub pinned_manifests: HashMap<u32, u64>,
     /// The game's shader cache, if it has one on disk.
     pub shader_cache: Option<ShaderCacheUsage>,
@@ -837,7 +851,9 @@ pub async fn update<Fut: Future<Output = Result<bool>>>(
 pub struct UpdateCheck {
     /// Installed games checked.
     pub installed: usize,
+    /// Games with an update.
     pub updates: Vec<LibraryGame>,
+    /// Games with an update held back by a pin.
     pub pinned: Vec<LibraryGame>,
 }
 
@@ -946,9 +962,11 @@ pub async fn manifests(
 /// A downgrade: install specific depot manifests.
 #[derive(Debug, Clone)]
 pub struct Downgrade {
+    /// The app.
     pub app_id: u32,
     /// Depot → manifest to install.
     pub manifests: HashMap<u32, u64>,
+    /// The Steam library to install into; `None` uses the one it is in.
     pub library: Option<String>,
     /// Branch whose build id is recorded in the appmanifest.
     pub branch: Option<String>,

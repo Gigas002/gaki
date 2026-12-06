@@ -48,6 +48,7 @@ impl fmt::Display for Level {
 pub struct Finding {
     /// Short name of the check, like `proton` or `wrappers`.
     pub check: &'static str,
+    /// How serious it is.
     pub level: Level,
     /// What was found.
     pub message: String,

@@ -47,6 +47,7 @@ pub enum BucketKind {
 }
 
 impl BucketKind {
+    /// Every kind, in the order they are fetched.
     pub const ALL: [BucketKind; 2] = [BucketKind::Pipelines, BucketKind::Video];
 
     /// The GPU and driver descriptions Steam files the bucket under.
@@ -57,6 +58,7 @@ impl BucketKind {
         }
     }
 
+    /// The kind's name as reported.
     pub fn name(self) -> &'static str {
         match self {
             BucketKind::Pipelines => "pipelines",
@@ -77,10 +79,14 @@ pub enum BucketStatus {
     Current,
     /// Fetched now.
     Downloaded {
+        /// Files written.
         files: usize,
+        /// Their size.
         bytes: u64,
     },
+    /// It couldn't be fetched.
     Failed {
+        /// Why.
         error: String,
     },
 }
@@ -88,8 +94,11 @@ pub enum BucketStatus {
 /// One bucket's outcome.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct BucketResult {
+    /// Which bucket.
     pub kind: BucketKind,
+    /// Its current manifest, when Steam offers one.
     pub manifest_id: Option<u64>,
+    /// What happened to it.
     #[serde(flatten)]
     pub status: BucketStatus,
 }
@@ -100,7 +109,9 @@ pub struct BucketResult {
 pub enum Replay {
     /// `fossilize_replay` ran over every pipeline database.
     Compiled {
+        /// Graphics pipelines compiled.
         graphics: u64,
+        /// Compute pipelines compiled.
         compute: u64,
     },
     /// These pipelines were compiled before; nothing changed since.
@@ -111,7 +122,9 @@ pub enum Replay {
     NoReplayer,
     /// Not asked for (download only).
     Skipped,
+    /// The replay failed.
     Failed {
+        /// Why.
         error: String,
     },
 }
@@ -119,10 +132,13 @@ pub enum Replay {
 /// The outcome of [`precache`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Report {
+    /// The game.
     pub app_id: u32,
     /// The game's shader cache.
     pub dir: PathBuf,
+    /// Each bucket's outcome.
     pub buckets: Vec<BucketResult>,
+    /// What the compile step did.
     pub replay: Replay,
 }
 

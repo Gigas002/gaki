@@ -29,13 +29,19 @@ pub struct ProfileChange {
     pub prefix: Change<String>,
     /// `[proton].build`: an official build name or a path.
     pub proton_build: Change<String>,
+    /// How games integrate with Steam.
     pub steam: Change<SteamIntegration>,
+    /// Commands the launch is wrapped in.
     pub wrappers: Change<Vec<String>>,
+    /// Arguments for the runner.
     pub runner_args: Change<Vec<String>>,
+    /// Debug logging for the runner.
     pub debug: Option<bool>,
+    /// Environment variables.
     pub env: EnvChange,
     /// `dll_overrides`, edited like `env` (`winhttp` → `n,b`).
     pub dll_overrides: EnvChange,
+    /// The shader cache setting.
     pub shader_cache: Change<ShaderCache>,
 }
 

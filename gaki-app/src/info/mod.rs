@@ -33,19 +33,28 @@ pub type DlcNames = Vec<(u32, Option<String>)>;
 /// Extra metadata: appinfo fields plus web-sourced system requirements.
 #[derive(Debug, Clone, Default, serde::Serialize)]
 pub struct ExtendedInfo {
+    /// The store's genres.
     pub genres: Vec<String>,
+    /// The store's categories (single-player, controller support, ...).
     pub categories: Vec<String>,
+    /// The Metacritic score.
     pub metacritic: Option<i64>,
+    /// The Metacritic page.
     pub metacritic_url: Option<String>,
+    /// The game's website.
     pub website: Option<String>,
+    /// The minimum system requirements, one line each.
     pub requirements_minimum: Vec<String>,
+    /// The recommended system requirements, one line each.
     pub requirements_recommended: Vec<String>,
 }
 
 /// Everything known about one app.
 #[derive(Debug, Clone)]
 pub struct AppInfo {
+    /// What the store says about it.
     pub details: StoreAppInfo,
+    /// Its DLC.
     pub dlc: DlcNames,
     /// Present when extended data was requested.
     pub extended: Option<ExtendedInfo>,
@@ -54,6 +63,7 @@ pub struct AppInfo {
 /// What [`app_info`] fetches.
 #[derive(Debug, Clone)]
 pub struct InfoRequest {
+    /// The apps to look up.
     pub app_ids: Vec<u32>,
     /// Also fetch [`ExtendedInfo`].
     pub extended: bool,
@@ -261,7 +271,9 @@ pub async fn dlc_store_info(
 /// One DLC of a base game.
 #[derive(Debug, Clone)]
 pub struct DlcEntry {
+    /// The DLC's app ID.
     pub app_id: u32,
+    /// Its store name, if the store has one.
     pub name: Option<String>,
     /// Ownership and local state; `None` when Steam did not report it.
     pub state: Option<DlcState>,
@@ -458,6 +470,7 @@ pub struct Asset {
     /// `header`, `capsule`, `hero`, `background`, `logo`, `screenshot`,
     /// `trailer_thumb` or `trailer`.
     pub kind: &'static str,
+    /// The URL.
     pub url: String,
     /// HTTP status of a HEAD request; `None` when not probed or unreachable.
     pub status: Option<u16>,
@@ -515,6 +528,7 @@ pub const ARTWORK_KINDS: &[&str] = &["header", "capsule", "hero", "background", 
 /// One image [`save_artwork`] tried to save.
 #[derive(Debug)]
 pub struct SavedArtwork {
+    /// Which image (one of [`ARTWORK_KINDS`]).
     pub kind: &'static str,
     /// Where it was written, or why not.
     pub result: Result<PathBuf>,

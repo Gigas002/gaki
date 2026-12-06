@@ -18,6 +18,7 @@ pub enum Kind {
 }
 
 impl Kind {
+    /// The kind of `c`.
     pub fn of(c: &Collection) -> Self {
         if c.is_builtin() {
             Kind::BuiltIn
@@ -28,6 +29,7 @@ impl Kind {
         }
     }
 
+    /// The kind's name as listed.
     pub fn as_str(self) -> &'static str {
         match self {
             Kind::BuiltIn => "built-in",
@@ -40,8 +42,11 @@ impl Kind {
 /// One collection, as listed.
 #[derive(Debug, Clone)]
 pub struct Summary {
+    /// Steam's ID for it.
     pub id: String,
+    /// Its name.
     pub name: String,
+    /// Built-in, dynamic or static.
     pub kind: Kind,
     /// Members; `None` for a dynamic collection.
     pub app_ids: Option<Vec<u32>>,
@@ -99,14 +104,17 @@ pub fn delete(name_or_id: &str) -> Result<()> {
     collections::edit(|s| s.delete(name_or_id))
 }
 
+/// Rename a collection, found by name or ID.
 pub fn rename(name_or_id: &str, new_name: &str) -> Result<()> {
     collections::edit(|s| s.rename(name_or_id, new_name))
 }
 
+/// Add games to a collection, found by name or ID.
 pub fn add(name_or_id: &str, app_ids: &[u32]) -> Result<()> {
     collections::edit(|s| s.add(name_or_id, app_ids))
 }
 
+/// Remove games from a collection, found by name or ID.
 pub fn remove(name_or_id: &str, app_ids: &[u32]) -> Result<()> {
     collections::edit(|s| s.remove(name_or_id, app_ids))
 }
@@ -119,6 +127,7 @@ pub fn local_count() -> Result<usize> {
 /// The store after a pull, push or sync.
 #[derive(Debug, Clone, Copy)]
 pub struct Synced {
+    /// The version of the collections Steam now has.
     pub namespace_version: u64,
     /// Collections now stored locally (a pull counts only live ones).
     pub count: usize,
@@ -154,11 +163,14 @@ pub async fn sync(client: &SteamClient) -> Result<Synced> {
 /// One of Steam's built-in collections.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BuiltIn {
+    /// Favourites.
     Favorite,
+    /// Hidden games.
     Hidden,
 }
 
 impl BuiltIn {
+    /// Steam's ID for the collection.
     pub fn id(self) -> &'static str {
         match self {
             BuiltIn::Favorite => collections::FAVORITE,
