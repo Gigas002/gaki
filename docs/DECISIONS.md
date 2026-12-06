@@ -117,3 +117,13 @@ exactly as it was; `toml` stays in the frontend (CRATES.md). The accessors keep 
 call sites as they were. **Alternatives**: the file's shape in gaki-tui (it would repeat
 every palette and style name), passing the theme down every draw call (no gain while one
 theme is in effect per process).
+
+## 2026-12-06 The TUI's clock in the Browser
+
+**Decision**: the library loop owns the `Clock` (`app::clock`) and hands it to the
+`Browser` (`Browser::set_clock`; the system's by default), which reads it where its
+screens need the time (the installs overlay's refresh); the marquee and the art's idle
+wait take the time from the loop. **Why**: no screen reads the system clock, so tests
+move a `ManualClock` instead of sleeping (ARCHITECTURE.md §7.7), and `Browser::new`
+keeps its one argument for its many callers. **Alternatives**: passing `now` into every
+key handler (most never need it).

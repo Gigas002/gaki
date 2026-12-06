@@ -2505,7 +2505,15 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       (`settings::theme`) and keeps the theme in effect with a style accessor each. A
       scratch golden (61 screens and overlays at 3 sizes, every cell's symbol and style,
       through `ui::draw`) is identical at all three feature levels.
-- [ ] **10.6** The loop over `Events` and `Clock`; no screen reads the clock.
+- [x] **10.6** The loop over `Events` and `Clock`; no screen reads the clock.
+      _Done:_ `app::clock` (`Clock`, `SystemClock`, `ManualClock`); `utils::event::
+      EventSource`, which `Events` implements; `library::run_with` and `chat::run_with`
+      take both. The library keeps the clock and hands it to the `Browser`
+      (`set_clock`); the marquee, the art's idle wait and the installs overlay's
+      once-a-second refresh read it. New tests at the edges: the marquee's step at 749
+      and 750 ms, the art at 199 and 200 ms, the refresh at 999 ms and 1 s. TUI golden
+      identical at all three levels; in a pty (offline, fake home) the binary's output
+      is byte for byte the previous commit's (sign-in screen, arrows, Ctrl+C, exit 0).
 - [ ] **10.7** The screens: state, view model, view; the shared widgets.
 - [ ] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens
       rewrite gaki-tui's) Workspace lints (`missing_docs`, `unsafe_code` denied but at the

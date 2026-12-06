@@ -8,10 +8,15 @@ use crate::app::AppResult;
 use crate::app::browser::Browser;
 use crate::app::terminal::{self, TerminalGuard};
 use crate::ui;
-use crate::utils::event::{Event, Events};
+use crate::utils::event::{Event, EventSource, Events};
 
-/// Run a full-screen chat with one friend until Esc.
+/// Run a full-screen chat with one friend until Esc, on the terminal's input.
 pub fn run(steamid: u64, name: String) -> AppResult {
+    run_with(&Events::new(), steamid, name)
+}
+
+/// Run the chat over `events` (keys and ticks).
+pub fn run_with(events: &dyn EventSource, steamid: u64, name: String) -> AppResult {
     let (_guard, mut terminal) = TerminalGuard::enter(false)?;
     terminal::clear(&mut terminal)?;
 
@@ -20,7 +25,6 @@ pub fn run(steamid: u64, name: String) -> AppResult {
     browser.chat_partner = name;
     browser.refresh_chat();
 
-    let events = Events::new();
     // Re-fetch history every ~3s (12 ticks at the 250ms tick rate) so incoming
     // messages show up without a fetch on every frame.
     let mut ticks: u32 = 0;

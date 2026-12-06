@@ -129,7 +129,8 @@ pub struct InstallsView {
     pub tab: InstallsTab,
     pub duplicates: Option<DuplicatesTab>,
     pub transfer: TransferTab,
-    refreshed: Instant,
+    /// When the list was last read; `None` until the first poll stamps it.
+    refreshed: Option<Instant>,
 }
 
 impl InstallsView {
@@ -143,22 +144,22 @@ impl InstallsView {
             tab: InstallsTab::Queue,
             duplicates: None,
             transfer: TransferTab::default(),
-            refreshed: Instant::now(),
+            refreshed: None,
         }
     }
 
-    fn load() -> Self {
+    fn load(now: Instant) -> Self {
         let mut view = Self::with_rows(Vec::new());
-        view.refresh();
+        view.refresh(now);
         view
     }
 
-    /// Re-read the list, keeping the highlight on the same app if it's
+    /// Re-read the list at `now`, keeping the highlight on the same app if it's
     /// still there.
-    pub fn refresh(&mut self) {
+    pub fn refresh(&mut self, now: Instant) {
         let keep = self.selected_row().map(|r| r.app_id);
         self.set_rows(steam::install_rows().map_err(|e| e.to_string()));
-        self.refreshed = Instant::now();
+        self.refreshed = Some(now);
         if let Some(app_id) = keep
             && let Ok(rows) = &self.rows
             && let Some(i) = rows.iter().position(|r| r.app_id == app_id)
@@ -190,7 +191,7 @@ const ELSEWHERE_HINT: &str = "Another gaki process is running it; stop it there.
 
 impl Browser {
     pub fn open_installs(&mut self) {
-        self.installs = Some(InstallsView::load());
+        self.installs = Some(InstallsView::load(self.clock.now()));
     }
 
     pub fn close_installs(&mut self) {
@@ -405,23 +406,37 @@ impl Browser {
     }
 
     fn refresh_installs(&mut self) {
+        let now = self.clock.now();
         if let Some(view) = &mut self.installs {
-            view.refresh();
+            view.refresh(now);
         }
     }
 
     /// Re-read the list once a second while the overlay is open, for live
     /// progress and for installs other processes start or finish.
     pub fn poll_installs(&mut self) {
+        let now = self.clock.now();
         if let Some(view) = &mut self.installs {
             if let Some(tab) = &mut view.duplicates {
                 tab.scan.poll();
             }
             view.transfer.poll();
-            if view.refreshed.elapsed() >= REFRESH {
-                view.refresh();
+            if refresh_due(&mut view.refreshed, now) {
+                view.refresh(now);
             }
         }
+    }
+}
+
+/// Whether the list read at `refreshed` is due again at `now`: a second after it was
+/// read. A view not read yet is stamped at its first poll, not read then.
+fn refresh_due(refreshed: &mut Option<Instant>, now: Instant) -> bool {
+    match *refreshed {
+        None => {
+            *refreshed = Some(now);
+            false
+        }
+        Some(at) => now.saturating_duration_since(at) >= REFRESH,
     }
 }
 

@@ -1,10 +1,12 @@
 //! The library window's run loop.
 
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::app::artwork::Artwork;
 use crate::app::browser::Browser;
 use crate::app::client::{Client, State};
+use crate::app::clock::{Clock, SystemClock};
 use crate::app::keys::Flow;
 use crate::app::marquee::Marquee;
 use crate::app::steam::LoginPhase;
@@ -12,11 +14,17 @@ use crate::app::terminal::{self, TerminalGuard};
 use crate::app::{App, AppResult, Mode};
 use crate::config::Config;
 use crate::ui;
-use crate::utils::event::{Event, Events};
+use crate::utils::event::{Event, EventSource, Events};
 
 /// How long input must be idle before the art and lazy details load, so
 /// scrolling stays smooth: no image decode or fetch per game scrolled past.
 const ARTWORK_IDLE: Duration = Duration::from_millis(200);
+
+/// Whether input has been idle long enough at `now`, since the last key at
+/// `last_input_at`, for the art and lazy details to load.
+fn settled(last_input_at: Instant, now: Instant) -> bool {
+    now.saturating_duration_since(last_input_at) >= ARTWORK_IDLE
+}
 
 /// Everything the library window's loop works on.
 pub(super) struct Library {
@@ -32,19 +40,26 @@ pub(super) struct Library {
     artwork: Artwork,
     marquee: Marquee,
     last_input_at: Instant,
+    clock: Arc<dyn Clock>,
 }
 
-/// Run the library window until the user quits.
+/// Run the library window until the user quits, on the terminal's input and the
+/// system's clock.
 pub fn run() -> AppResult {
+    run_with(&Events::new(), Arc::new(SystemClock))
+}
+
+/// Run the library window over `events` (keys and ticks) and `clock`.
+pub fn run_with(events: &dyn EventSource, clock: Arc<dyn Clock>) -> AppResult {
     let (_guard, mut terminal) = TerminalGuard::enter(true)?;
     terminal::clear(&mut terminal)?;
     terminal.draw(ui::login::startup)?;
 
-    let mut lib = Library::start()?;
-    let events = Events::new();
+    let mut lib = Library::start(clock)?;
     loop {
         lib.poll_workers();
-        let marquee_tick = lib.marquee.tick(lib.browser.selected_index());
+        let now = lib.clock.now();
+        let marquee_tick = lib.marquee.tick(lib.browser.selected_index(), now);
         terminal.draw(|frame| {
             ui::draw(
                 frame,
@@ -58,7 +73,7 @@ pub fn run() -> AppResult {
 
         if let Event::Input(input) = events.next()? {
             // Art and details hold off until a burst of keys settles.
-            lib.last_input_at = Instant::now();
+            lib.last_input_at = lib.clock.now();
             if lib.handle_key(input)? == Flow::Quit {
                 break;
             }
@@ -86,7 +101,7 @@ pub fn run() -> AppResult {
 impl Library {
     /// Load the config, probe the session, and seed the browser from the
     /// cached library if there is one.
-    fn start() -> AppResult<Self> {
+    fn start(clock: Arc<dyn Clock>) -> AppResult<Self> {
         let mut config = Config::new()?;
         if let Err(e) = crate::app::marks::migrate(&mut config) {
             tracing::warn!(error = %e, "moving favourite and hidden games into Steam's collections");
@@ -97,10 +112,12 @@ impl Library {
         // result decides between the library and the sign-in page.
         client.check_session()?;
         app.mode = Mode::Loading;
-        let (browser, cached) = match client.games() {
+        let (mut browser, cached) = match client.games() {
             Ok(games) => (Browser::new(games), true),
             Err(_) => (Browser::new(Vec::new()), false),
         };
+        browser.set_clock(Arc::clone(&clock));
+        let now = clock.now();
         Ok(Self {
             app,
             config,
@@ -109,10 +126,9 @@ impl Library {
             cached,
             clear_screen: false,
             artwork: Artwork::default(),
-            marquee: Marquee::default(),
-            last_input_at: Instant::now()
-                .checked_sub(Duration::from_secs(1))
-                .unwrap_or_else(Instant::now),
+            marquee: Marquee::new(now),
+            last_input_at: now.checked_sub(Duration::from_secs(1)).unwrap_or(now),
+            clock,
         })
     }
 
@@ -264,7 +280,7 @@ impl Library {
             return;
         }
         let selected = self.browser.selected();
-        let settled = self.last_input_at.elapsed() >= ARTWORK_IDLE;
+        let settled = settled(self.last_input_at, self.clock.now());
         self.artwork.update(selected.as_ref(), settled);
         if settled && let Some(game) = selected.as_ref() {
             game.query_proton();
@@ -272,3 +288,6 @@ impl Library {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

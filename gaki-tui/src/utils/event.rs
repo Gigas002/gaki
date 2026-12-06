@@ -123,6 +123,19 @@ impl Events {
     }
 }
 
+/// Where the run loops get their input and ticks from: the terminal ([`Events`]), or a
+/// script in tests.
+pub trait EventSource {
+    /// Block for the next input or tick event.
+    fn next(&self) -> Result<Event<Key>, mpsc::RecvError>;
+}
+
+impl EventSource for Events {
+    fn next(&self) -> Result<Event<Key>, mpsc::RecvError> {
+        Events::next(self)
+    }
+}
+
 impl Default for Events {
     fn default() -> Self {
         Self::new()

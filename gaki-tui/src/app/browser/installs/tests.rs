@@ -311,3 +311,16 @@ fn a_failed_import_read_says_why_and_keeps_no_plan() {
     assert!(tab.plan.is_none());
     assert_eq!(tab.status, "Import failed: no such file");
 }
+
+#[test]
+fn the_list_is_read_again_a_second_after_the_last_read() {
+    let start = Instant::now();
+    let mut refreshed = None;
+    // The first poll only stamps a view built from rows.
+    assert!(!refresh_due(&mut refreshed, start));
+    assert!(!refresh_due(
+        &mut refreshed,
+        start + Duration::from_millis(999)
+    ));
+    assert!(refresh_due(&mut refreshed, start + Duration::from_secs(1)));
+}

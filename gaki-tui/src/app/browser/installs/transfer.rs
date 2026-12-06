@@ -325,9 +325,10 @@ impl Browser {
                 branched.join(", ")
             ));
         }
+        let now = self.clock.now();
         if let Some(view) = &mut self.installs {
             view.tab = InstallsTab::Queue;
-            view.refresh();
+            view.refresh(now);
             view.status = message;
         }
         Ok(())

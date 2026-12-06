@@ -64,6 +64,7 @@ use std::sync::{Arc, Mutex};
 
 use ratatui::widgets::ListState;
 
+use crate::app::clock::{Clock, SystemClock};
 use crate::app::game::Game;
 use crate::app::game::status::GameStatus;
 use crate::app::steam::{self, Account};
@@ -494,9 +495,16 @@ pub struct Browser {
     pub launch_targets_index: usize,
     /// A transient status line (fetch error, unavailable target).
     pub launch_targets_status: String,
+    /// Where the time comes from ([`Browser::set_clock`]); the system's by default.
+    clock: Arc<dyn Clock>,
 }
 
 impl Browser {
+    /// Read the time from `clock` from now on (the run loop's, or a test's).
+    pub fn set_clock(&mut self, clock: Arc<dyn Clock>) {
+        self.clock = clock;
+    }
+
     pub fn new(items: Vec<Game>) -> Browser {
         let mut browser = Browser {
             items,
@@ -692,6 +700,7 @@ impl Browser {
             launch_targets: Vec::new(),
             launch_targets_index: 0,
             launch_targets_status: String::new(),
+            clock: Arc::new(SystemClock),
         };
         browser.reset_selection();
         browser
