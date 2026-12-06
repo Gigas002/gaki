@@ -1,3 +1,5 @@
+//! The launch summary a pipeline run writes.
+
 use async_trait::async_trait;
 use libgaki::infra::logging::{LaunchResult, LaunchSession, load_launch_summary};
 use libgaki::launch::pipeline::{LaunchError, LaunchErrorKind, LaunchPipeline, PipelineContext};

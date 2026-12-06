@@ -1,6 +1,7 @@
 use crate::launch::pipeline::{LaunchError, PipelineContext, PipelineStage};
 use async_trait::async_trait;
 
+/// The pipeline's last stage; it does nothing yet.
 pub struct FinalizeStage;
 
 #[async_trait]

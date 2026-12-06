@@ -1,3 +1,5 @@
+//! Reading graphics evidence from Wine log lines.
+
 use libgaki::infra::logging::wine_capture::classify_graphics_evidence;
 
 #[test]

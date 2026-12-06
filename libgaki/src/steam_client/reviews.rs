@@ -55,6 +55,7 @@ impl RpcMethod for CUserReviews_Update_Request {
 /// A review to post: new, or replacing your current one.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct ReviewDraft {
+    /// The review's text.
     pub text: String,
     /// Recommended.
     pub voted_up: bool,
@@ -65,6 +66,7 @@ pub struct ReviewDraft {
     pub language: Option<String>,
     /// You got the game for free.
     pub received_compensation: bool,
+    /// Nobody may comment on it.
     pub comments_disabled: bool,
 }
 
@@ -91,19 +93,33 @@ impl ReviewDraft {
 /// Your review of an app.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct OwnReview {
+    /// The review's ID.
     pub id: u64,
+    /// The app reviewed.
     pub app_id: u32,
+    /// The text.
     pub text: String,
+    /// Whether it recommends the game.
     pub voted_up: bool,
+    /// Whether it is public (not friends-only).
     pub is_public: bool,
+    /// Its language, as Steam names it.
     pub language: String,
+    /// The game was received for free.
     pub received_compensation: bool,
+    /// Comments are off.
     pub comments_disabled: bool,
+    /// When it was written (Unix seconds).
     pub created: u64,
+    /// When it was last changed (Unix seconds).
     pub updated: u64,
+    /// Votes that found it helpful.
     pub votes_up: u32,
+    /// Votes that found it unhelpful.
     pub votes_down: u32,
+    /// Votes that found it funny.
     pub votes_funny: u32,
+    /// Its comments.
     pub comments: u32,
 }
 

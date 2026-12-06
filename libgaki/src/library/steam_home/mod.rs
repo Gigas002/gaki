@@ -92,20 +92,49 @@ struct Dirs {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Step {
     /// Creates a folder (and its parents), private when `private`.
-    MakeDir { path: PathBuf, private: bool },
+    MakeDir {
+        /// The folder.
+        path: PathBuf,
+        /// Only the owner may enter it.
+        private: bool,
+    },
     /// Renames, or copies and deletes across filesystems.
-    Move { from: PathBuf, to: PathBuf },
+    Move {
+        /// What moves.
+        from: PathBuf,
+        /// Where to.
+        to: PathBuf,
+    },
     /// Puts a symlink at `path` to `target`, replacing a symlink there.
-    Link { path: PathBuf, target: PathBuf },
+    Link {
+        /// Where the link goes.
+        path: PathBuf,
+        /// What it points to.
+        target: PathBuf,
+    },
     /// Removes the symlink at `path`.
-    Unlink { path: PathBuf },
+    Unlink {
+        /// The link.
+        path: PathBuf,
+    },
     /// Removes the folder if it's empty, else leaves it.
-    RemoveEmpty { path: PathBuf },
+    RemoveEmpty {
+        /// The folder.
+        path: PathBuf,
+    },
     /// Swaps the folder `with` in for the symlink `path` in one rename, and
     /// removes the symlink.
-    Replace { path: PathBuf, with: PathBuf },
+    Replace {
+        /// The link.
+        path: PathBuf,
+        /// The folder.
+        with: PathBuf,
+    },
     /// Takes from the folder the permissions Steam's folder doesn't give.
-    Private { path: PathBuf },
+    Private {
+        /// The folder.
+        path: PathBuf,
+    },
 }
 
 impl fmt::Display for Step {
@@ -129,10 +158,12 @@ impl fmt::Display for Step {
 /// What a run changes, in order.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Plan {
+    /// The changes.
     pub steps: Vec<Step>,
 }
 
 impl Plan {
+    /// Whether nothing changes.
     pub fn is_empty(&self) -> bool {
         self.steps.is_empty()
     }
@@ -171,6 +202,7 @@ pub enum Placed {
 }
 
 impl Place {
+    /// Where the place is now.
     pub fn placed(&self) -> Placed {
         let Ok(meta) = fs::symlink_metadata(&self.path) else {
             return Placed::Missing;

@@ -1,6 +1,9 @@
+/// A launch's `events.toml`.
 pub mod event_log;
 pub mod relay;
+/// A launch's log directory and the reports written to it.
 pub mod session;
+/// Reading a game's Wine log: start-up steps and graphics evidence.
 pub mod wine_capture;
 
 pub use event_log::*;

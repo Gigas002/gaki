@@ -5,7 +5,9 @@ pub const TAGS_GENERATED_AT: &str = "2026-09-11";
 
 /// One store tag.
 pub struct TagDef {
+    /// The tag's ID.
     pub id: u32,
+    /// Its English name.
     pub name: &'static str,
 }
 

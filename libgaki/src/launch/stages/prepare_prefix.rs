@@ -1,6 +1,7 @@
 use crate::launch::pipeline::{LaunchError, LaunchErrorKind, PipelineContext, PipelineStage};
 use async_trait::async_trait;
 
+/// The stage that has the runner prepare the Wine prefix.
 pub struct PreparePrefixStage;
 
 #[async_trait]

@@ -13,11 +13,16 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
+/// A file in an app's Steam Cloud.
 #[derive(Debug, Clone)]
 pub struct CloudFileEntry {
+    /// Its name, with any Auto-Cloud root token.
     pub filename: String,
+    /// When it was written (Unix seconds).
     pub timestamp: u64,
+    /// Its size in bytes.
     pub size: u64,
+    /// Its SHA-1, when Steam gives it.
     pub sha_hash: Option<String>,
 }
 
@@ -39,8 +44,11 @@ pub enum ConflictPolicy {
 /// regardless of direction; only the non-conflicting transfers are filtered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SyncDirection {
+    /// Cloud to disk only.
     Down,
+    /// Disk to cloud only.
     Up,
+    /// Both ways.
     Both,
 }
 
@@ -50,13 +58,21 @@ pub enum SyncDirection {
 /// choice.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct SyncConflict {
+    /// The file's cloud name.
     pub filename: String,
+    /// Its local path.
     pub local_path: String,
+    /// The local copy's SHA-1.
     pub local_hash: String,
+    /// The local copy's size.
     pub local_size: u64,
+    /// The local copy's time (Unix seconds).
     pub local_timestamp: u64,
+    /// The cloud copy's SHA-1.
     pub cloud_hash: String,
+    /// The cloud copy's size.
     pub cloud_size: u64,
+    /// The cloud copy's time (Unix seconds).
     pub cloud_timestamp: u64,
 }
 
@@ -68,9 +84,11 @@ pub struct SyncConflict {
 /// "sync worked, my saves are gone".
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct SyncSkip {
+    /// The file's cloud name.
     pub filename: String,
     /// The root token that failed to resolve, when the name carried one.
     pub root_token: Option<String>,
+    /// Why it was skipped.
     pub reason: String,
 }
 
@@ -80,31 +98,41 @@ pub struct SyncSkip {
 /// game finds some files and starts as though the save were intact.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct SyncFailure {
+    /// The file's cloud name.
     pub filename: String,
     /// Which way the transfer was going: `"down"` or `"up"`.
     pub direction: String,
+    /// What went wrong.
     pub error: String,
 }
 
 /// Result of a [`CloudClient::sync`] run: what moved and what couldn't be resolved.
 #[derive(Debug, Default, Clone, serde::Serialize)]
 pub struct SyncOutcome {
+    /// Files copied from the cloud.
     pub downloaded: Vec<String>,
+    /// Files copied to the cloud.
     pub uploaded: Vec<String>,
+    /// Files changed on both sides, left alone.
     pub conflicts: Vec<SyncConflict>,
+    /// Files that couldn't be placed on disk.
     pub skipped: Vec<SyncSkip>,
+    /// Files whose transfer failed.
     pub failed: Vec<SyncFailure>,
 }
 
 impl SyncOutcome {
+    /// Whether any file changed on both sides.
     pub fn has_conflicts(&self) -> bool {
         !self.conflicts.is_empty()
     }
 
+    /// Whether any file was skipped.
     pub fn has_skips(&self) -> bool {
         !self.skipped.is_empty()
     }
 
+    /// Whether any transfer failed.
     pub fn has_failures(&self) -> bool {
         !self.failed.is_empty()
     }
@@ -211,9 +239,13 @@ fn hash_eq(a: &str, b: &str) -> bool {
 /// their first upload.
 #[derive(Debug, Clone)]
 pub struct UfsSaveSpec {
+    /// The root token (`WinMyDocuments`, `GameInstall`, ...).
     pub root: String,
+    /// The path under the root.
     pub path: String,
+    /// The file name pattern.
     pub pattern: String,
+    /// Whether subdirectories count.
     pub recursive: bool,
 }
 
@@ -237,6 +269,8 @@ pub struct CloudPathResolver {
 }
 
 impl CloudPathResolver {
+    /// A resolver for classic files under `remote_root` and `GameInstall` files under
+    /// `install_dir`, without a Wine prefix.
     pub fn new(remote_root: PathBuf, install_dir: Option<PathBuf>) -> Self {
         Self {
             remote_root,
@@ -522,6 +556,7 @@ fn set_file_mtime_secs(path: &Path, secs: u64) {
     }
 }
 
+/// Steam Cloud for the signed-in account: list, download and upload save files.
 pub struct CloudClient {
     connection: Connection,
     steam_id: u64,
@@ -529,6 +564,7 @@ pub struct CloudClient {
 }
 
 impl CloudClient {
+    /// A client over a signed-in `connection`.
     pub fn new(connection: Connection) -> Self {
         let steam_id = u64::from(connection.steam_id());
         gaki_steam_vent::install_crypto_provider();
@@ -539,10 +575,12 @@ impl CloudClient {
         }
     }
 
+    /// The account's Steam ID.
     pub fn steam_id(&self) -> u64 {
         self.steam_id
     }
 
+    /// The files in `appid`'s cloud.
     pub async fn get_file_list(&self, appid: u32) -> Result<Vec<CloudFileEntry>> {
         let request = CCloud_EnumerateUserFiles_Request {
             appid: Some(appid),
@@ -1091,6 +1129,8 @@ fn build_header_map<'a>(headers: impl Iterator<Item = (&'a str, &'a str)>) -> Re
     Ok(map)
 }
 
+/// Where Steam keeps `appid`'s cloud files for `steam_id`:
+/// `~/.local/share/Steam/userdata/<account id>/<appid>`.
 pub fn default_cloud_root(steam_id: u64, appid: u32) -> Result<PathBuf> {
     let home = crate::core::config::home_dir()?;
     let account_id = steam_id as u32;

@@ -17,6 +17,7 @@ use toml_edit::{ArrayOfTables, DocumentMut, Item, Table, Value};
 /// One TOML file, open for editing.
 pub struct TomlFile {
     path: PathBuf,
+    /// The document, edited in place; [`TomlFile::save`] writes it.
     pub doc: DocumentMut,
 }
 
@@ -37,6 +38,7 @@ impl TomlFile {
         })
     }
 
+    /// The file's path.
     pub fn path(&self) -> &Path {
         &self.path
     }

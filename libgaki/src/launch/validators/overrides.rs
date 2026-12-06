@@ -2,6 +2,7 @@ use crate::launch::pipeline::PipelineContext;
 use crate::launch::validators::LaunchValidator;
 use std::collections::HashMap;
 
+/// Warns about conflicting DLL overrides.
 pub struct OverrideConflictValidator;
 
 impl LaunchValidator for OverrideConflictValidator {

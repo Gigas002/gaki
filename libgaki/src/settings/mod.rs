@@ -31,6 +31,7 @@ use crate::config::{
 pub struct Overrides {
     /// Profile to run with, instead of the game's or the default.
     pub profile: Option<String>,
+    /// The build to run, instead of the game's or the default.
     pub platform: Option<Platform>,
     /// Proton build (a Steam build name or a path), overriding the profile's.
     /// Implies the Windows build.
@@ -64,17 +65,21 @@ impl ProtonBuild {
 /// The Proton half of a launch: present only when the profile runs Proton.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProtonSettings {
+    /// The Proton build.
     pub build: ProtonBuild,
     /// The shared prefix, `~` expanded. `None` is the game's own Steam
     /// `compatdata/<app id>`.
     pub prefix: Option<PathBuf>,
+    /// DLL overrides, by DLL.
     pub dll_overrides: BTreeMap<String, String>,
+    /// How anti-cheat runtimes are handled.
     pub anticheat: Anticheat,
 }
 
 /// Everything one launch of one game needs from the configuration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LaunchSettings {
+    /// The game.
     pub app_id: u32,
     /// The profile used, by name.
     pub profile: Option<String>,
@@ -86,15 +91,19 @@ pub struct LaunchSettings {
     /// The `slr` profile the native game runs in, through
     /// `sruman execute -p <profile>`.
     pub sruman: Option<String>,
+    /// Arguments for the runner.
     pub runner_args: Vec<String>,
     /// Outermost first: the profile's, then the game's.
     pub wrappers: Vec<String>,
+    /// Debug logging for the runner.
     pub debug: bool,
     /// The profile's variables, then the game's on top.
     pub env: BTreeMap<String, String>,
     /// Arguments passed to the game.
     pub args: Vec<String>,
+    /// Sync Steam Cloud saves around the launch.
     pub cloud_sync: bool,
+    /// How the game integrates with Steam.
     pub steam: SteamIntegration,
     /// Where the game's shader caches go.
     pub shader_cache: ShaderCachePlace,
@@ -125,18 +134,30 @@ impl ShaderCachePlace {
 /// Why a game's settings can't be resolved.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum SettingsError {
+    /// The profile named doesn't exist.
     #[error("profile `{0}` doesn't exist")]
     UnknownProfile(String),
+    /// The profile's runner isn't one gaki supports.
     #[error("profile `{profile}` uses runner `{runner}`, which gaki doesn't support")]
-    UnsupportedRunner { profile: String, runner: Runner },
+    UnsupportedRunner {
+        /// The profile.
+        profile: String,
+        /// Its runner.
+        runner: Runner,
+    },
     #[error(
         "profile `{profile}` runs the {runner_platform} build, but the {platform} build was asked for"
     )]
+    /// The profile runs one platform's build, and the other was asked for.
     PlatformConflict {
+        /// The profile.
         profile: String,
+        /// The build it runs.
         runner_platform: Platform,
+        /// The build asked for.
         platform: Platform,
     },
+    /// A Proton build was given for the Linux build.
     #[error("a Proton build was given, but the {0} build was asked for")]
     ProtonOnLinux(Platform),
 }

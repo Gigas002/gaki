@@ -57,6 +57,7 @@ pub struct Shared {
 /// Which prefix a game should have.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Want {
+    /// The shared prefix described.
     Shared(Shared),
     /// Its own `compatdata/<app id>`: a shared one is unlinked, and a prefix
     /// moved aside comes back.
@@ -66,7 +67,9 @@ pub enum Want {
 /// An installed game Steam runs through Proton.
 #[derive(Debug, Clone)]
 pub struct Game {
+    /// The app ID.
     pub app_id: u32,
+    /// The game's name.
     pub name: String,
     /// `<library>/steamapps/compatdata/<app id>`.
     pub compat: PathBuf,
@@ -82,30 +85,47 @@ pub enum Prefix {
     /// The game's own prefix, a directory.
     Own,
     /// A symlink to `target`; `ours` when gaki made it.
-    Linked { target: PathBuf, ours: bool },
+    Linked {
+        /// Where it points.
+        target: PathBuf,
+        /// gaki made it.
+        ours: bool,
+    },
 }
 
+/// One change a plan makes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Step {
     /// Create a shared prefix's directory.
     MakeDir(PathBuf),
     /// Move a game's own prefix out of the way, or back.
     Move {
+        /// The prefix.
         from: PathBuf,
+        /// Where it goes.
         to: PathBuf,
     },
+    /// Link a game's `compatdata/<app id>` to a shared prefix.
     Link {
+        /// The game.
         app_id: u32,
+        /// Its `compatdata/<app id>`.
         path: PathBuf,
+        /// The shared prefix.
         target: PathBuf,
     },
+    /// Remove a game's link to a shared prefix.
     Unlink {
+        /// The game.
         app_id: u32,
+        /// Its `compatdata/<app id>`.
         path: PathBuf,
     },
     /// Set a game's compatibility tool in `config.vdf`, or (`None`) unset it.
     Tool {
+        /// The game.
         app_id: u32,
+        /// The tool's name.
         name: Option<String>,
     },
 }
@@ -139,14 +159,17 @@ pub enum Kept {
     Elsewhere(PathBuf),
 }
 
+/// What sharing (or unsharing) prefixes would change.
 #[derive(Debug, Default)]
 pub struct Plan {
+    /// The changes, in order.
     pub steps: Vec<Step>,
     /// Games left alone: their name and why.
     pub kept: Vec<(String, Kept)>,
 }
 
 impl Plan {
+    /// Whether nothing would change.
     pub fn is_empty(&self) -> bool {
         self.steps.is_empty()
     }

@@ -179,6 +179,7 @@ pub struct CollectionsStore {
     /// Last CloudConfigStore version we synced against. `0` means never synced.
     #[serde(default)]
     pub namespace_version: u64,
+    /// The collections.
     #[serde(default)]
     pub collections: Vec<Collection>,
 }

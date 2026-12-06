@@ -1,3 +1,5 @@
+//! Finding a runner's graphics components, their versions and architectures.
+
 #[test]
 fn test_version_parsing() {
     use libgaki::core::utils::parse_short_version;

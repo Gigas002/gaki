@@ -3,6 +3,7 @@ use crate::launch::pipeline::{LaunchError, LaunchErrorKind, PipelineContext, Pip
 use async_trait::async_trait;
 use std::path::PathBuf;
 
+/// The stage that picks where each translated DLL comes from.
 pub struct ResolveDllProvidersStage;
 
 /// Derive the full executable path and its containing directory from the install

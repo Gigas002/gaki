@@ -14,13 +14,16 @@ use super::{
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GamesFile {
+    /// The entries.
     #[serde(default, rename = "game", skip_serializing_if = "Vec::is_empty")]
     pub games: Vec<Game>,
 }
 
+/// One game's entry in `games.toml`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Game {
+    /// The game's app ID.
     pub app_id: u32,
     /// An alias usable everywhere an app id is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -28,6 +31,7 @@ pub struct Game {
     /// The profile to run with, instead of `default_profile`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profile: Option<String>,
+    /// The build to run, instead of `default_platform`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub platform: Option<Platform>,
     /// Arguments passed to the game.
@@ -38,6 +42,7 @@ pub struct Game {
     /// `exec "$@"` works.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub wrappers: Vec<String>,
+    /// Environment variables, on top of the profile's.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub env: BTreeMap<String, String>,
     /// Steam integration, instead of the profile's.
@@ -50,6 +55,7 @@ pub struct Game {
 }
 
 impl Game {
+    /// An empty entry for `app_id`.
     pub fn new(app_id: u32) -> Self {
         Self {
             app_id,

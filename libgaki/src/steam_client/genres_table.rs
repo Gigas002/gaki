@@ -2,7 +2,9 @@
 
 /// One store genre.
 pub struct GenreDef {
+    /// The genre's ID.
     pub id: u32,
+    /// Its English name.
     pub name: &'static str,
 }
 

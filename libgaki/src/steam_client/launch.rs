@@ -373,6 +373,7 @@ impl SteamClient {
         Ok(launch_info)
     }
 
+    /// Update an installed game, reporting progress on the returned channel.
     #[cfg(feature = "install")]
     pub async fn update_game(
         &self,
@@ -383,6 +384,7 @@ impl SteamClient {
             .await
     }
 
+    /// Check an installed game's files, fetching what is wrong.
     #[cfg(feature = "install")]
     pub async fn verify_game(
         &self,

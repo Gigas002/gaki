@@ -16,26 +16,41 @@ const VISIBILITY_PUBLIC: i32 = 3;
 /// Everything the CM tells us about one user.
 #[derive(Debug, Clone, Default, serde::Serialize)]
 pub struct UserProfile {
+    /// The user's Steam ID.
     pub steam_id: u64,
+    /// Their display name.
     pub persona_name: Option<String>,
+    /// Their profile page.
     pub profile_url: String,
+    /// Their avatar.
     pub avatar_url: Option<String>,
     /// 1 private, 2 friends-only, 3 public.
     pub visibility: i32,
     /// Raw `privacy_state` as sent by Steam.
     pub privacy_state: i32,
+    /// Whether the profile is public.
     pub is_public: bool,
+    /// Whether Steam flags the account as limited.
     pub is_limited: bool,
+    /// When the account's ban ends (Unix seconds).
     pub ban_expires: Option<u64>,
+    /// When the account was made (Unix seconds).
     pub created: Option<u64>,
+    /// Their real name, as they give it.
     pub real_name: Option<String>,
+    /// Their location, as they give it.
     pub location: Option<String>,
+    /// Their profile's headline.
     pub headline: Option<String>,
+    /// Their profile's summary.
     pub summary: Option<String>,
     /// 0 offline … 6 looking-to-play.
     pub persona_state: Option<u32>,
+    /// The game they are playing.
     pub game_app_id: Option<u32>,
+    /// Its name.
     pub game_name: Option<String>,
+    /// When they last went offline (Unix seconds).
     pub last_logoff: Option<u64>,
     /// Which sources answered.
     pub sources: Vec<String>,

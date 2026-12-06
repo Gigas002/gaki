@@ -27,9 +27,12 @@ pub enum Subject {
     Config,
     /// One `[[game]]` in `games.toml`, by app id and alias.
     Game {
+        /// The app ID.
         app_id: u32,
+        /// Its alias.
         name: Option<String>,
     },
+    /// A profile, by name.
     Profile(String),
     /// A file that could not be loaded at all.
     File(PathBuf),

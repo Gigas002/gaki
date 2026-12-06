@@ -11,7 +11,9 @@ use std::collections::HashMap;
 /// Minimum / recommended requirement lines.
 #[derive(Debug, Clone, Default)]
 pub struct Requirements {
+    /// The minimum requirements, a line each.
     pub minimum: Vec<String>,
+    /// The recommended requirements, a line each.
     pub recommended: Vec<String>,
 }
 

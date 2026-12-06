@@ -18,8 +18,11 @@ use std::path::{Path, PathBuf};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum EntryKind {
+    /// A file.
     File,
+    /// A directory.
     Directory,
+    /// A symbolic link.
     Symlink,
 }
 
@@ -28,12 +31,15 @@ pub enum EntryKind {
 pub struct ManifestFileEntry {
     /// Path inside the depot, `/`-separated.
     pub path: String,
+    /// File, directory or link.
     pub kind: EntryKind,
     /// Uncompressed size in bytes.
     pub size: u64,
     /// SHA-1 of the content, hex (empty for directories).
     pub sha1: String,
+    /// The chunks the content is in.
     pub chunks: usize,
+    /// Whether it is executable.
     pub executable: bool,
     /// A symlink's target, when the manifest carries it as a field (some
     /// store it as chunk content instead).

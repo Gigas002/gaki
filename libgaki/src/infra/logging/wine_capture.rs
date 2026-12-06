@@ -1,10 +1,17 @@
+/// How far a game got starting, as its log shows, in order.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum StartupMilestone {
+    /// Nothing seen.
     None = 0,
+    /// The process started.
     InitialProcessBootstrap = 1,
+    /// The Steam bootstrap started.
     SteamBootstrapInitialized = 2,
+    /// The game's own DLLs loaded.
     GameLocalDllsLoaded = 3,
+    /// The renderer started.
     GraphicsRendererInitStarted = 4,
+    /// The game is running.
     RunningState = 5,
 }
 
@@ -22,6 +29,7 @@ impl std::fmt::Display for StartupMilestone {
     }
 }
 
+/// The start-up step a log line shows, if any.
 pub fn detect_startup_milestone(log_line: &str) -> Option<StartupMilestone> {
     let line_lower = log_line.to_lowercase();
 
@@ -79,6 +87,8 @@ pub fn detect_startup_milestone(log_line: &str) -> Option<StartupMilestone> {
     None
 }
 
+/// What a log line shows about the graphics layers or DLL loading (`DXVK Detected:
+/// ...`, `DLL Load Failure: ...`); `None` for other lines.
 pub fn classify_graphics_evidence(log_line: &str) -> Option<String> {
     let line_lower = log_line.to_lowercase();
     let trimmed = log_line.trim();

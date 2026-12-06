@@ -1,3 +1,5 @@
+//! The preflight checks before a game starts.
+
 use libgaki::infra::runners::CommandSpec;
 use libgaki::launch::pipeline::{LaunchPipeline, PipelineContext};
 use libgaki::launch::stages::preflight::PreflightStage;

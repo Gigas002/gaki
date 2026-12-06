@@ -12,13 +12,21 @@ use gaki_steam_vent::{EResult, LoginError, NetworkError};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ErrorKind {
+    /// The input is wrong.
     InvalidInput,
+    /// What was asked for doesn't exist.
     NotFound,
+    /// Steam asks to wait before trying again.
     RateLimited,
+    /// The account may not do this.
     AccessDenied,
+    /// The other user's privacy settings hide it.
     PrivacyRestricted,
+    /// The network didn't answer in time.
     NetworkTimeout,
+    /// A web page or API answered in a shape gaki doesn't know.
     SourceChanged,
+    /// A sign-in is needed.
     AuthRequired,
     /// Sign-in declined or dropped by Steam.
     LoginDenied,
@@ -32,6 +40,7 @@ pub enum ErrorKind {
     DiskFull,
     /// No network route or DNS.
     Offline,
+    /// Anything else.
     Unknown,
 }
 
@@ -55,12 +64,16 @@ impl ErrorKind {
 /// Error with a kind known at source.
 #[derive(Debug)]
 pub struct TypedError {
+    /// The kind.
     pub kind: ErrorKind,
+    /// What went wrong.
     pub message: String,
+    /// How long to wait before trying again, when Steam says.
     pub retry_after: Option<Duration>,
 }
 
 impl TypedError {
+    /// An error of `kind` described by `message`.
     pub fn new(kind: ErrorKind, message: impl Into<String>) -> Self {
         Self {
             kind,
@@ -69,6 +82,7 @@ impl TypedError {
         }
     }
 
+    /// Set how long to wait before trying again.
     pub fn with_retry_after(mut self, retry_after: Option<Duration>) -> Self {
         self.retry_after = retry_after;
         self
@@ -90,7 +104,9 @@ impl std::error::Error for TypedError {}
 /// Outcome of classifying an error chain.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Classified {
+    /// The kind.
     pub kind: ErrorKind,
+    /// How long to wait before trying again, when known.
     pub retry_after: Option<Duration>,
 }
 

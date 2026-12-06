@@ -25,7 +25,9 @@ use std::sync::Arc;
 /// Which client stream relayed bytes belong to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RelayStream {
+    /// Standard output.
     Stdout,
+    /// Standard error.
     Stderr,
 }
 
@@ -42,6 +44,7 @@ pub struct Relay {
 }
 
 impl Relay {
+    /// A relay for a requester at `verbosity`, sending bytes to `sink`.
     pub fn new(verbosity: u8, sink: RelaySink) -> Self {
         Self { verbosity, sink }
     }
@@ -78,6 +81,7 @@ pub fn send_current(stream: RelayStream, bytes: &[u8]) -> bool {
 /// `-v` count of a local (non-forwarded) CLI run, set by the CLI's logging set-up.
 static LOCAL_VERBOSITY: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
+/// Set the `-v` count of a local run.
 pub fn set_local_verbosity(verbosity: u8) {
     LOCAL_VERBOSITY.store(verbosity, std::sync::atomic::Ordering::Relaxed);
 }

@@ -8,76 +8,130 @@ use crate::infra::logging::{EventLogger, LaunchSession};
 use crate::infra::runners::{CommandSpec, Runner};
 use std::collections::HashMap;
 
+/// Something about a launch that may keep the game from running as asked.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct CompatibilityWarning {
+    /// A stable code for the kind of warning (`SANITY_MISSING_DXVK_OVERRIDE`, ...).
     pub code: String,
+    /// What was found, in words.
     pub message: String,
+    /// Details, by name.
     pub context: HashMap<String, String>,
 }
 
+/// Whether the game seems to be running already, and what showed it.
 #[derive(Debug, Clone, Default)]
 pub struct DuplicateInstanceInfo {
+    /// Another instance was found.
     pub detected: bool,
-    pub source: String, // "lockfile" | "pid" | "guard" | "none"
+    /// What showed it: `lockfile`, `pid`, `guard` or `none`.
+    pub source: String,
 }
 
+/// The graphics layers a launch expects, what the game's log showed, and the settings
+/// behind them.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct GraphicsStackInfo {
-    pub graphics_stack_expected: String, // e.g. "DXVK v2.3, VKD3D-Proton v2.10"
-    pub graphics_stack_evidence: Vec<String>, // e.g. ["DXVK: v2.3.1"]
-    pub graphics_stack_confidence: String, // "low" | "medium" | "high"
-    pub override_policy: String,         // e.g. "Native-only"
-    pub dll_providers: HashMap<String, String>, // e.g. {"d3d11": "Runner", "d3d9": "GameLocal"}
+    /// The layers expected, like `DXVK v2.3, VKD3D-Proton v2.10`.
+    pub graphics_stack_expected: String,
+    /// The log lines that show them, like `DXVK: v2.3.1`.
+    pub graphics_stack_evidence: Vec<String>,
+    /// How sure the evidence is: `low`, `medium` or `high`.
+    pub graphics_stack_confidence: String,
+    /// The DLL override policy, like `Native-only`.
+    pub override_policy: String,
+    /// Where each DLL comes from, like `d3d11` → `Runner`.
+    pub dll_providers: HashMap<String, String>,
+    /// The Direct3D 8 to 11 backend asked for.
     pub requested_backend: String,
+    /// The backend used.
     pub effective_backend: String,
+    /// The Direct3D 12 translation asked for.
     pub requested_d3d12_provider: String,
+    /// The translation used.
     pub effective_d3d12_provider: String,
+    /// NVAPI asked for.
     pub requested_nvapi: bool,
+    /// NVAPI used.
     pub effective_nvapi: bool,
+    /// The GPU asked for.
     pub requested_gpu: Option<String>,
+    /// The GPU used.
     pub effective_gpu: Option<String>,
+    /// The executable's architecture.
     pub target_architecture: crate::core::models::ExecutableArchitecture,
+    /// Each setting that fell back, with why.
     pub fallback_reasons: HashMap<String, String>,
+    /// What the game's log showed about each layer.
     pub runtime_evidence: RuntimeEvidence,
+    /// Whether each graphics variable reached the game.
     pub env_propagation: HashMap<String, bool>,
 }
 
+/// What the game's log showed about each graphics layer.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct RuntimeEvidence {
+    /// DXVK.
     pub dxvk: EvidenceItem,
+    /// VKD3D-Proton.
     pub vkd3d_proton: EvidenceItem,
+    /// Wine's VKD3D.
     pub vkd3d: EvidenceItem,
+    /// WineD3D.
     pub wined3d: EvidenceItem,
+    /// How the log was scanned.
     pub scan_metadata: EvidenceScanMetadata,
 }
 
+/// How the game's log was scanned for evidence.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct EvidenceScanMetadata {
+    /// The log.
     pub log_path: String,
+    /// Whether it existed.
     pub file_exists: bool,
+    /// Its size when scanned.
     pub file_size: u64,
+    /// The lines read.
     pub line_count: usize,
+    /// How long the scan took.
     pub scan_duration_ms: u128,
+    /// Lines that looked like evidence.
     pub candidate_matches: usize,
+    /// Scans repeated while the log was still empty.
     pub retries: usize,
+    /// The game was still running during the scan.
     pub process_running_during_scan: bool,
 }
 
+/// What the log showed about one graphics layer.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct EvidenceItem {
+    /// The layer was asked for.
     pub expected: bool,
+    /// The log showed it loading.
     pub evidence_found: bool,
+    /// The log lines that show it (at most five).
     pub evidence: Vec<String>,
+    /// The verdict, in a sentence.
     pub diagnosis: String,
+    /// What may explain a missing layer.
     pub diagnostics_note: String,
 }
 
+/// Everything a launch knows, filled in stage by stage.
 pub struct PipelineContext {
+    /// The game.
     pub app_id: u32,
+    /// The game as the library lists it.
     pub app: Option<LibraryGame>,
+    /// The launch entry chosen.
     pub launch_info: Option<LaunchInfo>,
+    /// gaki's global settings.
     pub launcher_config: Option<LauncherConfig>,
+    /// The game's launch settings, as the runner reads them.
     pub user_config: Option<UserAppConfig>,
+    /// The Proton build to run under.
     pub proton_path: Option<String>,
     /// The resolved configuration (profile, game entry, overrides). Filled in by
     /// `ResolveProfileStage` when the caller didn't.
@@ -85,23 +139,36 @@ pub struct PipelineContext {
     /// Run the game with real Steam integration
     pub steam_enabled: bool,
 
+    /// The game's install directory.
     pub resolved_install_dir: Option<std::path::PathBuf>,
+    /// The executable to run.
     pub resolved_executable_path: Option<std::path::PathBuf>,
+    /// Whether the executable exists.
     pub executable_exists: bool,
+    /// The executable's architecture.
     pub target_architecture: crate::core::models::ExecutableArchitecture,
 
+    /// The runner that builds the command.
     pub runner: Option<Box<dyn Runner>>,
+    /// The command to run.
     pub command_spec: Option<CommandSpec>,
+    /// The started game.
     pub child: Option<std::process::Child>,
 
+    /// The launch's log directory.
     pub session: Option<LaunchSession>,
+    /// The launch's event log.
     pub logger: Option<EventLogger>,
+    /// What the checks warned about.
     pub warnings: Vec<CompatibilityWarning>,
+    /// The graphics layers expected and found.
     pub graphics_stack: GraphicsStackInfo,
+    /// Where each translated DLL comes from.
     pub dll_resolutions: Vec<crate::launch::dll_provider_resolver::DllResolution>,
     /// Per-game auto-fixups resolved by `ResolveGameFixupsStage` and merged into the
     /// launch environment by the runner. Empty when the game has no registry entry.
     pub game_fixups: crate::launch::fixups::GameFixups,
+    /// What could be confirmed about the started game.
     pub verification: crate::infra::logging::LaunchVerification,
 }
 
@@ -183,6 +250,7 @@ impl PipelineContext {
         })
     }
 
+    /// An empty context for launching `app_id`.
     pub fn new(app_id: u32) -> Self {
         Self {
             app_id,
@@ -217,6 +285,7 @@ impl PipelineContext {
             .is_some_and(|info| info.target == crate::core::models::LaunchTarget::NativeLinux)
     }
 
+    /// Record a warning and log it.
     pub fn add_warning(&mut self, code: impl Into<String>, message: impl Into<String>) {
         let warning = CompatibilityWarning {
             code: code.into(),
@@ -239,15 +308,24 @@ impl PipelineContext {
     }
 }
 
+/// What kind of thing made a launch fail, with a hint what to do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum LaunchErrorKind {
-    Validation,  // Missing app context, invalid app id
+    /// The app is unknown or its ID invalid.
+    Validation, // Missing app context, invalid app id
+    /// The setup is incomplete: no Proton path, a config issue.
     Environment, // Missing proton path, config issues
-    Permission,  // Failed to create dir, set permissions
-    Runner,      // Runner prepare_prefix/build_command failed
-    GameData,    // appmanifest not found, executable not found
-    Process,     // Failed to spawn process
-    Dependency,  // Missing MangoHud, etc.
+    /// A directory couldn't be made or its permissions set.
+    Permission, // Failed to create dir, set permissions
+    /// The runner couldn't prepare the prefix or build the command.
+    Runner, // Runner prepare_prefix/build_command failed
+    /// The game's files: no appmanifest, no executable.
+    GameData, // appmanifest not found, executable not found
+    /// The game couldn't be started.
+    Process, // Failed to spawn process
+    /// A tool the launch needs is missing (MangoHud, ...).
+    Dependency, // Missing MangoHud, etc.
+    /// Anything else.
     Unknown,
 }
 
@@ -268,6 +346,7 @@ impl fmt::Display for LaunchErrorKind {
 }
 
 impl LaunchErrorKind {
+    /// What the user can do about this kind of failure, in a sentence.
     pub fn remediation_hint(&self) -> &'static str {
         match self {
             Self::Validation => "Check if the game is correctly imported.",
@@ -282,15 +361,21 @@ impl LaunchErrorKind {
     }
 }
 
+/// Why a launch stage failed.
 #[derive(Debug)]
 pub struct LaunchError {
+    /// The kind of failure.
     pub kind: LaunchErrorKind,
+    /// What failed, in words.
     pub message: String,
+    /// Details, by name.
     pub context: HashMap<String, String>,
+    /// The error underneath, if any.
     pub source: Option<anyhow::Error>,
 }
 
 impl LaunchError {
+    /// A failure of `kind`, described by `message`.
     pub fn new(kind: LaunchErrorKind, message: impl Into<String>) -> Self {
         Self {
             kind,
@@ -300,11 +385,13 @@ impl LaunchError {
         }
     }
 
+    /// Add the detail `key` = `value`.
     pub fn with_context(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
         self.context.insert(key.into(), value.into());
         self
     }
 
+    /// Keep `source` as the error underneath.
     pub fn with_source(mut self, source: anyhow::Error) -> Self {
         self.source = Some(source);
         self
@@ -325,6 +412,8 @@ impl fmt::Display for LaunchError {
 
 impl std::error::Error for LaunchError {}
 
+/// The launch failure an IO error stands for; with `dup_info`, a busy file names the
+/// instance already running.
 pub fn map_io_error(err: &std::io::Error, dup_info: Option<&DuplicateInstanceInfo>) -> LaunchError {
     use std::io::ErrorKind;
 
@@ -388,6 +477,8 @@ fn record_evidence(item: &mut EvidenceItem, line: String) {
     }
 }
 
+/// Whether the game in `ctx` seems to be running already: a `.gaki_launch.lock` in its
+/// working directory, or a `steam.pid` in its prefix.
 pub fn detect_duplicate_instance(ctx: &PipelineContext) -> DuplicateInstanceInfo {
     if let Some(spec) = &ctx.command_spec {
         // 1. Check for explicit lockfile in the game directory or prefix
@@ -420,9 +511,12 @@ pub fn detect_duplicate_instance(ctx: &PipelineContext) -> DuplicateInstanceInfo
     }
 }
 
+/// A launch that stopped at a stage.
 #[derive(Debug)]
 pub struct PipelineError {
+    /// The stage.
     pub stage_name: String,
+    /// Why it failed.
     pub inner: LaunchError,
 }
 
@@ -438,12 +532,16 @@ impl fmt::Display for PipelineError {
 
 impl std::error::Error for PipelineError {}
 
+/// One step of a launch, run in order over the shared context.
 #[async_trait]
 pub trait PipelineStage: Send + Sync {
+    /// The stage's name, for the logs.
     fn name(&self) -> &str;
+    /// Do the stage's work, filling in `ctx`.
     async fn execute(&self, ctx: &mut PipelineContext) -> std::result::Result<(), LaunchError>;
 }
 
+/// The stages a launch runs, in order, and the validators run before them.
 pub struct LaunchPipeline {
     stages: Vec<Box<dyn PipelineStage>>,
     validators: Vec<Box<dyn crate::launch::validators::LaunchValidator>>,
@@ -561,6 +659,7 @@ impl LaunchPipeline {
         });
     }
 
+    /// A pipeline with no stages.
     pub fn new() -> Self {
         Self {
             stages: Vec::new(),
@@ -568,10 +667,12 @@ impl LaunchPipeline {
         }
     }
 
+    /// Add a stage after the others.
     pub fn add_stage(&mut self, stage: Box<dyn PipelineStage>) {
         self.stages.push(stage);
     }
 
+    /// Add a validator.
     pub fn add_validator(
         &mut self,
         validator: Box<dyn crate::launch::validators::LaunchValidator>,
@@ -579,6 +680,9 @@ impl LaunchPipeline {
         self.validators.push(validator);
     }
 
+    /// The stages and validators of a game launch: resolve the game, its profile, fixups,
+    /// components and DLLs, prepare the prefix, build the command, check it, apply the
+    /// settings, start the game and verify it.
     pub fn with_default_stages() -> Self {
         let mut pipeline = Self::new();
         pipeline.add_stage(Box::new(
@@ -621,6 +725,8 @@ impl LaunchPipeline {
         pipeline
     }
 
+    /// Run the validators, then each stage, writing the launch's summary; stops at the
+    /// first stage that fails.
     pub async fn run(&self, ctx: &mut PipelineContext) -> std::result::Result<(), PipelineError> {
         // Record expected stack info before starting
         self.populate_expected_graphics_stack(ctx);

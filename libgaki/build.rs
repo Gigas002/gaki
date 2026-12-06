@@ -1,7 +1,7 @@
-// Generate protobuf messages that steam-vent-proto does not ship, with pure-Rust
-// rust-protobuf codegen — no protoc required. Each proto lands in its own
-// `$OUT_DIR/<name>/` and is `include!`d from the matching src/steam_client module.
-// A proto is only generated when the feature that uses it is enabled.
+//! Generate protobuf messages that steam-vent-proto does not ship, with pure-Rust
+//! rust-protobuf codegen — no protoc required. Each proto lands in its own
+//! `$OUT_DIR/<name>/` and is `include!`d from the matching src/steam_client module.
+//! A proto is only generated when the feature that uses it is enabled.
 fn main() {
     #[cfg(feature = "authentication")]
     for (feature, proto, out) in [

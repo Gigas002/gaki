@@ -15,66 +15,104 @@ fn is_definitely_32bit(p: &str) -> bool {
     p.contains("i386")
 }
 
+/// What a scan of the runner found: the graphics components and where.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ComponentScanReport {
+    /// The runner's binary.
     pub runner_binary: PathBuf,
+    /// The runner's directory.
     pub runner_root: PathBuf,
+    /// The directories scanned.
     pub scan_roots: Vec<PathBuf>,
+    /// Each component found, by family.
     pub components_found: HashMap<String, ComponentFoundInfo>,
+    /// What looked wrong.
     pub warnings: Vec<String>,
 }
 
+/// A graphics component found in a runner.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ComponentFoundInfo {
+    /// Its family (`dxvk`, `vkd3d-proton`, ...).
     pub family: String,
+    /// Its version.
     pub version: String,
+    /// Where it was found.
     pub source: String,
+    /// The DLL that identified it.
     pub matched_dll: Option<PathBuf>,
 }
 
+/// Where a translated DLL comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DllProvider {
+    /// The game's own directory.
     GameLocal,
+    /// A build set in the game's settings.
     Custom,
+    /// The runner.
     Runner,
+    /// The system.
     System,
-    Internal, // Satisfied via capability (e.g. DXVK D3D10 core)
+    /// Another DLL provides it (DXVK's D3D10 core, ...).
+    Internal,
+    /// Nowhere: Wine's own.
     None,
 }
 
+/// Which provider a DLL was taken from, and the ones considered.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DllResolution {
+    /// The DLL's name, without `.dll`.
     pub name: String,
+    /// The provider chosen.
     pub chosen_provider: DllProvider,
+    /// The file chosen.
     pub chosen_path: Option<PathBuf>,
+    /// Why a preferred provider wasn't used.
     pub fallback_reason: Option<String>,
+    /// Every provider considered, in order.
     pub candidates: Vec<DllCandidate>,
 }
 
+/// A provider considered for a DLL.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DllCandidate {
+    /// The provider.
     pub provider: DllProvider,
+    /// Where it would come from.
     pub path: PathBuf,
+    /// Whether the file is there.
     pub exists: bool,
 }
 
 /// Inputs for one resolution pass.
 pub struct DllResolveRequest<'a> {
+    /// The directory of the game's executable.
     pub game_exe_dir: &'a Path,
+    /// The runner's binary.
     pub runner_path: &'a Path,
+    /// The components found in the runner.
     pub runner_components: &'a crate::core::utils::RunnerComponents,
+    /// The Direct3D 12 policy.
     pub d3d12_policy: &'a crate::core::models::D3D12ProviderPolicy,
+    /// The executable's architecture.
     pub target_arch: &'a crate::core::models::ExecutableArchitecture,
+    /// A DXVK build set in the game's settings.
     pub custom_dxvk_path: Option<&'a Path>,
+    /// A VKD3D build set in the game's settings.
     pub custom_vkd3d_path: Option<&'a Path>,
+    /// A VKD3D-Proton build set in the game's settings.
     pub custom_vkd3d_proton_path: Option<&'a Path>,
 }
 
+/// Picks where each Direct3D, VKD3D and NVAPI DLL a game loads comes from.
 pub struct DllProviderResolver {
     target_dlls: Vec<String>,
 }
 
 impl DllProviderResolver {
+    /// A resolver for the Direct3D 8 to 12, VKD3D and NVAPI DLLs.
     pub fn new() -> Self {
         Self {
             target_dlls: vec![
@@ -94,6 +132,7 @@ impl DllProviderResolver {
         }
     }
 
+    /// Resolve each DLL for `req`, with the report of the runner's scan.
     pub fn resolve(
         &self,
         req: &DllResolveRequest<'_>,

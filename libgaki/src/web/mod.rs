@@ -1,3 +1,4 @@
+/// The list of Steam's CM servers.
 pub mod cm_list;
 pub mod discovery;
 pub mod fetch;

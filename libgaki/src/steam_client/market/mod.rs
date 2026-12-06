@@ -40,8 +40,11 @@ pub struct InventoryItem {
 /// currency strings.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct MarketPrice {
+    /// The item's market name.
     pub market_hash_name: String,
+    /// The lowest listing.
     pub lowest_price: Option<String>,
+    /// The median sale price.
     pub median_price: Option<String>,
     /// Number of items sold in the last 24h.
     pub volume: Option<String>,
@@ -50,9 +53,13 @@ pub struct MarketPrice {
 /// One result from a market search.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct MarketSearchResult {
+    /// The item's name.
     pub name: String,
+    /// Its market name.
     pub market_hash_name: String,
+    /// The game it belongs to.
     pub app_id: u32,
+    /// That game's name.
     pub app_name: String,
     /// Number of active sell listings.
     pub sell_listings: u32,
@@ -85,7 +92,9 @@ pub struct MyBuyOrder {
 /// The account's market listings and open buy orders.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct MyMarketState {
+    /// The account's sell listings.
     pub listings: Vec<MyListing>,
+    /// Its buy orders.
     pub buy_orders: Vec<MyBuyOrder>,
 }
 

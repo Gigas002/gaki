@@ -34,10 +34,12 @@ pub struct ProtonPackage {
 /// A runtime already present on disk.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct InstalledProton {
+    /// The runtime's name (its directory's).
     pub name: String,
     /// `system` (`/usr/share/...`), `user` (`~/.steam/root/...`) or `steam`
     /// (`steamapps/common`).
     pub location: &'static str,
+    /// Its directory.
     pub path: PathBuf,
 }
 

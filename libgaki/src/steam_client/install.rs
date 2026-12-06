@@ -61,6 +61,7 @@ pub struct InstallOptions {
 }
 
 impl SteamClient {
+    /// The names of `appid`'s branches.
     #[cfg(feature = "versioning")]
     pub async fn fetch_branches(&self, appid: u32) -> Result<Vec<String>> {
         // PICS returns the appinfo as *binary* VDF; parse that first and only fall
@@ -106,6 +107,7 @@ impl SteamClient {
         Ok(names)
     }
 
+    /// The platforms `appid` has depots for, with its PICS info.
     pub async fn get_available_platforms(
         &mut self,
         appid: u32,

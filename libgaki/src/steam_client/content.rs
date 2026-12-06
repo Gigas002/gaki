@@ -8,7 +8,9 @@ use super::*;
 /// a per-host CDN auth token.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ContentServer {
+    /// Its host name.
     pub host: String,
+    /// Whether it serves HTTPS.
     pub https: bool,
     /// A `CDN` server (as opposed to a Valve `SteamCache` one). Only these
     /// take a CDN auth token; Steam refuses the request for the others, so
@@ -72,6 +74,7 @@ impl SteamClient {
         Ok(hosts)
     }
 
+    /// The request code the CDN wants for downloading a manifest.
     pub async fn get_manifest_request_code(
         &self,
         app_id: u32,
@@ -125,6 +128,7 @@ impl SteamClient {
         }
     }
 
+    /// The token `host_name` wants for downloading `depot_id`.
     pub async fn get_cdn_auth_token(
         &self,
         app_id: u32,
@@ -160,6 +164,7 @@ impl SteamClient {
         Ok(response.token().to_string())
     }
 
+    /// `app_id`'s depots, from its PICS info.
     pub async fn get_depot_list(&self, app_id: u32) -> Result<Vec<DepotInfo>> {
         let buffer = self
             .pics_buffer(
@@ -509,6 +514,7 @@ impl SteamClient {
         Ok(out)
     }
 
+    /// The key that decrypts `depot_id`.
     pub async fn get_depot_key(&self, app_id: u32, depot_id: u32) -> Result<Vec<u8>> {
         let connection = self.require_connection()?;
         let mut request = CMsgClientGetDepotDecryptionKey::new();

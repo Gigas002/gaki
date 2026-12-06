@@ -13,6 +13,7 @@ use gaki_steam_vent_proto::steammessages_clientserver_friends::CMsgClientPersona
 use tokio_stream::StreamExt;
 
 impl SteamClient {
+    /// A client that is not connected yet.
     pub fn new() -> Result<Self> {
         Ok(Self {
             connection: None,
@@ -42,6 +43,7 @@ impl SteamClient {
         }
     }
 
+    /// Whether a signed-in connection is up.
     pub fn is_authenticated(&self) -> bool {
         self.connection.is_some()
     }
@@ -51,14 +53,17 @@ impl SteamClient {
         self.restore_error = Some(Arc::new(err));
     }
 
+    /// Why restoring the stored session failed, if it did.
     pub fn restore_error(&self) -> Option<&anyhow::Error> {
         self.restore_error.as_deref()
     }
 
+    /// Whether the client is offline, working from the cached library.
     pub fn is_offline(&self) -> bool {
         self.state == LoginState::Offline
     }
 
+    /// The signed-in connection, if there is one.
     pub fn connection(&self) -> Option<&Connection> {
         self.connection.as_ref()
     }
@@ -96,6 +101,7 @@ impl SteamClient {
             .map(|connection| u64::from(connection.steam_id()))
     }
 
+    /// Sign out and delete the stored session.
     pub async fn logout(&mut self) -> Result<()> {
         self.connection = None;
         self.state = LoginState::Connected;
@@ -121,6 +127,7 @@ impl SteamClient {
         Ok(())
     }
 
+    /// The account's encrypted app ticket for `appid`, as DRM checks want it.
     pub async fn get_app_ticket(&self, appid: u32) -> Result<Vec<u8>> {
         let connection = self.require_connection()?;
 
@@ -155,6 +162,7 @@ impl SteamClient {
         extract_encrypted_ticket(&response, appid)
     }
 
+    /// The account's details; empty when not signed in.
     pub async fn get_account_data(&self) -> AccountData {
         let Some(connection) = self.connection.as_ref() else {
             return AccountData::default();
@@ -232,6 +240,7 @@ impl SteamClient {
         }
     }
 
+    /// What Steam Guard asked for in the last sign-in attempt.
     pub fn pending_confirmations(&self) -> &[ConfirmationPrompt] {
         &self.pending_confirmations
     }
@@ -248,6 +257,7 @@ impl SteamClient {
             || msg.contains("broken pipe")
     }
 
+    /// Pick a Steam server to connect to.
     pub async fn connect(&mut self) -> Result<()> {
         tracing::debug!("Connecting to Steam: resolving CM server list ...");
         match self.resolve_server_list().await {
@@ -311,6 +321,7 @@ impl SteamClient {
         Ok(false)
     }
 
+    /// Sign in again with the stored session.
     pub async fn restore_session(&mut self) -> Result<SessionState> {
         let persisted = load_session().await?;
         let account_name = persisted

@@ -20,6 +20,7 @@ pub const CLIENTJSTOKEN_URL: &str = "https://steamcommunity.com/chat/clientjstok
 /// A validated web token paste: the token plus the identity it belongs to.
 #[derive(Debug, Clone)]
 pub struct WebTokenInfo {
+    /// The account the token belongs to.
     pub steam_id: u64,
     /// Steam login (account) name, when the paste was the full JSON.
     pub account_name: Option<String>,

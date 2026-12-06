@@ -1,3 +1,5 @@
+//! Which provider each DLL is taken from, and the report of the scan.
+
 use libgaki::core::models::D3D12ProviderPolicy;
 use libgaki::core::utils::RunnerComponents;
 use libgaki::launch::dll_provider_resolver::DllProviderResolver;

@@ -53,6 +53,8 @@ fn check_unexpected_native(
     }
 }
 
+/// Warns when the command contradicts the resolved graphics settings (GPU variables
+/// with no GPU chosen, ...).
 pub struct LaunchInvariantValidator;
 
 impl LaunchValidator for LaunchInvariantValidator {

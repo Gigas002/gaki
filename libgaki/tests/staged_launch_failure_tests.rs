@@ -1,3 +1,5 @@
+//! How a launch reports the stage that failed.
+
 use libgaki::core::models::LibraryGame;
 use libgaki::launch::pipeline::{LaunchErrorKind, LaunchPipeline, PipelineContext};
 use libgaki::launch::stages::resolve_game::ResolveGameStage;

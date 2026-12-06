@@ -21,6 +21,7 @@ struct CmListResponse {
     serverlist: Vec<String>,
 }
 
+/// Steam's CM servers, from the Web API; the built-in list when that fails.
 pub async fn get_cm_endpoints() -> Vec<SocketAddr> {
     match fetch_dynamic_cm_list().await {
         Ok(list) if !list.is_empty() => list,
@@ -47,6 +48,7 @@ async fn fetch_dynamic_cm_list() -> Result<Vec<SocketAddr>> {
         .collect())
 }
 
+/// The built-in CM servers.
 pub fn fallback_cm_endpoints() -> Vec<SocketAddr> {
     DEFAULT_CM_ENDPOINTS
         .iter()
