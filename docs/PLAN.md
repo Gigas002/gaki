@@ -2563,8 +2563,17 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       origin and changes, from the README commit 5d1de89 removed), `libgaki`,
       `gaki-app`, `gaki-cli`, `gaki-tui` and `gaki-tui-ui`. TUI golden identical at all
       three levels.
-- [ ] **10.8** The template's scripts and the `crates` gate in CI; AGENTS.md's commands;
+- [x] **10.8** The template's scripts and the `crates` gate in CI; AGENTS.md's commands;
       §0's Migration pending emptied; `scripts/stress.sh 20`.
+      _Done._ `scripts/` from the template (`gates.sh`, `check_crates.py`, `stress.sh`,
+      `coverage.sh`, `measure.py`); the crates job in `lint.yml`; release binaries
+      stripped; AGENTS.md lists the scripts; §0 lists the crates and nothing pending
+      (its "Status" column went with it), and CRATES.md no longer points there. The
+      last §0 item, fakes at ports, needed the tests that slept or measured time to
+      wait on events instead (5594a81). `scripts/stress.sh 20` found a real flake: three
+      TUI test binaries shared one fixed config directory, so parallel runs collided (10
+      failures in 20 runs of `actions_view`); each test process now has its own
+      (e62f1ec), and the rerun of all 44 binaries 20 times had none.
 
 ---
 

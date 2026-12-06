@@ -4,33 +4,24 @@ How gaki is structured, and what must hold before any change is committed. These
 rules, not suggestions: "must" means a reviewer (or an audit) treats a violation as a
 defect. When a rule doesn't fit, change this document in the same commit and record why in
 [`DECISIONS.md`](DECISIONS.md). The rules come from the rust template; §0 says how they map
-onto this repository, and what doesn't follow them yet.
+onto this repository.
 
 ## 0. This repository
 
-| Crate | Layer | Status | Owns |
-| ----- | ----- | ------ | ---- |
-| `gaki-steam-vent-proto` | Protocol library | exists | Steam client protobuf messages |
-| `gaki-steam-vent-crypto` | Protocol library | exists | Steam login cryptography: password RSA, Steam Guard TOTP, machine IDs |
-| `gaki-steam-vent` | Protocol library | exists | Steam CM network client: discovery, login, session, RPC |
-| `gaki-steam-cdn` | Protocol library | exists | Steam content delivery: servers, depot keys, manifests, chunks |
-| `libgaki` | Domain and its IO | exists | Steam session and protocol, library, install, cloud, launch pipeline, Proton discovery, the config model (§16) |
-| `gaki-app` | Use cases | exists | The use cases gaki-cli and gaki-tui share: what each does with libgaki beyond reading input and showing results (§16.1), so neither copies the other |
-| `gaki-tui-ui` | Design system | exists | The terminal's look: `tokens/` (the theme and what a theme file may change), `atoms/` (panels, the selection marker), `molecules/` (a paragraph in a panel, the one-line prompt), from plain values |
-| `gaki-cli` | Frontend | exists | Argument parsing, output formatting, the session daemon |
-| `gaki-tui` | Frontend | exists | The terminal UI: the loop, keymap, screens (state, view model, view) and widgets |
+| Crate | Layer | Owns |
+| ----- | ----- | ---- |
+| `gaki-steam-vent-proto` | Protocol library | Steam client protobuf messages |
+| `gaki-steam-vent-crypto` | Protocol library | Steam login cryptography: password RSA, Steam Guard TOTP, machine IDs |
+| `gaki-steam-vent` | Protocol library | Steam CM network client: discovery, login, session, RPC |
+| `gaki-steam-cdn` | Protocol library | Steam content delivery: servers, depot keys, manifests, chunks |
+| `libgaki` | Domain and its IO | Steam session and protocol, library, install, cloud, launch pipeline, Proton discovery, the config model (§16) |
+| `gaki-app` | Use cases | The use cases gaki-cli and gaki-tui share: what each does with libgaki beyond reading input and showing results (§16.1), so neither copies the other |
+| `gaki-tui-ui` | Design system | The terminal's look: `tokens/` (the theme and what a theme file may change), `atoms/` (panels, the selection marker), `molecules/` (a paragraph in a panel, the one-line prompt), from plain values |
+| `gaki-cli` | Frontend | Argument parsing, output formatting, the session daemon |
+| `gaki-tui` | Frontend | The terminal UI: the loop, keymap, screens (state, view model, view) and widgets |
 
 What each may depend on, and who owns what: [CRATES.md](CRATES.md). The crates sit at the
 repository root, not in `crates/` (§2).
-
-### Migration pending
-
-The code predates these rules; the refactor that brings it here comes next (the user,
-2026-12-05). Until it lands, this is what differs. Nothing here excuses new code from a rule:
-new code follows the rules, and a change that touches an item below moves it toward them.
-
-- **Tooling** from the template: `scripts/gates.sh` (with the `crates` gate, `scripts/check_crates.py`), `stress.sh`, `coverage.sh` and `measure.py`. Until then, the commands in AGENTS.md.
-- **Tests**: hand-written fakes at ports (§7.7) wherever a test needs time, input, a terminal or a service.
 
 ---
 
@@ -614,9 +605,9 @@ Forbidden crossings:
 
 ## 16. gaki specifics
 
-Sections 1–15 are the shared rules and apply unchanged; §0 lists the crates and their
-target. This section records how gaki maps onto them and where it deliberately deviates.
-The migration toward this layout is tracked in [`PLAN.md`](PLAN.md).
+Sections 1–15 are the shared rules and apply unchanged; §0 lists the crates. This
+section records how gaki maps onto them and where it deliberately deviates. The
+migration to this layout was [`PLAN.md`](PLAN.md)'s phase 10.
 
 ### 16.1 Crates
 
