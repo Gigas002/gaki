@@ -17,11 +17,11 @@ May depend on: `gaki-steam-vent`, `gaki-steam-vent-proto`; restricted libraries:
 
 ## Origin
 
-Based on [steam-cdn](https://github.com/OccamyLab/steam-cdn) by OccamyLab (Apache-2.0),
-by way of [aurelia-steam-cdn](https://github.com/Drackrath/aurelia-steam-cdn), the fork
-Aurelia's author made of it. gaki adopted that fork into its workspace (PLAN.md step 7.4)
-to keep its dependencies current, and every source file says it was modified. Compared to
-upstream steam-cdn it:
+Based on [steam-cdn](https://github.com/OccamyLab/steam-cdn) by OccamyLab (Apache-2.0), by
+way of [aurelia-steam-cdn](https://github.com/Drackrath/aurelia-steam-cdn), the fork
+Aurelia's author made of it. gaki adopted that fork into its workspace (PLAN.md step 7.4) to
+keep its dependencies current, and every source file says it was modified. Apache-2.0's text
+is in [LICENSE-APACHE](LICENSE-APACHE). Compared to upstream steam-cdn it:
 
 - reads Steam's VSZ (Zstandard) chunk containers as well as VZ (LZMA) and zip;
 - downloads chunks in parallel (`CONCURRENCY` per depot) over a pool of content servers,
