@@ -2547,10 +2547,22 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       split into `view_model::build` and `view::draw`, each with its sketch and both
       layers' tests. `ui/` keeps the frame and the theme. TUI golden identical at all
       three levels.
-- [ ] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens
+- [x] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens
       rewrite gaki-tui's) Workspace lints (`missing_docs`, `unsafe_code` denied but at the
       process and environment calls that need it); the public items documented; the two
       inline test modules as sibling `tests.rs`; crate READMEs.
+      _Done._ Every crate inherits the workspace lints; `unsafe_code` is allowed only at
+      libgaki's environment and `pre_exec` calls and the TUI tests' `set_var`s. The public
+      items found at the three feature levels are documented (libgaki 903, gaki-tui
+      621, gaki-app 173, and the protocol crates, the CLI and the design system), from
+      what the code does: where it differs from a name, the doc says so, and those
+      places are left for the audit. Steam's `EResult` and the CLI's `LogLevel` keep
+      undocumented variants under a reasoned `allow` (the latter because clap prints the
+      docs in `--help`). gaki-cli's `output::style` became a folder with its tests beside
+      it; the other inline module had moved in 10.7. READMEs for `gaki-steam-cdn` (its
+      origin and changes, from the README commit 5d1de89 removed), `libgaki`,
+      `gaki-app`, `gaki-cli`, `gaki-tui` and `gaki-tui-ui`. TUI golden identical at all
+      three levels.
 - [ ] **10.8** The template's scripts and the `crates` gate in CI; AGENTS.md's commands;
       §0's Migration pending emptied; `scripts/stress.sh 20`.
 
