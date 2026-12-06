@@ -12,9 +12,15 @@ pub struct LaunchSessionId(String);
 impl LaunchSessionId {
     /// A new ID for a launch starting now.
     pub fn generate() -> Self {
-        let now = SystemTime::now()
+        Self::at(SystemTime::now())
+    }
+
+    /// A new ID for a launch starting at `now`.
+    pub fn at(now: SystemTime) -> Self {
+        // A clock before 1970 counts as 0; the random suffix still tells IDs apart.
+        let now = now
             .duration_since(UNIX_EPOCH)
-            .expect("Time went backwards")
+            .unwrap_or_default()
             .as_millis();
         let random: u32 = rand::random();
         Self(format!("{}-{:08x}", now, random))
