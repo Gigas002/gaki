@@ -12,7 +12,6 @@
 use gaki_tui::app::browser::{Browser, View};
 use gaki_tui::app::game::Game;
 use gaki_tui::app::steam::{ChatMessage, Friend, FriendLookup, LibraryGame};
-use gaki_tui::ui;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
@@ -245,9 +244,8 @@ fn right_pane_splits_detail_over_friends() {
             .split(right);
         let selected = b.selected();
         f.render_widget(
-            ui::detail::detail(
-                selected.as_ref(),
-                false,
+            gaki_tui::screens::library::widgets::detail::render(
+                &gaki_tui::screens::library::widgets::detail::props(selected.as_ref(), false),
                 40,
                 split[0].height.saturating_sub(2),
             ),

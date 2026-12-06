@@ -2539,7 +2539,8 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       keys, their boxes' wording in the view model, the splash and the QR code sized
       in the view; ui::login's inline tests moved to the view's `tests.rs`); the
       library's tab boxes and status bar as widgets (`screens/library/widgets/`, Props
-      and a render each),
+      and a render each), then the detail pane (its word wrap moved to the design
+      system's `text` atom),
       `view_model::build` and `view::draw`, each with its sketch and both layers'
       tests. TUI golden identical at all three levels.
 - [ ] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens

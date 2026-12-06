@@ -5,7 +5,7 @@ use ratatui::Frame;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
 
 use crate::app::browser::{Browser, View};
-use crate::screens::library::widgets::{status_bar, tabs};
+use crate::screens::library::widgets::{detail, status_bar, tabs};
 use crate::ui;
 use crate::utils::image::ImgBuf;
 
@@ -82,18 +82,15 @@ pub fn draw(
         height: detail_area.height.saturating_sub(2),
     };
 
-    let desc_width = ui::detail::value_width(inner.width);
+    let desc_width = detail::value_width(inner.width);
+    let detail_props = detail::props(selected.as_ref(), browser.expand_description);
 
     // The art renders whenever it is loaded. While scrolling it is cleared (the
     // app drops it on a selection change), so nothing paints or resizes
     // mid-scroll. The faded background covers the whole pane, and the portrait
     // cover fills the region above `ID | Name`.
-    let content_h = ui::detail::content_height(
-        selected.as_ref(),
-        browser.expand_description,
-        desc_width.saturating_sub(1),
-    )
-    .min(inner.height);
+    let content_h =
+        detail::content_height(&detail_props, desc_width.saturating_sub(1)).min(inner.height);
     #[cfg(feature = "art")]
     ui::artwork::paint(frame, inner, background, cover, content_h);
     #[cfg(not(feature = "art"))]
@@ -102,12 +99,7 @@ pub fn draw(
     // The (transparent) detail table draws its frame and bottom-
     // aligned rows over the art.
     frame.render_widget(
-        ui::detail::detail(
-            selected.as_ref(),
-            browser.expand_description,
-            desc_width.saturating_sub(1),
-            inner.height,
-        ),
+        detail::render(&detail_props, desc_width.saturating_sub(1), inner.height),
         detail_area,
     );
 

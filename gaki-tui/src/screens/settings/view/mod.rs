@@ -155,7 +155,8 @@ pub fn editor_rows(editor: &Editor, width: usize) -> Vec<Vec<Seg>> {
     for field in &editor.fields {
         let indent = field.marker.text.chars().count() + field.label.text.chars().count();
         let mut parts =
-            crate::ui::detail::wrap(&field.value.text, width.saturating_sub(indent)).into_iter();
+            gaki_tui_ui::atoms::text::wrap(&field.value.text, width.saturating_sub(indent))
+                .into_iter();
         rows.push(vec![
             field.marker.clone(),
             field.label.clone(),
