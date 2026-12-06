@@ -375,3 +375,31 @@ Not covered: posting a review (it would post on the real account).
 | A Steam whose `steamapps` is a link (after `sruman steam relocate`) is read the same: libraries, installed games and their paths come out the same as before the move. | — | OK |
 | `stop` signals every process whose environment names the game's wine prefix. Games sharing a prefix share one wineserver, so stopping one ends the others either way. | low | Accepted (shared prefixes) |
 | The `sruman_steam` toggle and the session-token setting write only `config.toml`; changing where the tokens are kept asks first. | — | OK |
+
+## 7. Audit pass after the architecture refactor (2026-12-07)
+
+Covers what the refactor (phase 10 of [PLAN.md](PLAN.md)) wrote or moved: gaki-app,
+gaki-tui-ui, the TUI's screens, the tests that stopped waiting on the clock, plus a checklist
+read of the CLI's output path and the `unwrap`/`expect` left outside tests. Gates green at the
+three feature levels (825, 1012 and 1206 tests); `scripts/stress.sh 20`: 20 × 44 binaries,
+0 failures; `cargo deny check` passes.
+
+Not covered: coverage (`cargo-llvm-cov` can't find `llvm-tools-preview` on this machine);
+anything against the real Steam account.
+
+| Finding | Severity | Status |
+| ------- | -------- | ------ |
+| gaki-cli printed Steam's text (names, chat, reviews, store descriptions) as is, so an escape sequence in a name could retitle the window or clear the screen. Everything printed now goes through `output::style::terminal_safe`: newlines, tabs, carriage returns and colours stay, other control characters are dropped. The TUI was already safe: ratatui drops them (checked with a probe). | medium | Fixed (8f5ccd0) |
+| A downgrade thread that panicked holding the status lock poisoned it, and the Versions overlay's next draw panicked on `lock().unwrap()`. A poisoned status reads as none. | medium | Fixed (19dfa96) |
+| A system clock set before 1970 panicked a launch (`LaunchSessionId::generate`'s `expect("Time went backwards")`). It counts as 0 now. | low | Fixed (00b5978) |
+| With no game highlighted, the detail pane cut "No game selected" short: the text sat in the 13-column label column. It spans both columns. | low | Fixed (0c574cd) |
+| Four TUI test binaries set `XDG_CACHE_HOME` with `std::env::set_var` while other test threads could read the environment. The TUI's cache now follows a config directory set with `set_config_dir`, so the tests don't touch the environment. | low | Fixed (f3988d9) |
+| The token store's directory error read "error while directory … for tokens". | low | Fixed (08a0186) |
+| `StatefulList`, `Mode::Failed` (never entered, so its "no session" box never showed) and `SessionHealth::daemon` (always false) were unreachable. | low | Removed (bf69a49) |
+| `allowed_games` lists app types, but every library entry is typed `Game` (the library listing carries no type), so only leaving `Game` out changes anything. GAKI-TUI.md says so; typing entries from PICS is a feature for later. | low | Documented (b46cda6) |
+| libgaki's public API has fields and a stage that do nothing: `LibraryGame::update_queued` is never set, `DepotInfo::file_count` is always 0 and `is_owned` always `None` (no view shows them), `UserAppConfig`'s `hidden` and `favorite` are unused, and `FinalizeStage` is a no-op in the default pipeline. Removing them breaks libgaki's API; that belongs to a planned breaking change, not an audit fix. | low | Accepted (public API) |
+| gaki-steam-cdn derives from Apache-2.0 code, and its `LICENSE-APACHE` was deleted in 5d1de89. Apache-2.0 §4(a) asks for the license text with a derivative. | — | For the owner to decide |
+
+Performance against the commit before the refactor (49fd710), release builds, 30 runs each:
+`--help` 2.22 → 2.27 ms, `config check` 3.16 → 3.07 ms (the same within noise), peak memory
+7.7 → 7.8 MB and 10.9 → 11.4 MB. The release binary went from 30.4 MB to 22.9 MB (stripped).
