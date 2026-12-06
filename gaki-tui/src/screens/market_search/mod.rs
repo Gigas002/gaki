@@ -1,10 +1,29 @@
-//! The Community Market search overlay.
+//! The Community Market search overlay: type a query, `Enter` searches (off the UI
+//! thread), up and down move through the results, the price key looks up the
+//! highlighted item's price, `Esc` closes. Letters always type, so `q`, `j` and `k`
+//! are not keys here.
+//!
+//! ```text
+//! ╭Market search ([Enter] search  [Tab] price  [Esc] close)╮
+//! │Search: card_                                           │
+//! │                                                        │
+//! │▶ Trading Card  0.05  x120  [Portal 2]                  │
+//! │  Foil Card  0.40  x8  [Portal 2]                       │
+//! ╰────────────────────────────────────────────────────────╯
+//! ```
+
+pub mod view;
+pub mod view_model;
 
 use std::sync::Arc;
 use std::thread;
 
-use super::Browser;
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
 use crate::app::steam;
+use crate::keymap::Key;
+use crate::screens::own;
 
 impl Browser {
     // --- Community Market search overlay ---
@@ -197,5 +216,28 @@ impl Browser {
     /// Move the search-results highlight up by one row (clamped).
     pub fn market_result_previous(&mut self) {
         self.market_results_index = self.market_results_index.saturating_sub(1);
+    }
+}
+
+/// Keys in the market search: type, search, move, price, close.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    // Market search overlay: typing edits the query, Enter
+    // runs the search (off-thread), Up/Down move the result
+    // highlight, Tab prices the highlighted result (off-thread),
+    // Esc closes. q/j/k are NOT shortcuts here so they can be
+    // typed into the query.
+    // Pricing uses a key that doesn't type (Tab by default), so
+    // every letter stays typeable into the query.
+    use crate::keymap::MarketSearchAction as Ms;
+    match (own::<Ms>(key, None), input) {
+        (Some(Ms::Price), _) => browser.lookup_market_price(),
+        (None, KeyCode::Esc) => browser.close_market_search(),
+        (None, KeyCode::Enter) => browser.submit_market_search(),
+        (None, KeyCode::Down) => browser.market_result_next(),
+        (None, KeyCode::Up) => browser.market_result_previous(),
+        (None, KeyCode::Backspace) => browser.market_query_pop(),
+        (None, KeyCode::Char(c)) if !key.ctrl && !key.alt => browser.market_query_push(c),
+        _ => {}
     }
 }

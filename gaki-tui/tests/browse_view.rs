@@ -291,7 +291,8 @@ fn cloud_overlay_shows_directional_hints() {
 
     terminal
         .draw(|f| {
-            ui::cloud::draw(f, Rect::new(0, 0, 80, 12), &browser);
+            let vm = gaki_tui::screens::cloud::view_model::build(&browser);
+            gaki_tui::screens::cloud::view::draw(f, Rect::new(0, 0, 80, 12), &vm);
         })
         .unwrap();
 
@@ -868,7 +869,10 @@ fn workshop_comment_prompt_flow() {
 fn render_cloud(browser: &Browser, width: u16, height: u16) -> String {
     let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
     terminal
-        .draw(|f| ui::cloud::draw(f, Rect::new(0, 0, width, height), browser))
+        .draw(|f| {
+            let vm = gaki_tui::screens::cloud::view_model::build(browser);
+            gaki_tui::screens::cloud::view::draw(f, Rect::new(0, 0, width, height), &vm)
+        })
         .unwrap();
     let buffer = terminal.backend().buffer();
     (0..height)

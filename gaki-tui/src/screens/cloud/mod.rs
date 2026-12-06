@@ -1,10 +1,28 @@
-//! The Steam Cloud overlay: the game's cloud files, syncing them, and
-//! resolving saves that differ between Steam Cloud and this machine. The
-//! list and the syncs load in the background.
+//! The Steam Cloud overlay: the highlighted game's cloud files; keys sync them both
+//! ways, download only or upload only (each in the background). After a sync leaves
+//! saves that differ, they're listed with each side's size and time, the newer marked,
+//! and keys keep the cloud or the local copies (after a yes/no). The list and the syncs
+//! load in the background.
+//!
+//! ```text
+//! ╭Steam Cloud ([s] sync  [d] down  [u] up  [Esc] close)╮
+//! │Synced.                                              │
+//! │                                                     │
+//! │NAME                       SIZE     MODIFIED (UTC)   │
+//! │save1.dat                  12 KB    2026-11-02 10:14 │
+//! ╰─────────────────────────────────────────────────────╯
+//! ```
 
-use super::Browser;
+pub mod view;
+pub mod view_model;
+
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
 use crate::app::browser::job::Load;
 use crate::app::steam::{self, CloudConflict, CloudDirection, CloudResolve, CloudSyncResult};
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 
 /// The overlay's background work and conflicts.
 #[derive(Default)]
@@ -140,5 +158,33 @@ fn done_message(direction: CloudDirection, resolve: CloudResolve) -> &'static st
         (_, CloudDirection::Both) => "Synced.",
         (_, CloudDirection::Down) => "Downloaded.",
         (_, CloudDirection::Up) => "Uploaded.",
+    }
+}
+
+/// Keys in the cloud overlay: the resolve question takes y/n; otherwise sync, keep a
+/// side, close.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    // Steam Cloud overlay: Esc/q close, s syncs both ways,
+    // d downloads only, u uploads only (each in the background);
+    // after conflicts, c keeps the cloud copies and l the local
+    // ones, both after a y/n.
+    if browser.cloud_state.confirm.is_some() {
+        browser.answer_cloud_resolve(matches!(input, KeyCode::Char('y' | 'Y')));
+        return;
+    }
+    if input == KeyCode::Esc {
+        browser.close_cloud();
+        return;
+    }
+    use crate::keymap::CloudAction as C;
+    match own::<C>(key, None) {
+        Some(C::Sync) => browser.sync_cloud(steam::CloudDirection::Both),
+        Some(C::Download) => browser.sync_cloud(steam::CloudDirection::Down),
+        Some(C::Upload) => browser.sync_cloud(steam::CloudDirection::Up),
+        Some(C::KeepCloud) => browser.begin_cloud_resolve(steam::CloudResolve::KeepCloud),
+        Some(C::KeepLocal) => browser.begin_cloud_resolve(steam::CloudResolve::KeepLocal),
+        None if common(key) == Some(O::Close) => browser.close_cloud(),
+        None => {}
     }
 }

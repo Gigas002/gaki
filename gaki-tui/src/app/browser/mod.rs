@@ -7,8 +7,6 @@
 
 #[cfg(feature = "social")]
 mod chat;
-#[cfg(feature = "cloud")]
-pub mod cloud;
 pub mod depots;
 pub mod game_info;
 mod help;
@@ -19,8 +17,6 @@ pub mod installs;
 pub mod job;
 mod library;
 mod links;
-#[cfg(feature = "market")]
-mod market;
 #[cfg(feature = "install")]
 mod relocate;
 pub mod settings;
@@ -72,7 +68,7 @@ pub struct Browser {
     pub cloud_status: String,
     /// The cloud overlay's loads, sync job and conflicts.
     #[cfg(feature = "cloud")]
-    pub cloud_state: cloud::CloudState,
+    pub cloud_state: crate::screens::cloud::CloudState,
     /// Whether the account overlay is open.
     pub show_account: bool,
     /// The fetched account details, shown by the account overlay.
@@ -344,14 +340,14 @@ pub struct Browser {
     /// one's results when Enter is hit in rapid succession (mirrors
     /// `friend_search_gen`).
     #[cfg(feature = "market")]
-    market_search_gen: u64,
+    pub(crate) market_search_gen: u64,
     /// Shared cell the background search worker publishes its (gen-tagged) result
     /// into.
     #[cfg(feature = "market")]
-    market_search_cell: Arc<Mutex<(u64, steam::MarketSearchState)>>,
+    pub(crate) market_search_cell: Arc<Mutex<(u64, steam::MarketSearchState)>>,
     /// Shared cell the background price worker publishes its result into.
     #[cfg(feature = "market")]
-    market_price_cell: Arc<Mutex<steam::MarketPriceState>>,
+    pub(crate) market_price_cell: Arc<Mutex<steam::MarketPriceState>>,
     /// Per-game install controls, keyed by app id. An entry is created when the
     /// UI starts an install and lets it pause/stop the in-flight download.
     #[cfg(feature = "install")]
@@ -498,7 +494,7 @@ impl Browser {
             cloud_files: Vec::new(),
             cloud_status: String::new(),
             #[cfg(feature = "cloud")]
-            cloud_state: cloud::CloudState::default(),
+            cloud_state: crate::screens::cloud::CloudState::default(),
             show_account: false,
             account_info: None,
             show_config: false,

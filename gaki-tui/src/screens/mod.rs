@@ -7,6 +7,8 @@ pub mod achievements;
 pub mod actions;
 #[cfg(feature = "versioning")]
 pub mod branches;
+#[cfg(feature = "cloud")]
+pub mod cloud;
 #[cfg(feature = "collections")]
 pub mod collections;
 #[cfg(any(feature = "install", feature = "social"))]
@@ -25,6 +27,8 @@ pub mod launch;
 pub mod launch_targets;
 #[cfg(feature = "market")]
 pub mod market;
+#[cfg(feature = "market")]
+pub mod market_search;
 pub mod proton;
 #[cfg(feature = "install")]
 pub mod relocate;

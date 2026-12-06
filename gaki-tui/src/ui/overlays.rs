@@ -64,7 +64,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
         // Pass the inner content height (minus the block border) so the
         // result window never overflows the overlay.
         let rows = area.height.saturating_sub(2) as usize;
-        frame.render_widget(ui::market_search::market_search(browser, rows), area);
+        crate::screens::market_search::view::draw(
+            frame,
+            area,
+            &crate::screens::market_search::view_model::build(browser, rows),
+        );
     }
 
     // Workshop overlay floats above everything.
@@ -88,7 +92,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_cloud {
         let area = ui::centered_rect(70, 80, frame.area());
         frame.render_widget(Cover, area);
-        ui::cloud::draw(frame, area, browser);
+        crate::screens::cloud::view::draw(
+            frame,
+            area,
+            &crate::screens::cloud::view_model::build(browser),
+        );
     }
 
     // Launch-options overlay floats above everything.

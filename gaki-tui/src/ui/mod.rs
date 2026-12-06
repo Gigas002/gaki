@@ -7,8 +7,6 @@
 pub mod artwork;
 #[cfg(feature = "social")]
 pub mod chat;
-#[cfg(feature = "cloud")]
-pub mod cloud;
 pub mod config;
 pub mod depots;
 pub mod detail;
@@ -19,8 +17,6 @@ pub mod installs;
 pub mod library;
 pub mod list;
 pub mod login;
-#[cfg(feature = "market")]
-pub mod market_search;
 pub mod overlays;
 #[cfg(feature = "store")]
 pub mod shop;

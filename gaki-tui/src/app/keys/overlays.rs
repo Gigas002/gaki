@@ -10,8 +10,6 @@ use crate::screens::{common, own};
 
 use crate::app::AppResult;
 use crate::app::library::Library;
-#[cfg(feature = "cloud")]
-use crate::app::steam;
 
 /// Handle `input` in the open overlay; overlays a build leaves out are
 /// skipped. Returns `false` when none is open.
@@ -43,28 +41,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "cloud")]
     if browser.show_cloud {
-        // Steam Cloud overlay: Esc/q close, s syncs both ways,
-        // d downloads only, u uploads only (each in the background);
-        // after conflicts, c keeps the cloud copies and l the local
-        // ones, both after a y/n.
-        if browser.cloud_state.confirm.is_some() {
-            browser.answer_cloud_resolve(matches!(input, KeyCode::Char('y' | 'Y')));
-            return Ok(true);
-        }
-        if input == KeyCode::Esc {
-            browser.close_cloud();
-            return Ok(true);
-        }
-        use crate::keymap::CloudAction as C;
-        match own::<C>(key, None) {
-            Some(C::Sync) => browser.sync_cloud(steam::CloudDirection::Both),
-            Some(C::Download) => browser.sync_cloud(steam::CloudDirection::Down),
-            Some(C::Upload) => browser.sync_cloud(steam::CloudDirection::Up),
-            Some(C::KeepCloud) => browser.begin_cloud_resolve(steam::CloudResolve::KeepCloud),
-            Some(C::KeepLocal) => browser.begin_cloud_resolve(steam::CloudResolve::KeepLocal),
-            None if common(key) == Some(O::Close) => browser.close_cloud(),
-            None => {}
-        }
+        crate::screens::cloud::key(browser, key);
         return Ok(true);
     }
     if browser.show_achievements {
@@ -121,24 +98,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "market")]
     if browser.show_market_search {
-        // Market search overlay: typing edits the query, Enter
-        // runs the search (off-thread), Up/Down move the result
-        // highlight, Tab prices the highlighted result (off-thread),
-        // Esc closes. q/j/k are NOT shortcuts here so they can be
-        // typed into the query.
-        // Pricing uses a key that doesn't type (Tab by default), so
-        // every letter stays typeable into the query.
-        use crate::keymap::MarketSearchAction as Ms;
-        match (own::<Ms>(key, None), input) {
-            (Some(Ms::Price), _) => browser.lookup_market_price(),
-            (None, KeyCode::Esc) => browser.close_market_search(),
-            (None, KeyCode::Enter) => browser.submit_market_search(),
-            (None, KeyCode::Down) => browser.market_result_next(),
-            (None, KeyCode::Up) => browser.market_result_previous(),
-            (None, KeyCode::Backspace) => browser.market_query_pop(),
-            (None, KeyCode::Char(c)) if !key.ctrl && !key.alt => browser.market_query_push(c),
-            _ => {}
-        }
+        crate::screens::market_search::key(browser, key);
         return Ok(true);
     }
     #[cfg(feature = "workshop")]
