@@ -21,15 +21,33 @@ fn render<F: FnOnce(&mut ratatui::Frame)>(w: u16, h: u16, draw: F) -> String {
         .collect()
 }
 
+/// Point the config and cache at a directory of this test process's own, under
+/// `CARGO_TARGET_TMPDIR`: parallel runs of this binary (`scripts/stress.sh`) must not
+/// share files. Made once per process, cleared of anything an earlier process with the
+/// same PID left; the other tests wait for it.
+fn isolate_config() {
+    static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+    DIR.get_or_init(|| {
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
+            "{}-{}",
+            module_path!(),
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create the test config dir");
+        libgaki::core::config::set_config_dir(dir.clone());
+        // SAFETY: set before any Config::cached() call in this test process.
+        #[allow(unsafe_code)]
+        unsafe {
+            std::env::set_var("XDG_CACHE_HOME", &dir);
+        }
+        dir
+    });
+}
+
 #[test]
 fn a_custom_keymap_shows_everywhere() {
-    let dir = std::env::temp_dir().join("gaki-tui-keymap-live");
-    libgaki::core::config::set_config_dir(dir.clone());
-    // SAFETY: set before anything reads it, in this single-test process.
-    #[allow(unsafe_code)]
-    unsafe {
-        std::env::set_var("XDG_CACHE_HOME", &dir);
-    }
+    isolate_config();
     keymap::install(
         Keymap::parse(
             "[library]\nfilter = \"ctrl+f\"\nfavourite = \"*\"\nhide = []\nsteam_page = [\"e\", \"F5\"]\nachievements = \"alt+a\"\n[installs]\npause = \"z\"\n[overlay]\ndown = [\"j\", \"ctrl+n\"]\n[friends]\nprofile = \"alt+v\"\n[dlc]\nenable = \"+\"\n",
