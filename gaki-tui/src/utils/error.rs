@@ -25,12 +25,6 @@ impl From<SendError<Command>> for TuiError {
     }
 }
 
-impl From<serde_json::Error> for TuiError {
-    fn from(err: serde_json::Error) -> TuiError {
-        TuiError::Problem(format!("{:?}", err))
-    }
-}
-
 impl<T> From<PoisonError<T>> for TuiError {
     fn from(err: PoisonError<T>) -> TuiError {
         TuiError::Problem(format!("{:?}", err))

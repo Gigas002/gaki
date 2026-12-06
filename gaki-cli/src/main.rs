@@ -3,6 +3,7 @@ use anyhow::Result;
 use anyhow::bail;
 use clap::Parser;
 
+mod logger;
 #[macro_use]
 mod output;
 #[cfg(feature = "authentication")]
@@ -187,7 +188,7 @@ async fn async_main(cli: Cli) {
     let log = cli.log.as_deref();
     #[cfg(feature = "authentication")]
     if matches!(cli.command, Command::Daemon { command: None }) {
-        libgaki::infra::logging::init_daemon_logging(cli.verbose, log);
+        logger::init_daemon_logging(cli.verbose, log);
 
         // Bare `gaki-cli daemon`: become the shared-session server. Never forwards.
         if let Err(e) = daemon::run_server().await {
@@ -196,7 +197,7 @@ async fn async_main(cli: Cli) {
         }
         return;
     }
-    libgaki::infra::logging::init_cli_logging(cli.verbose, log);
+    logger::init_cli_logging(cli.verbose, log);
 
     // Thin client: forward this command to a running daemon (auto-spawning one if
     // needed) so it runs against the single shared Steam session. If no daemon is

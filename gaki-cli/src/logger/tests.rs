@@ -18,6 +18,7 @@ fn directives_are_valid_env_filters() {
     }
 }
 
+#[cfg(feature = "authentication")]
 /// Run `f` inside a relay scope of `verbosity` under a subscriber made only of the
 /// daemon's relay layers; return what was relayed to the client's stderr.
 async fn relayed_at(verbosity: u8, f: impl FnOnce()) -> String {
@@ -26,17 +27,18 @@ async fn relayed_at(verbosity: u8, f: impl FnOnce()) -> String {
 
     let seen = Arc::new(Mutex::new(Vec::<u8>::new()));
     let sink_seen = Arc::clone(&seen);
-    let relay = super::super::relay::Relay::new(
+    let relay = relay::Relay::new(
         verbosity,
         Arc::new(move |_, bytes: &[u8]| sink_seen.lock().unwrap().extend_from_slice(bytes)),
     );
     let subscriber = tracing_subscriber::registry().with(relay_layers());
     let _guard = tracing::subscriber::set_default(subscriber);
-    super::super::relay::scoped(relay, async { f() }).await;
+    relay::scoped(relay, async { f() }).await;
 
     String::from_utf8_lossy(&seen.lock().unwrap()).into_owned()
 }
 
+#[cfg(feature = "authentication")]
 // The only test touching the global watcher registry, so it can't race another.
 #[tokio::test]
 async fn daemon_watchers_get_daemon_events_only_while_watching() {
@@ -45,7 +47,7 @@ async fn daemon_watchers_get_daemon_events_only_while_watching() {
 
     let seen = Arc::new(Mutex::new(Vec::<u8>::new()));
     let sink_seen = Arc::clone(&seen);
-    let watcher = super::super::relay::Relay::new(
+    let watcher = relay::Relay::new(
         1,
         Arc::new(move |_, bytes: &[u8]| sink_seen.lock().unwrap().extend_from_slice(bytes)),
     );
@@ -55,11 +57,11 @@ async fn daemon_watchers_get_daemon_events_only_while_watching() {
         .with(daemon_watch_layers());
     let _guard = tracing::subscriber::set_default(subscriber);
 
-    let watch = super::super::relay::watch_daemon(watcher);
+    let watch = relay::watch_daemon(watcher);
     tracing::debug!("daemon-debug");
     tracing::trace!("daemon-trace");
     // A request's own events reach it through its relay, not a second time as daemon output.
-    super::super::relay::scoped(request, async { tracing::info!("request-info") }).await;
+    relay::scoped(request, async { tracing::info!("request-info") }).await;
     drop(watch);
     tracing::info!("after-unwatch");
 
@@ -73,6 +75,7 @@ async fn daemon_watchers_get_daemon_events_only_while_watching() {
     assert!(!out.contains("after-unwatch"), "{out}");
 }
 
+#[cfg(feature = "authentication")]
 #[tokio::test]
 async fn relay_follows_the_requesters_verbosity() {
     let quiet = relayed_at(0, || {

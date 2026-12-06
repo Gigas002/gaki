@@ -4,6 +4,8 @@ use crate::steam_client::{
     AddedFriend, ChatMessage, Friend, SentMessage, SteamClient, UserProfile,
 };
 use anyhow::Result;
+/// The chat connection and its events, so frontends need not name the protocol crate.
+pub use gaki_steam_vent::chat::{ChatClient, ChatEvent};
 use std::time::Duration;
 
 /// How long a fresh connection gathers friend presence before reporting.
@@ -82,7 +84,7 @@ pub async fn history(client: &SteamClient, steam_id: u64, count: u32) -> Result<
 
 /// Go online (so Steam delivers messages) and open the chat notification
 /// stream. Presence failures are logged, not fatal.
-pub async fn open_chat(client: &SteamClient) -> Result<gaki_steam_vent::chat::ChatClient> {
+pub async fn open_chat(client: &SteamClient) -> Result<ChatClient> {
     if let Err(e) = client.announce_configured_presence().await {
         tracing::warn!("could not announce presence: {e:#}");
     }
@@ -91,8 +93,7 @@ pub async fn open_chat(client: &SteamClient) -> Result<gaki_steam_vent::chat::Ch
 
 /// The conversation partner an incoming chat event belongs to, or `None`
 /// for a kind of event this version doesn't know.
-pub fn event_partner(event: &gaki_steam_vent::chat::ChatEvent) -> Option<u64> {
-    use gaki_steam_vent::chat::ChatEvent;
+pub fn event_partner(event: &ChatEvent) -> Option<u64> {
     match event {
         ChatEvent::Message(e) | ChatEvent::EchoMessage(e) | ChatEvent::GameInvite(e) => {
             Some(u64::from(e.source))

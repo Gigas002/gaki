@@ -77,7 +77,6 @@ tokio-stream = { workspace = true, optional = true }
 toml.workspace = true
 toml_edit.workspace = true
 tracing.workspace = true
-tracing-subscriber.workspace = true
 walkdir.workspace = true
 zip = { workspace = true, optional = true }
 

@@ -30,11 +30,6 @@ The code predates these rules; the refactor that brings it here comes next (the 
 new code follows the rules, and a change that touches an item below moves it toward them.
 
 - **New crates** to create: `gaki-app`, `gaki-tui-ui`.
-- **Manifests against [CRATES.md](CRATES.md)** (`check_crates.py`, run 2026-12-05 on the code as it was):
-  - `gaki-cli` has a dependency on `gaki-steam-vent`, not allowed
-  - `gaki-tui` depends on `reqwest`, restricted to other crates
-  - `gaki-tui` depends on `serde_json`, restricted to other crates
-  - `libgaki` depends on `tracing-subscriber`, restricted to other crates
 - **UI** (§4.1): the look moves into the design system crate (tokens, atoms, molecules); each screen splits into state (`mod.rs`), `view_model/` and `view/`; widgets become `Props` + `props(...)` + `render`; the loop takes its clock and key source as ports; UI tests by layer (§7.8).
 - **Use cases**: what the frontends share moves into `gaki-app`; which modules move, and how much IO stays in the library below it, is decided in the refactor's plan, with the user.
 - **Tooling** from the template: `scripts/gates.sh` (with the `crates` gate, `scripts/check_crates.py`), `stress.sh`, `coverage.sh` and `measure.py`. Until then, the commands in AGENTS.md.

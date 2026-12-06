@@ -82,3 +82,25 @@ audited). **Cost**: the connections use classical X25519 key exchange. Unlike a 
 tool, gaki sends Steam refresh tokens, which last months, so recorded traffic decrypted by
 a future quantum computer would expose a token that may still be valid. Revisit when ring
 gains ML-KEM or rustls 0.24 ships, or sooner if the user prefers AWS-LC.
+
+## 2026-12-06 Logging set-up in gaki-cli, the relay in libgaki
+
+**Decision**: the subscriber set-up for the CLI and the daemon (`init_cli_logging`,
+`init_daemon_logging`, the relay layers and filters, the `--log` check) moves from
+`libgaki::infra::logging::cli` to `gaki-cli/src/logger/`; `tracing-subscriber` joins
+gaki-cli's row in CRATES.md and leaves libgaki. libgaki keeps the relay
+(`infra::logging::relay`): a launched game's output and a forwarded request's output go
+through it from deep inside libgaki, and its writers are plain `io::Write` types that
+gaki-cli hands to its layers. **Why**: setting up logging is a binary's job (CRATES.md:
+libgaki never sets up logging), and CRATES.md lists `tracing-subscriber` for gaki-tui only,
+though gaki-cli needs it too. **Alternatives**: the relay in gaki-cli too (libgaki would
+need a port for every child process it starts).
+
+## 2026-12-06 Web fetches in libgaki
+
+**Decision**: gaki-tui's GETs (artwork, ProtonDB's summary) go through
+`libgaki::web::fetch::Fetcher` and `libgaki::web::protondb`; gaki-tui drops `reqwest` and
+`serde_json`, and gaki-cli reaches chat events through `libgaki`'s social use cases
+instead of `gaki-steam-vent`. **Why**: CRATES.md restricts both libraries and the protocol
+crate to the layers below the frontends. **Alternatives**: gaki-app (CRATES.md doesn't
+allow it `reqwest`; a fetch is IO, libgaki's job).

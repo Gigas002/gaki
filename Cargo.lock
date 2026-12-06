@@ -1018,7 +1018,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
- "gaki-steam-vent",
  "libgaki",
  "qrcode",
  "rpassword",
@@ -1030,6 +1029,7 @@ dependencies = [
  "tokio",
  "tokio-stream",
  "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]
@@ -1120,9 +1120,7 @@ dependencies = [
  "libgaki",
  "qrcode",
  "ratatui",
- "reqwest",
  "serde",
- "serde_json",
  "tempfile",
  "tokio",
  "toml",
@@ -1733,7 +1731,6 @@ dependencies = [
  "toml",
  "toml_edit",
  "tracing",
- "tracing-subscriber",
  "walkdir",
  "zip",
 ]

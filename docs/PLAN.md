@@ -2482,9 +2482,14 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
 | The real app can't be driven without a Steam account | The goldens cover what runs offline; the binaries are run to their sign-in prompts | What isn't covered is said in the report |
 
 - [x] **10.1** Dependencies updated, dependabot grouped (5a72d2f).
-- [ ] **10.2** The crate rules: the logging set-up to gaki-cli, the chat events and the
+- [x] **10.2** The crate rules: the logging set-up to gaki-cli, the chat events and the
       ProtonDB fetch off the restricted crates. Done when `check_crates.py` reports only
       the two missing crates.
+      _Done:_ `gaki-cli/src/logger/` (the set-up, gated on `authentication` like the
+      daemon); libgaki's relay writers are public `io::Write` types;
+      `libgaki::web::{fetch, protondb}` with 4 tests; `social::{ChatClient, ChatEvent}`
+      re-exported. The CLI golden (every `--help`, 71 offline commands, at full and
+      default features) is identical.
 - [ ] **10.3** `gaki-app` from `libgaki::ops`; the frontends call it.
 - [ ] **10.4** Workspace lints (`missing_docs`, `unsafe_code` denied but at the
       process and environment calls that need it); the public items documented; the two

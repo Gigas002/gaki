@@ -1,4 +1,5 @@
-//! Global logging setup for the `gaki-cli` command-line binary.
+//! Global logging setup for the `gaki-cli` command-line binary, over libgaki's
+//! relay (`libgaki::infra::logging::relay`).
 //!
 //! Previously the binary initialised tracing with a bare
 //! `tracing_subscriber::fmt()...init()`. That fixed the level at `info` for
@@ -19,6 +20,7 @@
 //! The daemon uses [`init_daemon_logging`] instead, which also relays each forwarded
 //! command's events to its client at that client's `-v` level.
 
+use libgaki::infra::logging::relay;
 use std::io::IsTerminal;
 use tracing_subscriber::EnvFilter;
 
@@ -29,7 +31,7 @@ use tracing_subscriber::EnvFilter;
 /// `filter`, an `EnvFilter` directive string such as `debug,gaki_steam_vent=info`,
 /// takes precedence over `verbosity`.
 pub fn init_cli_logging(verbosity: u8, filter: Option<&str>) {
-    super::relay::set_local_verbosity(verbosity);
+    relay::set_local_verbosity(verbosity);
     let filter = resolve_filter(verbosity, filter);
 
     tracing_subscriber::fmt()
@@ -43,6 +45,7 @@ pub fn init_cli_logging(verbosity: u8, filter: Option<&str>) {
         .init();
 }
 
+#[cfg(feature = "authentication")]
 /// Initialise global tracing for the session daemon (`gaki-cli daemon`).
 ///
 /// The daemon's own events go to its stderr as in [`init_cli_logging`]. On top, one
@@ -68,9 +71,11 @@ pub fn init_daemon_logging(verbosity: u8, filter: Option<&str>) {
         .init();
 }
 
+#[cfg(feature = "authentication")]
 /// The highest `-v` count with its own directive set; more `-v`s behave like it.
 const MAX_VERBOSITY: u8 = 3;
 
+#[cfg(feature = "authentication")]
 /// One relay fmt layer per verbosity level (see [`init_daemon_logging`]). Layers
 /// differ in filter and in whether targets are shown, mirroring the local CLI.
 fn relay_layers<S>() -> Vec<Box<dyn tracing_subscriber::Layer<S> + Send + Sync>>
@@ -82,7 +87,7 @@ where
     (0..=MAX_VERBOSITY)
         .map(|level| {
             tracing_subscriber::fmt::layer()
-                .with_writer(super::relay::RelayWriter)
+                .with_writer(|| relay::RelayWriter)
                 // The client's terminal is unknown here; keep relayed logs plain.
                 .with_ansi(false)
                 .with_target(level >= 2)
@@ -97,8 +102,9 @@ where
         .collect()
 }
 
+#[cfg(feature = "authentication")]
 /// One layer per verbosity level relaying the daemon's *own* events (those raised
-/// outside any request) to requests that [`watch_daemon`](super::relay::watch_daemon).
+/// outside any request) to requests that [`relay::watch_daemon`].
 fn daemon_watch_layers<S>() -> Vec<Box<dyn tracing_subscriber::Layer<S> + Send + Sync>>
 where
     S: tracing::Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>,
@@ -108,7 +114,7 @@ where
     (0..=MAX_VERBOSITY)
         .map(|level| {
             tracing_subscriber::fmt::layer()
-                .with_writer(super::relay::DaemonWatchWriter {
+                .with_writer(move || relay::DaemonWatchWriter {
                     level,
                     max: MAX_VERBOSITY,
                 })
@@ -125,6 +131,7 @@ where
         .collect()
 }
 
+#[cfg(feature = "authentication")]
 /// Which events a [`RelayFilter`] considers.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum RelayScope {
@@ -134,6 +141,7 @@ enum RelayScope {
     Daemon,
 }
 
+#[cfg(feature = "authentication")]
 /// Passes an event in `scope` for `level`, and only if `level`'s directives enable it.
 struct RelayFilter {
     level: u8,
@@ -141,17 +149,16 @@ struct RelayFilter {
     scope: RelayScope,
 }
 
+#[cfg(feature = "authentication")]
 impl<S> tracing_subscriber::layer::Filter<S> for RelayFilter {
     fn enabled(
         &self,
         meta: &tracing::Metadata<'_>,
         cx: &tracing_subscriber::layer::Context<'_, S>,
     ) -> bool {
-        let in_scope = match (self.scope, super::relay::current_verbosity()) {
+        let in_scope = match (self.scope, relay::current_verbosity()) {
             (RelayScope::Request, Some(v)) => v.min(MAX_VERBOSITY) == self.level,
-            (RelayScope::Daemon, None) => {
-                super::relay::has_daemon_watcher(self.level, MAX_VERBOSITY)
-            }
+            (RelayScope::Daemon, None) => relay::has_daemon_watcher(self.level, MAX_VERBOSITY),
             _ => false,
         };
         in_scope

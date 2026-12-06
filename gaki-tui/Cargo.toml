@@ -39,9 +39,7 @@ image = { workspace = true, optional = true }
 # Render the Steam login QR challenge as terminal blocks on the login page.
 qrcode.workspace = true
 ratatui.workspace = true
-reqwest.workspace = true
 serde.workspace = true
-serde_json.workspace = true
 toml.workspace = true
 tokio.workspace = true
 tracing.workspace = true

@@ -63,7 +63,7 @@ flowchart TD
 | `libgaki` | `gaki-steam-cdn`, `gaki-steam-vent`, `gaki-steam-vent-proto` |  | `reqwest`, `serde_json`, `toml` |
 | `gaki-app` | `libgaki` |  | `serde_json`, `toml` |
 | `gaki-tui-ui` |  |  | `ratatui` |
-| `gaki-cli` | `gaki-app`, `libgaki` |  | `clap`, `serde_json` |
+| `gaki-cli` | `gaki-app`, `libgaki` |  | `clap`, `serde_json`, `tracing-subscriber` |
 | `gaki-tui` | `gaki-app`, `gaki-tui-ui`, `libgaki` |  | `clap`, `image`, `ratatui`, `toml`, `tracing-subscriber` |
 <!-- crates:end -->
 

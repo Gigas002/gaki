@@ -1,10 +1,8 @@
-pub mod cli;
 pub mod event_log;
 pub mod relay;
 pub mod session;
 pub mod wine_capture;
 
-pub use cli::*;
 pub use event_log::*;
 pub use session::*;
 pub use wine_capture::*;

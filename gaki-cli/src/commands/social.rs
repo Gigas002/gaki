@@ -167,8 +167,8 @@ pub(crate) async fn cmd_chat_history(steamid: u64, count: u32) -> Result<()> {
 
 /// Render one incoming chat event for `gaki-cli chat open`, filtered to the
 /// conversation with `target` as one friendly line.
-pub(crate) fn render_chat_event(target: u64, event: gaki_steam_vent::chat::ChatEvent) {
-    use gaki_steam_vent::chat::ChatEvent;
+pub(crate) fn render_chat_event(target: u64, event: social::ChatEvent) {
+    use social::ChatEvent;
     // Every event carries the conversation partner's SteamID; ignore events for
     // other conversations sharing this connection's notification stream.
     if social::event_partner(&event) != Some(target) {

@@ -1,28 +1,19 @@
-use serde::{Deserialize, Serialize};
+//! A game's ProtonDB rating, as the detail pane shows it.
 
-#[allow(non_snake_case)]
-#[derive(Serialize, Deserialize, Debug)]
-pub struct ProtonData {
-    confidence: String,
-    score: f32,
-    tier: String,
-    total: i32,
+use libgaki::web::protondb::Summary;
 
-    // We don't control the API. Pascal case isn't half bad though.
-    trendingTier: String,
-    bestReportedTier: String,
-}
-
-const PROTON_API: &str = "https://www.protondb.com/api/v1/reports/summaries";
+/// A game's ProtonDB summary (`libgaki::web::protondb`).
+#[derive(Debug)]
+pub struct ProtonData(Summary);
 
 impl ProtonData {
+    /// Fetch app `id`'s summary; `None` when there is none or it can't be fetched.
     pub fn get(id: i32) -> Option<Self> {
-        let url = format!("{}/{}.json", PROTON_API, id);
-        let body = crate::utils::http::get(&url)?;
-        serde_json::from_slice(&body).ok()
+        crate::utils::http::protondb_summary(id).map(Self)
     }
 
+    /// The rating as shown: "gold (score: 0.87)".
     pub fn format(self) -> String {
-        format!("{} (score: {})", self.tier, self.score)
+        format!("{} (score: {})", self.0.tier, self.0.score)
     }
 }
