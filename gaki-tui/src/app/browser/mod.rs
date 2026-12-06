@@ -7,7 +7,6 @@
 
 #[cfg(feature = "social")]
 mod chat;
-mod help;
 #[cfg(feature = "install")]
 mod install;
 pub mod job;

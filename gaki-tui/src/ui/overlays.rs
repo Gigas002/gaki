@@ -88,7 +88,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_help {
         let area = ui::centered_rect(90, 84, frame.area());
         frame.render_widget(Cover, area);
-        frame.render_widget(ui::help::help(browser.help_scroll, area.width), area);
+        crate::screens::help::view::draw(
+            frame,
+            area,
+            &crate::screens::help::view_model::build(browser.help_scroll),
+        );
     }
 
     // Steam Cloud overlay floats above everything.

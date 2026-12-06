@@ -183,16 +183,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
         return Ok(true);
     }
     if browser.show_help {
-        // Help overlay: Esc/q/? close, j/k scroll.
-        match common(key) {
-            _ if matches!(input, KeyCode::Esc | KeyCode::Char('?')) => {
-                browser.show_help = false;
-            }
-            Some(O::Close) => browser.show_help = false,
-            Some(O::Down) => browser.help_scroll_down(),
-            Some(O::Up) => browser.help_scroll_up(),
-            _ => {}
-        }
+        crate::screens::help::key(browser, key);
         return Ok(true);
     }
     if browser.show_account {

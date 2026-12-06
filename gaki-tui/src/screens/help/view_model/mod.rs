@@ -1,22 +1,68 @@
-//! The help overlay (modal popup) listing every key binding this build has.
-
-use ratatui::layout::Alignment;
-use ratatui::text::{Line, Span, Text};
-use ratatui::widgets::Paragraph;
+//! What the help overlay says: its title (the scroll and close keys) and every key
+//! binding this build has, in groups, the keys read from the live keymap.
 
 #[cfg(feature = "social")]
 use crate::keymap::FriendsAction as Fr;
 use crate::keymap::{self, LibraryAction as A, OverlayAction as O};
-use crate::ui::theme;
+
+#[cfg(test)]
+mod tests;
+
+/// The overlay as plain values.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HelpVm {
+    /// `Help — <keys> scroll · <keys> close`.
+    pub title: String,
+    /// The entries, in order; the view puts the first half left, the rest right.
+    pub entries: Vec<Entry>,
+    /// The first row shown.
+    pub scroll: u16,
+}
+
+/// The overlay, scrolled `scroll` rows.
+pub fn build(scroll: u16) -> HelpVm {
+    HelpVm {
+        title: title(),
+        entries: entries(),
+        scroll,
+    }
+}
+
+fn title() -> String {
+    let map = keymap::get();
+    let mut close = vec!["Esc".to_string()];
+    close.extend(map.keys(O::Close).iter().map(ToString::to_string));
+    close.push("?".to_string());
+    format!(
+        "Help \u{2014} {} scroll \u{00b7} {} close",
+        crate::keymap::pair(O::Down, O::Up),
+        close.join("/")
+    )
+}
 
 /// One entry in the help list: a group header, a library action (its keys
 /// read from the live keymap), or a fixed binding.
-enum Entry {
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Entry {
+    /// A group's title.
     Header(&'static str),
     /// Keys read from the keymap, and what they do.
     Keys(String, &'static str),
+    /// Fixed keys, and what they do.
     Binding(&'static str, &'static str),
+    /// An empty half row.
     Blank,
+}
+
+impl Entry {
+    /// The entry's keys, if it has any.
+    pub fn keys(&self) -> Option<String> {
+        match self {
+            Entry::Keys(keys, _) => Some(keys.clone()),
+            Entry::Binding(keys, _) => Some((*keys).to_string()),
+            _ => None,
+        }
+    }
 }
 
 /// The key column for library `actions`, from the keymap; `—` when none
@@ -43,78 +89,8 @@ fn lib(actions: &[A]) -> String {
     }
 }
 
-/// Space between the two columns.
-const GAP: usize = 2;
-
-/// The column widths for an overlay `width` cells wide (borders included).
-struct Columns {
-    /// One column: the half of a row an entry gets.
-    col: usize,
-    /// The key field within a column: indent, the longest key, one space.
-    key: usize,
-}
-
-impl Columns {
-    fn new(width: u16, entries: &[Entry]) -> Self {
-        let col = (usize::from(width).saturating_sub(2 + GAP) / 2).max(1);
-        let longest = entries
-            .iter()
-            .filter_map(|e| e.keys())
-            .map(|k| k.chars().count())
-            .max()
-            .unwrap_or(0);
-        // The keys get at most half a column; a longer one is cut too.
-        let key = (2 + longest + 1).min(col / 2);
-        Self { col, key }
-    }
-}
-
-impl Entry {
-    fn keys(&self) -> Option<String> {
-        match self {
-            Entry::Keys(keys, _) => Some(keys.clone()),
-            Entry::Binding(keys, _) => Some((*keys).to_string()),
-            _ => None,
-        }
-    }
-}
-
-/// `text` padded or cut to exactly `width` characters; a cut ends in `…`.
-fn fit(text: &str, width: usize) -> String {
-    if text.chars().count() <= width {
-        format!("{text:<width$}")
-    } else {
-        let mut cut: String = text.chars().take(width.saturating_sub(1)).collect();
-        if width > 0 {
-            cut.push('\u{2026}');
-        }
-        cut
-    }
-}
-
-/// Render a single entry into the spans for one half of a row.
-fn entry_spans(entry: &Entry, columns: &Columns) -> Vec<Span<'static>> {
-    match entry {
-        Entry::Header(title) => vec![Span::styled(fit(title, columns.col), theme::heading())],
-        Entry::Keys(_, desc) | Entry::Binding(_, desc) => {
-            let keys = entry.keys().unwrap_or_default();
-            // Indent, then the keys; the last character of the field is
-            // always a space, so a long key never runs into its description.
-            let keys_field = format!("  {} ", fit(&keys, columns.key.saturating_sub(3)));
-            vec![
-                Span::styled(keys_field, theme::key()),
-                Span::styled(
-                    fit(desc, columns.col.saturating_sub(columns.key)),
-                    theme::value(),
-                ),
-            ]
-        }
-        Entry::Blank => vec![Span::raw(" ".repeat(columns.col))],
-    }
-}
-
-/// The full list of help entries, shared between rendering and the row count.
-fn entries() -> Vec<Entry> {
+/// The full list of help entries, shared between the view and the row count.
+pub fn entries() -> Vec<Entry> {
     vec![
         Entry::Header("Navigation"),
         Entry::Keys(lib(&[A::Down]), "move down"),
@@ -257,52 +233,7 @@ fn entries() -> Vec<Entry> {
     ]
 }
 
-/// The number of rendered rows (each row pairs two entries side by side).
+/// The number of rows drawn (each row pairs two entries side by side).
 pub fn row_count() -> u16 {
     entries().len().div_ceil(2) as u16
 }
-
-/// Build the help overlay content as a two-column paragraph.
-///
-/// `scroll` is the vertical row offset applied so the overlay can be scrolled
-/// when the bindings overflow the popup; `width` is the overlay's, borders
-/// included, which the columns are fitted to.
-pub fn help(scroll: u16, width: u16) -> Paragraph<'static> {
-    let entries = entries();
-    let columns = Columns::new(width, &entries);
-
-    // Split the entries into two roughly equal halves shown side by side.
-    let half = entries.len().div_ceil(2);
-    let (left, right) = entries.split_at(half);
-
-    let mut lines: Vec<Line<'static>> = Vec::with_capacity(half);
-    for (row, entry) in left.iter().enumerate() {
-        let mut spans = entry_spans(entry, &columns);
-        spans.push(Span::raw(" ".repeat(GAP)));
-        if let Some(entry) = right.get(row) {
-            spans.extend(entry_spans(entry, &columns));
-        }
-        lines.push(Line::from(spans));
-    }
-
-    let text = Text::from(lines);
-
-    Paragraph::new(text)
-        .block(theme::panel({
-            let map = keymap::get();
-            let mut close = vec!["Esc".to_string()];
-            close.extend(map.keys(O::Close).iter().map(ToString::to_string));
-            close.push("?".to_string());
-            format!(
-                "Help \u{2014} {} scroll \u{00b7} {} close",
-                crate::keymap::pair(O::Down, O::Up),
-                close.join("/")
-            )
-        }))
-        .style(theme::base())
-        .alignment(Alignment::Left)
-        .scroll((scroll, 0))
-}
-
-#[cfg(test)]
-mod tests;

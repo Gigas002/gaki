@@ -39,7 +39,8 @@ fn a_custom_keymap_shows_everywhere() {
     assert_eq!(keymap::get().label(LibraryAction::SteamPage), "e / F5");
 
     let help = render(100, 120, |f| {
-        f.render_widget(ui::help::help(0, f.area().width), f.area())
+        let vm = gaki_tui::screens::help::view_model::build(0);
+        gaki_tui::screens::help::view::draw(f, f.area(), &vm)
     });
     assert!(help.contains("ctrl+f"), "{help}");
     assert!(help.contains("e / F5"), "{help}");

@@ -2530,8 +2530,9 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       scroll, instead of writing it) and the Steam Store (on the new `list_panel`
       molecule), the depots with their file view, and the installs (a list item may
       span lines) and the Game info (the view hangs long fields under their value at
-      its width) and the Workshop with its browse and comments panes split into
-      state and keys,
+      its width), the Workshop with its browse and comments panes, and the help (its
+      entries in the view model, the columns fitted in the view) split into state and
+      keys,
       `view_model::build` and `view::draw`, each with its sketch and both layers'
       tests. TUI golden identical at all three levels.
 - [ ] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens
