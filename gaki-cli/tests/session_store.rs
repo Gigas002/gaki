@@ -115,7 +115,6 @@ fn logout_without_a_session_has_nothing_to_revoke() {
 #[cfg(feature = "library")]
 mod daemon_e2e {
     use super::*;
-    use std::time::{Duration, Instant};
 
     // Daemon subprocess; killed on drop.
     struct DaemonProc(std::process::Child);
@@ -128,7 +127,7 @@ mod daemon_e2e {
     }
 
     fn spawn_daemon(config_dir: &Path, socket: &Path) -> DaemonProc {
-        let child = gaki()
+        let mut child = gaki()
             .arg("--config-dir")
             .arg(config_dir)
             .arg("--socket")
@@ -138,12 +137,14 @@ mod daemon_e2e {
             .stderr(std::process::Stdio::null())
             .spawn()
             .expect("failed spawning the daemon");
-        // Marker too, so clients skip mismatch handling.
+        // Marker too, so clients skip mismatch handling. Waits for the files, or for the
+        // daemon to exit, yielding between looks: no time is measured.
         let marker = socket.with_extension("toml");
-        let deadline = Instant::now() + Duration::from_secs(10);
         while !socket.exists() || !marker.exists() {
-            assert!(Instant::now() < deadline, "daemon socket never appeared");
-            std::thread::sleep(Duration::from_millis(50));
+            if let Some(status) = child.try_wait().expect("daemon status") {
+                panic!("the daemon exited before it listened: {status}");
+            }
+            std::thread::yield_now();
         }
         DaemonProc(child)
     }

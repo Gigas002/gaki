@@ -170,17 +170,17 @@ fn on_transfer() -> Browser {
     browser
 }
 
-/// Poll the Transfer tab until its jobs finish.
+/// Poll the Transfer tab until its jobs finish, yielding between polls (no time is
+/// measured).
 fn settle(browser: &mut Browser) {
-    for _ in 0..200 {
+    loop {
         let tab = &mut browser.installs.as_mut().unwrap().transfer;
         tab.poll();
         if !tab.busy() {
             return;
         }
-        std::thread::sleep(std::time::Duration::from_millis(10));
+        std::thread::yield_now();
     }
-    panic!("the transfer job didn't finish");
 }
 
 #[test]

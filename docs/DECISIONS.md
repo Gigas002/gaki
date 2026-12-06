@@ -158,3 +158,21 @@ the runtime starts (`libgaki::core::net`), `setsid` between fork and exec
 table, a name and number each, which a doc line per code would only repeat. **Why**: the
 template's rules (ARCHITECTURE.md), as in the other repositories. **Alternatives**: one
 commit for every crate (too large to review); documenting each EResult code.
+
+## 2026-12-07 Tests wait on events, not time
+
+**Decision**: no test sleeps to wait or asserts on measured time (ARCHITECTURE.md §7.2).
+The async tests whose tasks must run first (steam-vent's connection and message filter,
+the launch summary) run on tokio's paused clock (`start_paused`), where a sleep returns
+only once the runtime is idle. The launch pipeline times its stages with
+`tokio::time::Instant`, the real clock in a running program, so the summary's test
+checks an exact 10 ms stage on the paused one. Tests waiting for a thread wait for what
+it leaves behind: the job's result (`job::wait`), the relay's pumps letting go of the
+sink, the daemon's socket (or its exit). The rate tracker's test gives `sample_at` its
+instants. Two tests keep a lower bound on real time, which a slow machine can only
+satisfy sooner: `wait_until` gives up no earlier than its timeout, and a short
+`Retry-After` is slept once. **Why**: a test that measures time or sleeps to wait fails
+on a loaded machine. **Alternatives**: a `Clock` port in libgaki's pipeline (tokio's
+clock already is one, and the pipeline runs on tokio); pausing the clock for the
+`Retry-After` test (it talks to a local HTTP server, and a paused clock would fire the
+client's timeouts while it waits).

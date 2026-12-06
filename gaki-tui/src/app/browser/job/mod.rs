@@ -32,6 +32,19 @@ pub fn take<T>(slot: &Slot<T>) -> Option<Result<T, String>> {
     }
 }
 
+/// Wait for the job behind `slot` to finish, and take its result. Only tests wait: the
+/// UI adopts results on its tick. It yields between looks, so it measures no time and
+/// a slow machine only makes it slower.
+#[cfg(all(test, feature = "install"))]
+pub(crate) fn wait<T>(slot: &Slot<T>) -> Result<T, String> {
+    loop {
+        if let Some(result) = take(slot) {
+            return result;
+        }
+        thread::yield_now();
+    }
+}
+
 /// Data that is loading in the background, loaded, or failed to load.
 pub enum Load<T> {
     /// Running; the slot gets the result.

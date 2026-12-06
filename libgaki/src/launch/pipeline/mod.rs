@@ -741,7 +741,8 @@ impl LaunchPipeline {
 
         use crate::infra::logging::LaunchResult;
 
-        let total_start = std::time::Instant::now();
+        // tokio's clock: the real one, but tests can pause it and time stages exactly.
+        let total_start = tokio::time::Instant::now();
         let mut stage_durations = HashMap::new();
         let mut failing_stage = None;
 
@@ -773,7 +774,7 @@ impl LaunchPipeline {
                 HashMap::new(),
             );
 
-            let start_time = std::time::Instant::now();
+            let start_time = tokio::time::Instant::now();
             let res = stage.execute(ctx).await;
             let duration = start_time.elapsed().as_millis();
             stage_durations.insert(stage_name.clone(), duration);

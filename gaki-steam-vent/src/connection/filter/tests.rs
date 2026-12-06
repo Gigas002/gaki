@@ -28,8 +28,11 @@ fn filter() -> (MessageFilter, mpsc::UnboundedSender<RawNetMessage>) {
     (MessageFilter::new(source), tx)
 }
 
+/// Let the filter's task route everything sent so far. The tests that call this run on
+/// a paused clock (`start_paused`): a sleep returns only once the runtime is idle, so no
+/// real time passes and nothing depends on the machine's speed.
 async fn settle() {
-    tokio::time::sleep(Duration::from_millis(20)).await;
+    tokio::time::sleep(Duration::from_millis(1)).await;
 }
 
 #[tokio::test]
@@ -42,7 +45,7 @@ async fn job_replies_go_to_their_job() {
     assert_eq!(reply.await.unwrap().header.target_job_id, JobId::new(5));
 }
 
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn multi_job_replies_stream_until_completed() {
     let (filter, input) = filter();
     let mut replies = filter.on_job_id_multi(JobId::new(6));
@@ -92,7 +95,7 @@ async fn notifications_route_by_job_name() {
     assert_eq!(notes.recv().await.unwrap().job_name, name);
 }
 
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn unclaimed_messages_keep_the_latest_32() {
     let (filter, input) = filter();
     for _ in 0..40 {

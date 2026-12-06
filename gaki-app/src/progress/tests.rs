@@ -8,14 +8,15 @@ fn percent_rounds_to_one_decimal_and_handles_unknown_total() {
 
 #[test]
 fn rate_tracker_estimates_speed_and_eta() {
+    use std::time::{Duration, Instant};
     let mut r = RateTracker::new();
+    let t0 = Instant::now();
     // First sample only primes the tracker (no prior point).
-    let (s0, e0) = r.sample(0, 1000);
+    let (s0, e0) = r.sample_at(t0, 0, 1000);
     assert_eq!(s0, 0.0);
     assert!(e0.is_none());
-    // Force a measurable interval, then feed more bytes.
-    std::thread::sleep(std::time::Duration::from_millis(120));
-    let (s1, e1) = r.sample(200, 1000);
+    // 200 bytes 120 ms later.
+    let (s1, e1) = r.sample_at(t0 + Duration::from_millis(120), 200, 1000);
     assert!(s1 > 0.0, "speed should be positive after progress");
     assert!(e1.is_some(), "eta should be estimable once moving");
 }
