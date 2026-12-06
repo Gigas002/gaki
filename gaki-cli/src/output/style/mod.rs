@@ -115,5 +115,35 @@ pub fn table(rows: &[Vec<String>]) -> Vec<String> {
         .collect()
 }
 
+/// `s` as it may reach a terminal: newlines, tabs, carriage returns (progress lines) and
+/// colour (SGR) sequences stay; every other control character is dropped, so text from
+/// Steam (a game's or a friend's name, a chat message, a review) can't move the cursor,
+/// clear the screen or retitle the window.
+pub fn terminal_safe(s: &str) -> std::borrow::Cow<'_, str> {
+    let kept = |c: char| !c.is_control() || matches!(c, '\n' | '\t' | '\r');
+    if s.chars().all(|c| kept(c) && c != '\x1b') {
+        return std::borrow::Cow::Borrowed(s);
+    }
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(c) = rest.chars().next() {
+        rest = &rest[c.len_utf8()..];
+        if c == '\x1b' {
+            // `ESC [ <digits and ;> m` is a colour; any other sequence loses its ESC.
+            if let Some(body) = rest.strip_prefix('[') {
+                let params = body.find(|p: char| !(p.is_ascii_digit() || p == ';'));
+                if let Some(end) = params.filter(|&end| body[end..].starts_with('m')) {
+                    out.push('\x1b');
+                    out.push_str(&rest[..end + 2]);
+                    rest = &rest[end + 2..];
+                }
+            }
+        } else if kept(c) {
+            out.push(c);
+        }
+    }
+    std::borrow::Cow::Owned(out)
+}
+
 #[cfg(test)]
 mod tests;

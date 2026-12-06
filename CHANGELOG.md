@@ -25,3 +25,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - libgaki: a launch no longer panics when the system clock is set before 1970.
 - gaki-tui: a downgrade that crashes no longer takes the Versions overlay's next draw down
   with it.
+
+### Security
+
+- gaki-cli: text from Steam (names, chat, reviews) can no longer send escape sequences to the
+  terminal: only colours, newlines, tabs and carriage returns get through.
