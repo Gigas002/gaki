@@ -12,7 +12,7 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
 
-/// Point the config and cache at a directory of this test process's own, under
+/// Point the config and caches at a directory of this test process's own, under
 /// `CARGO_TARGET_TMPDIR`: parallel runs of this binary (`scripts/stress.sh`) must not
 /// share files. Made once per process, cleared of anything an earlier process with the
 /// same PID left; the other tests wait for it.
@@ -26,12 +26,8 @@ fn isolate_config() {
         ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create the test config dir");
+        // The TUI's cache follows it (`utils::paths::cache_directory`).
         libgaki::core::config::set_config_dir(dir.clone());
-        // SAFETY: set before any Config::cached() call in this test process.
-        #[allow(unsafe_code)]
-        unsafe {
-            std::env::set_var("XDG_CACHE_HOME", &dir);
-        }
         dir
     });
 }

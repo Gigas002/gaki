@@ -33,9 +33,11 @@ fn libgaki_dir(dir: anyhow::Result<PathBuf>) -> Result<PathBuf, TuiError> {
     dir.map_err(|err| TuiError::Problem(format!("{err:#}")))
 }
 
-/// `gaki/tui/` under the cache dir: the cached library and cover art.
+/// `gaki/tui/` under the cache dir: the cached library and cover art. Under a config
+/// directory set with `set_config_dir` (tests), it is there instead, as libgaki's caches
+/// are ([`libgaki::core::config::data_dir`]).
 pub fn cache_directory() -> Result<PathBuf, TuiError> {
-    mkdir(libgaki_dir(libgaki::core::config::cache_dir())?.join(SUBDIR))
+    mkdir(libgaki_dir(libgaki::core::config::data_dir())?.join(SUBDIR))
 }
 
 /// `gaki/tui/` under the config dir.

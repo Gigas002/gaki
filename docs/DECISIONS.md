@@ -176,3 +176,13 @@ on a loaded machine. **Alternatives**: a `Clock` port in libgaki's pipeline (tok
 clock already is one, and the pipeline runs on tokio); pausing the clock for the
 `Retry-After` test (it talks to a local HTTP server, and a paused clock would fire the
 client's timeouts while it waits).
+
+## 2026-12-07 The TUI's cache follows a set config directory
+
+**Decision**: gaki-tui's cache directory is under libgaki's `data_dir()`, which is the
+cache directory unless a config directory was set with `set_config_dir`. The binary never
+sets one, so nothing moves for users; the tests set one and their cache goes with it.
+**Why**: the tests pointed `XDG_CACHE_HOME` at their directory with `std::env::set_var`,
+which is unsound while other test threads read the environment; it was the last `unsafe`
+in gaki-tui's tests (the allowed sites in "Workspace lints, crate by crate" are now
+libgaki's two).

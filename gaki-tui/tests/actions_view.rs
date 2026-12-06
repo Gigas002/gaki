@@ -18,7 +18,7 @@ use ratatui::layout::Rect;
 #[cfg(feature = "versioning")]
 use std::collections::BTreeMap;
 
-/// Point the config and cache at a directory of this test process's own, under
+/// Point the config and caches at a directory of this test process's own, under
 /// `CARGO_TARGET_TMPDIR`: parallel runs of this binary (`scripts/stress.sh`) must not
 /// share files. Made once per process, cleared of anything an earlier process with the
 /// same PID left; the other tests wait for it.
@@ -32,12 +32,8 @@ fn isolate_config() {
         ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create the test config dir");
+        // The TUI's cache follows it (`utils::paths::cache_directory`).
         libgaki::core::config::set_config_dir(dir.clone());
-        // SAFETY: set before any Config::cached() call in this test process.
-        #[allow(unsafe_code)]
-        unsafe {
-            std::env::set_var("XDG_CACHE_HOME", &dir);
-        }
         dir
     });
 }
@@ -881,4 +877,19 @@ fn clean_tab_lists_kinds_and_asks() {
     view.clean.as_mut().unwrap().confirm = true;
     let text = settings_screen(&view, 100, 20);
     assert!(text.contains("Delete all of this (4.00 KiB)?"), "{text}");
+}
+
+/// The TUI's cache goes in the test's config directory, as libgaki's do: the tests used to
+/// point `XDG_CACHE_HOME` there with `set_var`, while other test threads could read it.
+#[test]
+fn the_tui_cache_follows_the_config_dir() {
+    isolate_config();
+    let config = libgaki::core::config::config_dir().unwrap();
+    let cache = gaki_tui::utils::paths::cache_directory().unwrap();
+    assert!(
+        cache.starts_with(&config),
+        "{} is outside {}",
+        cache.display(),
+        config.display()
+    );
 }
