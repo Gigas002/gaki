@@ -18,9 +18,13 @@ fn a_depot_is_named_once() {
     };
     let vm = build(&view);
     assert_eq!(vm.title, "Depots (3)");
-    let labels: Vec<&str> = vm.rows.iter().map(|r| r[1].text.as_str()).collect();
+    let labels: Vec<&str> = vm
+        .rows
+        .iter()
+        .map(|r| r.lines[0][1].text.as_str())
+        .collect();
     assert_eq!(labels, ["1", "Depot 2", "Content (3)"]);
-    assert_eq!(vm.rows[0][1].tone, Tone::Selection);
+    assert_eq!(vm.rows[0].lines[0][1].tone, Tone::Selection);
     assert_eq!(vm.selected, Some(0));
 }
 
@@ -30,11 +34,14 @@ fn loading_failing_and_empty_say_so() {
         list: Load::Failed("down".into()),
         ..DepotsView::default()
     };
-    assert_eq!(build(&view).rows, vec![dim("Couldn't load depots: down")]);
+    assert_eq!(
+        build(&view).rows,
+        vec![Item::from(dim("Couldn't load depots: down"))]
+    );
     view.list = Load::Ready(vec![]);
     let vm = build(&view);
     assert_eq!((vm.title.as_str(), vm.selected), ("Depots (0)", None));
-    assert_eq!(vm.rows, vec![dim("No depots.")]);
+    assert_eq!(vm.rows, vec![Item::from(dim("No depots."))]);
 }
 
 #[test]

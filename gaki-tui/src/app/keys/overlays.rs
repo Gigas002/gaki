@@ -192,76 +192,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "install")]
     if browser.installs.is_some() {
-        if browser.installs_confirm_open() {
-            match input {
-                KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
-                    browser.answer_installs_confirm(true)
-                }
-                KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => {
-                    browser.answer_installs_confirm(false)
-                }
-                _ => {}
-            }
-            return Ok(true);
-        }
-        if browser.transfer_editing() {
-            match input {
-                KeyCode::Enter | KeyCode::Esc => browser.transfer_path_done(),
-                KeyCode::Backspace => browser.transfer_path_pop(),
-                KeyCode::Char(c) => browser.transfer_path_push(c),
-                _ => {}
-            }
-            return Ok(true);
-        }
-        if browser.transfer_confirm_open() {
-            match input {
-                KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
-                    browser.answer_transfer_confirm(client, true)?
-                }
-                KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => {
-                    browser.answer_transfer_confirm(client, false)?
-                }
-                _ => match common(key) {
-                    Some(O::Down) => browser.installs_move(1),
-                    Some(O::Up) => browser.installs_move(-1),
-                    Some(O::PageDown) => browser.installs_move(10),
-                    Some(O::PageUp) => browser.installs_move(-10),
-                    _ => {}
-                },
-            }
-            return Ok(true);
-        }
-        use crate::app::browser::installs::InstallsTab;
-        use crate::keymap::InstallsAction as I;
-        let group = match browser.installs.as_ref().map(|v| v.tab) {
-            Some(InstallsTab::Duplicates) => "duplicates",
-            Some(InstallsTab::Transfer) => "transfer",
-            _ => "queue",
-        };
-        match own::<I>(key, Some(group)) {
-            _ if input == KeyCode::Esc => browser.close_installs(),
-            Some(I::Resume) => browser.installs_resume(client, false)?,
-            Some(I::ResumeAll) => browser.installs_resume(client, true)?,
-            Some(I::Pause) => browser.installs_signal(true),
-            Some(I::Stop) => browser.installs_signal(false),
-            Some(I::Forget) => browser.begin_installs_forget(false),
-            Some(I::ForgetAndDelete) => browser.begin_installs_forget(true),
-            Some(I::Rescan) => browser.rescan_duplicates(),
-            Some(I::EditPath) => browser.transfer_edit_path(),
-            Some(I::ExportAll) => browser.transfer_toggle_all(),
-            Some(I::Export) => browser.transfer_export(),
-            Some(I::Import) => browser.transfer_import(),
-            None => match common(key) {
-                Some(O::Close) => browser.close_installs(),
-                Some(O::NextTab) => browser.installs_tab(true),
-                Some(O::PreviousTab) => browser.installs_tab(false),
-                Some(O::Down) => browser.installs_move(1),
-                Some(O::Up) => browser.installs_move(-1),
-                Some(O::PageDown) => browser.installs_move(10),
-                Some(O::PageUp) => browser.installs_move(-10),
-                None => {}
-            },
-        }
+        crate::screens::installs::key(browser, client, key)?;
         return Ok(true);
     }
     // The per-game Store overlay can sit on top of the Steam Store one.

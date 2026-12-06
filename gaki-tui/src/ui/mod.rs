@@ -11,8 +11,6 @@ pub mod config;
 pub mod detail;
 pub mod game_info;
 pub mod help;
-#[cfg(feature = "install")]
-pub mod installs;
 pub mod library;
 pub mod list;
 pub mod login;

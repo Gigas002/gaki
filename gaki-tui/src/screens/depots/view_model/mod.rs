@@ -4,7 +4,7 @@
 
 use gaki_tui_ui::atoms::marker::selection_marker;
 use gaki_tui_ui::atoms::text::Seg;
-use gaki_tui_ui::molecules::list_panel::Props;
+use gaki_tui_ui::molecules::list_panel::{Item, Props};
 use gaki_tui_ui::tokens::Tone;
 
 use super::{DepotsView, Load};
@@ -41,7 +41,7 @@ pub fn build(view: &DepotsView) -> Props {
     parts.push(("Esc".to_string(), "close"));
     Props {
         title,
-        rows,
+        rows: rows.into_iter().map(Item::from).collect(),
         selected,
         footer: vec![dim(hints(&parts))],
     }
@@ -163,7 +163,7 @@ mod files {
         };
         Props {
             title,
-            rows,
+            rows: rows.into_iter().map(Item::from).collect(),
             selected,
             footer: footer(view),
         }

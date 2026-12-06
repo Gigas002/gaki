@@ -264,7 +264,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if let Some(view) = &browser.installs {
         let area = ui::centered_rect(80, 70, frame.area());
         frame.render_widget(Cover, area);
-        ui::installs::draw(frame, area, view);
+        crate::screens::installs::view::draw(
+            frame,
+            area,
+            &crate::screens::installs::view_model::build(view),
+        );
     }
 
     // The Steam Store overlay, with the per-game one above it.

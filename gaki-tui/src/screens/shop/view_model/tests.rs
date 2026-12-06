@@ -1,11 +1,15 @@
 use super::*;
+use gaki_tui_ui::molecules::list_panel::Item;
 
 #[test]
 fn an_empty_search_says_how_to_search() {
     let view = ShopView::default();
     let vm = build(&view);
     assert!(vm.title.starts_with("Steam Store · ["));
-    assert_eq!(vm.rows, vec![dim("Type a title and press Enter.")]);
+    assert_eq!(
+        vm.rows,
+        vec![Item::from(dim("Type a title and press Enter."))]
+    );
     assert_eq!(vm.selected, None);
 }
 

@@ -79,8 +79,11 @@ fn a_custom_keymap_shows_everywhere() {
 
     #[cfg(feature = "install")]
     {
-        let view = gaki_tui::app::browser::installs::InstallsView::with_rows(Vec::new());
-        let installs = render(160, 10, |f| ui::installs::draw(f, f.area(), &view));
+        let view = gaki_tui::screens::installs::InstallsView::with_rows(Vec::new());
+        let installs = render(160, 10, |f| {
+            let vm = gaki_tui::screens::installs::view_model::build(&view);
+            gaki_tui::screens::installs::view::draw(f, f.area(), &vm)
+        });
         assert!(installs.contains("[z] pause"), "{installs}");
         assert!(!installs.contains("[p] pause"), "{installs}");
     }

@@ -7,10 +7,13 @@ use gaki_tui_ui::tokens::Tone;
 fn rows_and_footer() {
     let vm = Props {
         title: "Depots (1)".into(),
-        rows: vec![vec![
-            Seg::new("▶ ", Tone::Selection),
-            Seg::new("621", Tone::Selection),
-        ]],
+        rows: vec![
+            vec![
+                Seg::new("▶ ", Tone::Selection),
+                Seg::new("621", Tone::Selection),
+            ]
+            .into(),
+        ],
         selected: Some(0),
         footer: vec![vec![Seg::new("keys", Tone::Dim)]],
     };

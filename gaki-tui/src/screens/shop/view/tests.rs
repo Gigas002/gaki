@@ -7,7 +7,7 @@ use gaki_tui_ui::tokens::Tone;
 fn rows_and_footer() {
     let vm = Props {
         title: "Steam Store · [Search]".into(),
-        rows: vec![vec![Seg::new("Results", Tone::Dim)]],
+        rows: vec![vec![Seg::new("Results", Tone::Dim)].into()],
         selected: None,
         footer: vec![vec![Seg::new("keys", Tone::Dim)]],
     };

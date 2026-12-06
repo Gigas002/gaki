@@ -11,8 +11,6 @@ pub mod game_info;
 mod help;
 #[cfg(feature = "install")]
 mod install;
-#[cfg(feature = "install")]
-pub mod installs;
 pub mod job;
 mod library;
 mod links;
@@ -44,7 +42,7 @@ type Slot<T> = Arc<Mutex<Option<T>>>;
 
 /// The browse state.
 pub struct Browser {
-    items: Vec<Game>,
+    pub(crate) items: Vec<Game>,
     pub query: String,
     pub filter: Filter,
     pub sort: Sort,
@@ -266,7 +264,7 @@ pub struct Browser {
     pub store: Option<crate::screens::store::StoreView>,
     /// The Installs overlay (`X`), when open.
     #[cfg(feature = "install")]
-    pub installs: Option<installs::InstallsView>,
+    pub installs: Option<crate::screens::installs::InstallsView>,
     /// The Steam Store overlay (`J`), when open.
     #[cfg(feature = "store")]
     pub shop: Option<crate::screens::shop::ShopView>,
@@ -346,7 +344,7 @@ pub struct Browser {
     /// Per-game install controls, keyed by app id. An entry is created when the
     /// UI starts an install and lets it pause/stop the in-flight download.
     #[cfg(feature = "install")]
-    install_controls: HashMap<i32, steam::InstallControl>,
+    pub(crate) install_controls: HashMap<i32, steam::InstallControl>,
     /// The library folder each in-flight install was started in, keyed by app
     /// id, so a paused install resumes into the *same* library (not the default).
     #[cfg(feature = "install")]
@@ -466,7 +464,7 @@ pub struct Browser {
     /// A transient status line (fetch error, unavailable target).
     pub launch_targets_status: String,
     /// Where the time comes from ([`Browser::set_clock`]); the system's by default.
-    clock: Arc<dyn Clock>,
+    pub(crate) clock: Arc<dyn Clock>,
 }
 
 impl Browser {

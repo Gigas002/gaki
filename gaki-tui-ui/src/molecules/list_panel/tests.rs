@@ -19,7 +19,7 @@ fn props(rows: usize, selected: Option<usize>) -> Props {
     Props {
         title: "List".into(),
         rows: (0..rows)
-            .map(|i| vec![Seg::new(format!("r{i}"), Tone::Value)])
+            .map(|i| Item::from(vec![Seg::new(format!("r{i}"), Tone::Value)]))
             .collect(),
         selected,
         footer: vec![vec![Seg::new("keys", Tone::Dim)]],
@@ -41,4 +41,22 @@ fn the_list_scrolls_to_the_selected_row() {
     let buf = render(&props(10, Some(7)), 12, 8);
     assert_eq!(row(&buf, 1), "│r4        │");
     assert_eq!(row(&buf, 4), "│r7        │");
+}
+
+#[test]
+fn an_item_can_span_lines() {
+    let p = Props {
+        title: "List".into(),
+        rows: vec![Item {
+            lines: vec![
+                vec![Seg::new("a", Tone::Value)],
+                vec![Seg::new("b", Tone::Dim)],
+            ],
+        }],
+        selected: None,
+        footer: vec![],
+    };
+    let buf = render(&p, 8, 5);
+    assert_eq!(row(&buf, 1), "│a     │");
+    assert_eq!(row(&buf, 2), "│b     │");
 }

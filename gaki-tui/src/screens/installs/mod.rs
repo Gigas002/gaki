@@ -11,16 +11,34 @@
 //!
 //! A third tab, Transfer, exports the library to a file and imports one
 //! (`gaki-cli library export`/`import`); see [`transfer`].
+//!
+//! ```text
+//! ╭[Queue (2)] · Duplicates · Transfer───────────────────────────────╮
+//! │▶ Portal 2                     downloading        1.2 GB / 11.9 GB│
+//! │  Half-Life                    queued                             │
+//! │                                                                  │
+//! │                                                                  │
+//! │[r/R] resume  [A] resume all  [p] pause  [s] stop  [f] forget  …  │
+//! ╰──────────────────────────────────────────────────────────────────╯
+//! ```
+
+pub mod view;
+pub mod view_model;
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use gaki_app::install::{InstallRow, RUNNING_ELSEWHERE, Signalled};
 
-use super::Browser;
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::AppResult;
+use crate::app::browser::Browser;
 use crate::app::browser::job::Load;
 use crate::app::client::Client;
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 use crate::utils::error::TuiError;
 
 pub mod transfer;
@@ -442,3 +460,79 @@ fn refresh_due(refreshed: &mut Option<Instant>, now: Instant) -> bool {
 
 #[cfg(test)]
 mod tests;
+
+/// Keys in the installs overlay: the forget question, the transfer path and the import
+/// question take their own keys; otherwise the shown tab's actions, tabs, move, close.
+pub(crate) fn key(browser: &mut Browser, client: &Client, key: Key) -> AppResult {
+    let input = key.code;
+    if browser.installs_confirm_open() {
+        match input {
+            KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
+                browser.answer_installs_confirm(true)
+            }
+            KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => {
+                browser.answer_installs_confirm(false)
+            }
+            _ => {}
+        }
+        return Ok(());
+    }
+    if browser.transfer_editing() {
+        match input {
+            KeyCode::Enter | KeyCode::Esc => browser.transfer_path_done(),
+            KeyCode::Backspace => browser.transfer_path_pop(),
+            KeyCode::Char(c) => browser.transfer_path_push(c),
+            _ => {}
+        }
+        return Ok(());
+    }
+    if browser.transfer_confirm_open() {
+        match input {
+            KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
+                browser.answer_transfer_confirm(client, true)?
+            }
+            KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => {
+                browser.answer_transfer_confirm(client, false)?
+            }
+            _ => match common(key) {
+                Some(O::Down) => browser.installs_move(1),
+                Some(O::Up) => browser.installs_move(-1),
+                Some(O::PageDown) => browser.installs_move(10),
+                Some(O::PageUp) => browser.installs_move(-10),
+                _ => {}
+            },
+        }
+        return Ok(());
+    }
+    use crate::keymap::InstallsAction as I;
+    let group = match browser.installs.as_ref().map(|v| v.tab) {
+        Some(InstallsTab::Duplicates) => "duplicates",
+        Some(InstallsTab::Transfer) => "transfer",
+        _ => "queue",
+    };
+    match own::<I>(key, Some(group)) {
+        _ if input == KeyCode::Esc => browser.close_installs(),
+        Some(I::Resume) => browser.installs_resume(client, false)?,
+        Some(I::ResumeAll) => browser.installs_resume(client, true)?,
+        Some(I::Pause) => browser.installs_signal(true),
+        Some(I::Stop) => browser.installs_signal(false),
+        Some(I::Forget) => browser.begin_installs_forget(false),
+        Some(I::ForgetAndDelete) => browser.begin_installs_forget(true),
+        Some(I::Rescan) => browser.rescan_duplicates(),
+        Some(I::EditPath) => browser.transfer_edit_path(),
+        Some(I::ExportAll) => browser.transfer_toggle_all(),
+        Some(I::Export) => browser.transfer_export(),
+        Some(I::Import) => browser.transfer_import(),
+        None => match common(key) {
+            Some(O::Close) => browser.close_installs(),
+            Some(O::NextTab) => browser.installs_tab(true),
+            Some(O::PreviousTab) => browser.installs_tab(false),
+            Some(O::Down) => browser.installs_move(1),
+            Some(O::Up) => browser.installs_move(-1),
+            Some(O::PageDown) => browser.installs_move(10),
+            Some(O::PageUp) => browser.installs_move(-10),
+            None => {}
+        },
+    }
+    Ok(())
+}

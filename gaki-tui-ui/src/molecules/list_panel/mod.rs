@@ -13,13 +13,26 @@ use crate::tokens::Theme;
 #[cfg(test)]
 mod tests;
 
+/// One row of the list: one or more lines.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Item {
+    /// The lines, each of toned pieces.
+    pub lines: Vec<Vec<Seg>>,
+}
+
+impl From<Vec<Seg>> for Item {
+    fn from(line: Vec<Seg>) -> Self {
+        Self { lines: vec![line] }
+    }
+}
+
 /// The list and its footer.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Props {
     /// The panel's title.
     pub title: String,
-    /// The rows, each of toned pieces.
-    pub rows: Vec<Vec<Seg>>,
+    /// The rows.
+    pub rows: Vec<Item>,
     /// The row to keep in view, if any.
     pub selected: Option<usize>,
     /// The footer's lines.
@@ -42,7 +55,14 @@ pub fn draw(frame: &mut Frame, area: Rect, theme: &Theme, props: &Props) {
     let items: Vec<ListItem<'static>> = props
         .rows
         .iter()
-        .map(|segs| ListItem::new(line(theme, segs)))
+        .map(|item| {
+            ListItem::new(
+                item.lines
+                    .iter()
+                    .map(|segs| line(theme, segs))
+                    .collect::<Vec<Line<'static>>>(),
+            )
+        })
         .collect();
     let mut state = ListState::default().with_selected(props.selected);
     frame.render_stateful_widget(

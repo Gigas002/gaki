@@ -22,6 +22,8 @@ pub mod friends;
 pub mod game_config;
 #[cfg(feature = "install")]
 pub mod install_picker;
+#[cfg(feature = "install")]
+pub mod installs;
 #[cfg(feature = "inventory")]
 pub mod inventory;
 pub mod launch;
