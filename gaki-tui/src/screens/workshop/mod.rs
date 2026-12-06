@@ -1,12 +1,29 @@
 //! The Workshop overlay: the status list (installed and subscribed items),
 //! browse and search, ratings, comments. Installing, uninstalling and
 //! posting comments live in `manage`.
+//!
+//! ```text
+//! ╭Workshop (2)──────────────────────────────────────────╮
+//! │0 update(s) available                                 │
+//! │                                                      │
+//! │> ● Better Maps  1234                                 │
+//! │  ○ Old Skin  5678  not subscribed                    │
+//! │                                                      │
+//! │[i] install/update  [u] uninstall  [U] update all  …  │
+//! ╰──────────────────────────────────────────────────────╯
+//! ```
+
+pub mod view;
+pub mod view_model;
 
 use std::sync::Arc;
 use std::thread;
 
-use super::Browser;
+use crate::app::browser::Browser;
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
+use ratatui::crossterm::event::KeyCode;
 
 mod manage;
 
@@ -428,5 +445,96 @@ impl Browser {
     /// Scroll the comments sub-pane up by one row (clamped).
     pub fn workshop_comments_scroll_up(&mut self) {
         self.workshop_comments_scroll = self.workshop_comments_scroll.saturating_sub(1);
+    }
+}
+
+/// Keys in the Workshop overlay: the comments sub-pane, the browse pane (whose query
+/// takes typed text), the uninstall question, or the status list.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    if browser.workshop_comments_open {
+        comments_key(browser, key);
+    } else if browser.workshop_browse {
+        // Browse/search pane: the query line takes typed
+        // text (Enter searches off-thread). Navigation/action
+        // use non-text keys so they never collide with what
+        // the user is typing: Up/Down move the highlight,
+        // Tab subscribes/unsubscribes it off-thread, F1/F2
+        // rate it up/down off-thread, F3 opens its comments
+        // sub-pane, F4 installs it, and Esc returns to the
+        // status list.
+        use crate::keymap::WorkshopBrowseAction as B;
+        match (own::<B>(key, None), input) {
+            (Some(B::Subscribe), _) => browser.workshop_toggle_subscribe_selected(),
+            (Some(B::RateUp), _) => browser.workshop_rate_selected(true),
+            (Some(B::RateDown), _) => browser.workshop_rate_selected(false),
+            (Some(B::Comments), _) => browser.workshop_open_comments(),
+            (Some(B::Install), _) => browser.workshop_install_result(),
+            (None, KeyCode::Esc) => browser.workshop_exit_browse(),
+            (None, KeyCode::Enter) => browser.start_workshop_search(),
+            (None, KeyCode::Down) => browser.workshop_next(),
+            (None, KeyCode::Up) => browser.workshop_previous(),
+            (None, KeyCode::Backspace) => browser.workshop_pop_query(),
+            (None, KeyCode::Char(c)) if !key.ctrl && !key.alt => browser.workshop_push_query(c),
+            _ => {}
+        }
+    } else if browser.workshop_confirm_open() {
+        browser.answer_workshop_uninstall(matches!(input, KeyCode::Char('y' | 'Y')));
+    } else {
+        // Status list: Esc/q close, j/k move, b browse, i
+        // install/update, u uninstall (asks), U update all
+        // outdated, r reload.
+        use crate::keymap::WorkshopAction as W;
+        match own::<W>(key, None) {
+            _ if input == KeyCode::Esc => browser.close_workshop(),
+            Some(W::Browse) => browser.workshop_enter_browse(),
+            Some(W::Install) => browser.workshop_install_selected(),
+            Some(W::Uninstall) => browser.begin_workshop_uninstall(),
+            Some(W::UpdateAll) => browser.workshop_update_all(),
+            Some(W::Reload) => browser.reload_workshop_status(),
+            None => match common(key) {
+                Some(O::Close) => browser.close_workshop(),
+                Some(O::Down) => browser.workshop_select_next(),
+                Some(O::Up) => browser.workshop_select_previous(),
+                _ => {}
+            },
+        }
+    }
+}
+
+/// The Workshop comments sub-pane: scroll, or write a comment (`c`), which
+/// asks before it posts.
+/// Keys in the comments sub-pane: the draft's question, the draft, or write, scroll,
+/// back.
+fn comments_key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    match browser
+        .workshop_tasks
+        .comment
+        .as_ref()
+        .map(|d| d.confirming)
+    {
+        Some(true) => browser.answer_workshop_comment(matches!(input, KeyCode::Char('y' | 'Y'))),
+        Some(false) => match input {
+            KeyCode::Esc => browser.cancel_workshop_comment(),
+            KeyCode::Enter | KeyCode::Char('\n') => browser.submit_workshop_comment(),
+            KeyCode::Backspace => browser.workshop_comment_pop(),
+            KeyCode::Char(c) => browser.workshop_comment_push(c),
+            _ => {}
+        },
+        // No text is edited here, so j/k are also scroll keys.
+        None => {
+            use crate::keymap::WorkshopCommentsAction as Wc;
+            match own::<Wc>(key, None) {
+                _ if input == KeyCode::Esc => browser.close_workshop_comments(),
+                Some(Wc::Write) => browser.begin_workshop_comment(),
+                None => match common(key) {
+                    Some(O::Close) => browser.close_workshop_comments(),
+                    Some(O::Down) => browser.workshop_comments_scroll_down(),
+                    Some(O::Up) => browser.workshop_comments_scroll_up(),
+                    _ => {}
+                },
+            }
+        }
     }
 }

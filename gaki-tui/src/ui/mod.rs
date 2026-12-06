@@ -17,8 +17,6 @@ pub mod overlays;
 pub mod status;
 pub mod tabs;
 pub mod theme;
-#[cfg(feature = "workshop")]
-pub mod workshop;
 
 use ratatui::Frame;
 use ratatui::text::Text;

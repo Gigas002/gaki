@@ -534,10 +534,8 @@ fn workshop_browse_pane_renders() {
     let mut terminal = Terminal::new(backend).unwrap();
     terminal
         .draw(|f| {
-            f.render_widget(
-                ui::workshop::workshop(&browser, 22),
-                Rect::new(0, 0, 80, 24),
-            );
+            let vm = gaki_tui::screens::workshop::view_model::build(&browser, 22);
+            gaki_tui::screens::workshop::view::draw(f, Rect::new(0, 0, 80, 24), &vm);
         })
         .unwrap();
 
@@ -624,10 +622,8 @@ fn workshop_comments_pane_renders() {
     let mut terminal = Terminal::new(backend).unwrap();
     terminal
         .draw(|f| {
-            f.render_widget(
-                ui::workshop::workshop(&browser, 22),
-                Rect::new(0, 0, 80, 24),
-            );
+            let vm = gaki_tui::screens::workshop::view_model::build(&browser, 22);
+            gaki_tui::screens::workshop::view::draw(f, Rect::new(0, 0, 80, 24), &vm);
         })
         .unwrap();
 
@@ -725,10 +721,8 @@ fn render_workshop(browser: &Browser, width: u16, height: u16) -> String {
     terminal
         .draw(|f| {
             let rows = height.saturating_sub(2) as usize;
-            f.render_widget(
-                ui::workshop::workshop(browser, rows),
-                Rect::new(0, 0, width, height),
-            );
+            let vm = gaki_tui::screens::workshop::view_model::build(browser, rows);
+            gaki_tui::screens::workshop::view::draw(f, Rect::new(0, 0, width, height), &vm);
         })
         .unwrap();
     let buffer = terminal.backend().buffer();

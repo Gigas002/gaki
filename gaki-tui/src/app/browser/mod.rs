@@ -16,8 +16,6 @@ mod links;
 #[cfg(feature = "install")]
 mod relocate;
 pub mod settings;
-#[cfg(feature = "workshop")]
-pub mod workshop;
 
 pub use crate::screens::actions::{Action, ActionRow};
 #[cfg(feature = "install")]
@@ -168,10 +166,10 @@ pub struct Browser {
     pub workshop_selected: usize,
     /// The status-list load, item jobs and the comment prompt.
     #[cfg(feature = "workshop")]
-    pub workshop_tasks: workshop::WorkshopTasks,
+    pub workshop_tasks: crate::screens::workshop::WorkshopTasks,
     /// The app id the Workshop overlay is showing (used for browse/subscribe).
     #[cfg(feature = "workshop")]
-    workshop_app_id: i32,
+    pub(crate) workshop_app_id: i32,
     /// Whether the overlay is in browse/search mode (vs. the subscribed list).
     pub workshop_browse: bool,
     /// The Workshop browse/search query the user is typing.
@@ -187,31 +185,31 @@ pub struct Browser {
     /// Generation tag for browse requests: a worker's result is applied only if
     /// its tag still matches, so a slow earlier search never clobbers a newer one.
     #[cfg(feature = "workshop")]
-    workshop_gen: u64,
+    pub(crate) workshop_gen: u64,
     /// Slot a browse worker posts its `(generation, result)` into; polled each
     /// loop iteration by `poll_workshop`.
     #[cfg(feature = "workshop")]
-    workshop_slot: Slot<(u64, Result<Vec<steam::WorkshopItem>, String>)>,
+    pub(crate) workshop_slot: Slot<(u64, Result<Vec<steam::WorkshopItem>, String>)>,
     /// True while a subscribe/unsubscribe request is in flight.
     pub workshop_acting: bool,
     /// Slot a subscribe/unsubscribe worker posts its outcome into:
     /// `(item_id, want_subscribed, Result<(), error>)`. Polled by `poll_workshop`.
     #[cfg(feature = "workshop")]
-    workshop_action_slot: Slot<(u64, bool, Result<(), String>)>,
+    pub(crate) workshop_action_slot: Slot<(u64, bool, Result<(), String>)>,
     /// Slot a subscribe/unsubscribe worker posts a re-fetched subscribed list
     /// into on success: `(generation, items)`. Drained (non-blocking) by
     /// `poll_workshop` and installed only if the generation still matches, so a
     /// stale refresh can never clobber newer overlay state. This keeps the
     /// post-action `workshop list` shell-out entirely off the render thread.
     #[cfg(feature = "workshop")]
-    workshop_refresh_slot: Slot<(u64, Vec<steam::WorkshopItem>)>,
+    pub(crate) workshop_refresh_slot: Slot<(u64, Vec<steam::WorkshopItem>)>,
     /// True while a rate (thumbs up/down) request is in flight.
     pub workshop_rating: bool,
     /// Slot a rate worker posts its outcome into: `(generation, Result<(), error>)`.
     /// Drained by `poll_workshop`; a stale-generation result (the overlay closed
     /// or moved on) is dropped rather than shown.
     #[cfg(feature = "workshop")]
-    workshop_rate_slot: Slot<(u64, Result<(), String>)>,
+    pub(crate) workshop_rate_slot: Slot<(u64, Result<(), String>)>,
     /// Whether the comments sub-pane is open (over the browse results).
     pub workshop_comments_open: bool,
     /// True while a comments fetch is in flight (drives a spinner line).
@@ -224,12 +222,12 @@ pub struct Browser {
     pub workshop_comments_status: String,
     /// The id of the item the comments sub-pane was opened for (shown in title).
     #[cfg(feature = "workshop")]
-    workshop_comments_id: u64,
+    pub(crate) workshop_comments_id: u64,
     /// Slot a comments worker posts its `(generation, result)` into; drained by
     /// `poll_workshop` and applied only if the generation still matches, so a
     /// slow fetch for a since-closed/superseded sub-pane is discarded.
     #[cfg(feature = "workshop")]
-    workshop_comments_slot: Slot<(u64, Result<Vec<steam::WorkshopComment>, String>)>,
+    pub(crate) workshop_comments_slot: Slot<(u64, Result<Vec<steam::WorkshopComment>, String>)>,
     /// Whether the uninstall confirmation prompt is open for the selection.
     pub confirm_uninstall: bool,
     /// Whether the DLC overlay is open.
@@ -532,7 +530,7 @@ impl Browser {
             workshop: Vec::new(),
             workshop_selected: 0,
             #[cfg(feature = "workshop")]
-            workshop_tasks: workshop::WorkshopTasks::default(),
+            workshop_tasks: crate::screens::workshop::WorkshopTasks::default(),
             #[cfg(feature = "workshop")]
             workshop_app_id: 0,
             workshop_browse: false,

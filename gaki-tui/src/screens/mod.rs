@@ -49,6 +49,8 @@ pub mod user_profile;
 pub mod versions;
 #[cfg(feature = "inventory")]
 pub mod wallet;
+#[cfg(feature = "workshop")]
+pub mod workshop;
 
 use crate::keymap::{self, Actions, Key, OverlayAction};
 use ratatui::crossterm::event::KeyCode;

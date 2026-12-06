@@ -77,7 +77,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
         let area = ui::centered_rect(72, 80, frame.area());
         frame.render_widget(Cover, area);
         let rows = area.height.saturating_sub(2) as usize;
-        frame.render_widget(ui::workshop::workshop(browser, rows), area);
+        crate::screens::workshop::view::draw(
+            frame,
+            area,
+            &crate::screens::workshop::view_model::build(browser, rows),
+        );
     }
 
     // Help overlay floats above everything.

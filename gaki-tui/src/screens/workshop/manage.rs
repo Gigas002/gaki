@@ -5,7 +5,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use super::super::Browser;
+use crate::app::browser::Browser;
 use crate::app::browser::job::{self, Load, Slot};
 use crate::app::steam;
 
