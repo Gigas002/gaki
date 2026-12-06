@@ -17,6 +17,9 @@
 pub mod view;
 pub mod view_model;
 
+#[cfg(test)]
+mod tests;
+
 use std::sync::Arc;
 use std::thread;
 
@@ -166,10 +169,12 @@ impl Browser {
     }
 
     /// The current downgrade worker status, if one is in flight (or just finished).
+    /// A lock poisoned by a downgrade thread that panicked reads as none, rather than
+    /// panicking the draw.
     pub fn downgrade_busy_text(&self) -> Option<String> {
         self.versions_busy
             .lock()
-            .unwrap()
+            .ok()?
             .as_ref()
             .map(|s| s.state.clone())
     }

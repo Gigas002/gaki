@@ -23,3 +23,5 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - gaki-steam-vent: a failure to create the token store's directory says "error while creating
   directory"; the verb was missing.
 - libgaki: a launch no longer panics when the system clock is set before 1970.
+- gaki-tui: a downgrade that crashes no longer takes the Versions overlay's next draw down
+  with it.
