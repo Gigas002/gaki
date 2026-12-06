@@ -7,7 +7,7 @@ use gaki_tui::app::game::Game;
 #[cfg(feature = "workshop")]
 use gaki_tui::app::steam::WorkshopItem;
 use gaki_tui::app::steam::{LibraryGame, ProtonRuntime, WorkshopComment};
-use gaki_tui::ui::{self, theme};
+use gaki_tui::ui::theme;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
@@ -110,7 +110,11 @@ fn browse_widgets_render_without_panicking() {
                 ),
                 Rect::new(60, 0, 20, 3),
             );
-            let list = ui::list::list(&browser, 40, 0);
+            let list = gaki_tui::screens::library::widgets::game_list::render(
+                &gaki_tui::screens::library::widgets::game_list::props(&browser),
+                40,
+                0,
+            );
             f.render_stateful_widget(list, Rect::new(0, 3, 40, 18), &mut browser.state);
             let selected = browser.selected();
             f.render_widget(
@@ -276,7 +280,11 @@ fn full_browse_frame_renders() {
                 .direction(Direction::Horizontal)
                 .constraints([Constraint::Percentage(40), Constraint::Percentage(60)])
                 .split(chunks[1]);
-            let list = ui::list::list(&browser, body[0].width, 0);
+            let list = gaki_tui::screens::library::widgets::game_list::render(
+                &gaki_tui::screens::library::widgets::game_list::props(&browser),
+                body[0].width,
+                0,
+            );
             f.render_stateful_widget(list, body[0], &mut browser.state);
 
             let selected = browser.selected();

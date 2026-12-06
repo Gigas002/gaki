@@ -6,7 +6,6 @@
 #[cfg(feature = "art")]
 pub mod artwork;
 pub mod library;
-pub mod list;
 pub mod overlays;
 pub mod theme;
 

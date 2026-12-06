@@ -5,7 +5,7 @@ use ratatui::Frame;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
 
 use crate::app::browser::{Browser, View};
-use crate::screens::library::widgets::{detail, status_bar, tabs};
+use crate::screens::library::widgets::{detail, game_list, status_bar, tabs};
 use crate::ui;
 use crate::utils::image::ImgBuf;
 
@@ -61,7 +61,8 @@ pub fn draw(
             crate::screens::friends::view::draw(frame, body[0], &vm);
         }
         View::Library => {
-            let list_widget = ui::list::list(browser, body[0].width, marquee_tick);
+            let list_widget =
+                game_list::render(&game_list::props(browser), body[0].width, marquee_tick);
             frame.render_stateful_widget(list_widget, body[0], &mut browser.state);
         }
     }

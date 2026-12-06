@@ -16,7 +16,7 @@ mod relocate;
 pub use crate::screens::actions::{Action, ActionRow};
 #[cfg(feature = "install")]
 pub use install::InstallPhase;
-pub use library::{Badge, Counts, Filter, Sort, View, badge};
+pub use library::{Counts, Filter, Sort, View};
 pub use links::Link;
 
 #[cfg(feature = "install")]

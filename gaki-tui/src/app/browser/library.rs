@@ -1,14 +1,12 @@
 //! The library list: tab filters, the fuzzy query, sorting, the selection,
-//! and the per-game badges and tab counts.
+//! and the tab counts.
 
 use fuzzy_matcher::FuzzyMatcher;
 use fuzzy_matcher::skim::SkimMatcherV2;
-use ratatui::style::Style;
 
 use super::Browser;
 use crate::app::game::Game;
 use crate::config::Config;
-use crate::ui::theme;
 
 /// The quick-filter tabs along the top of the library.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -95,75 +93,6 @@ pub struct Counts {
     pub downloading: usize,
     /// A background update check is running.
     pub checking_updates: bool,
-}
-
-/// What a game's status badge should look like.
-pub struct Badge {
-    pub glyph: &'static str,
-    pub style: Style,
-    /// Short trailing note (e.g. a download percentage or "update").
-    pub note: Option<String>,
-}
-
-/// Classify a game into a status badge (glyph + colour + optional note).
-pub fn badge(game: &Game) -> Badge {
-    let status = game.get_status();
-    let state = status.as_ref().map(|s| s.state.as_str()).unwrap_or("");
-
-    if state.starts_with("paused") {
-        // A paused download: freeze the last-seen percent next to a pause glyph.
-        let note = state
-            .split_whitespace()
-            .find(|t| t.ends_with('%'))
-            .map(|p| p.to_string());
-        Badge {
-            glyph: "⏸",
-            style: theme::warning(),
-            note,
-        }
-    } else if state.contains("downloading")
-        || state.contains("processing")
-        || state.contains("verifying")
-    {
-        // Pull a percentage out of e.g. "downloading 42.0%" if present.
-        let note = state
-            .split_whitespace()
-            .find(|t| t.ends_with('%'))
-            .map(|p| p.to_string());
-        Badge {
-            glyph: "⬇",
-            style: theme::link(),
-            note,
-        }
-    } else if state.contains("Failed") {
-        Badge {
-            glyph: "✖",
-            style: theme::item_failed(),
-            note: Some("failed".to_string()),
-        }
-    } else if state.contains("update") || game.update_available {
-        Badge {
-            glyph: "▲",
-            style: theme::warning(),
-            note: Some("update".to_string()),
-        }
-    } else if game.installed
-        || state == "installed"
-        || state.contains("Installed")
-        || state.contains("ran")
-    {
-        Badge {
-            glyph: "●",
-            style: theme::good(),
-            note: None,
-        }
-    } else {
-        Badge {
-            glyph: "○",
-            style: theme::dim(),
-            note: None,
-        }
-    }
 }
 
 impl Browser {
