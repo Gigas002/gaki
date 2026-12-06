@@ -38,6 +38,7 @@ pub mod proton;
 #[cfg(feature = "install")]
 pub mod relocate;
 pub mod running;
+pub mod settings;
 #[cfg(feature = "store")]
 pub mod shop;
 #[cfg(feature = "store")]

@@ -14,7 +14,6 @@ mod library;
 mod links;
 #[cfg(feature = "install")]
 mod relocate;
-pub mod settings;
 
 pub use crate::screens::actions::{Action, ActionRow};
 #[cfg(feature = "install")]
@@ -65,7 +64,7 @@ pub struct Browser {
     /// Whether the config (settings) overlay is open.
     pub show_config: bool,
     /// The Settings overlay's keys, prompt and confirm.
-    pub settings: settings::SettingsView,
+    pub settings: crate::screens::settings::SettingsView,
     /// Whether the Steam Wallet overlay is open.
     pub show_wallet: bool,
     /// The fetched wallet balance, shown by the wallet overlay.
@@ -487,7 +486,7 @@ impl Browser {
             show_account: false,
             account_info: None,
             show_config: false,
-            settings: settings::SettingsView::default(),
+            settings: crate::screens::settings::SettingsView::default(),
             show_wallet: false,
             wallet_info: None,
             expand_description: false,

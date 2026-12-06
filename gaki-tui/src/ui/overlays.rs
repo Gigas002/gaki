@@ -133,7 +133,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if browser.show_config {
         let area = ui::centered_rect(70, 80, frame.area());
         frame.render_widget(Cover, area);
-        ui::config::draw(frame, area, &browser.settings);
+        crate::screens::settings::view::draw(
+            frame,
+            area,
+            &crate::screens::settings::view_model::build(&browser.settings),
+        );
     }
 
     // Wallet overlay floats above everything.

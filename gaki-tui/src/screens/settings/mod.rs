@@ -10,6 +10,32 @@
 //! * Check: `gaki-cli config check`, run when the tab is shown; `r` re-runs.
 //! * Daemons: the running `gaki-cli` session daemons; `s` stops the
 //!   highlighted one and `S` all of them, each after a y/n.
+//!
+//! ```text
+//! ╭Settings──────────────────────────────────────────────╮
+//! │ Settings   Profiles   Check   Daemons   Clean  [Tab] │
+//! │                                                      │
+//! │▶ Library                       (the detected Steam li│
+//! │  Profiles directory            (<config dir>/profiles│
+//! │  Default profile               (none)                │
+//! │  Steam's shared prefix (experimental)(none)          │
+//! │  Default platform              (install Windows, run │
+//! │  Default Proton                (experimental)        │
+//! │  Cloud sync                    (true)                │
+//! │  Presence                      (offline)             │
+//! │  Proxy                         (direct connection)   │
+//! │  Proxy bypass                  (none)                │
+//! │  Resume installs               (manual)              │
+//! │                                                      │
+//! │steam_library · default: the detected Steam library · │
+//! │Enter picks the next library, e types a folder        │
+//! │[j/k] move  [Enter] edit  [e] type  [x] back to the   │
+//! │default  [Esc] close                                  │
+//! ╰──────────────────────────────────────────────────────╯
+//! ```
+
+pub mod view;
+pub mod view_model;
 
 use gaki_app::clean::Item as CleanItem;
 use gaki_app::daemon::GakiProcess;
@@ -19,8 +45,12 @@ use crate::app::browser::job::Load;
 mod profile_editor;
 pub use profile_editor::{ProfileEditor, ProfileField};
 
-use super::Browser;
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 
 /// How a key is edited.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -863,6 +893,98 @@ impl Browser {
         };
         if yes {
             self.settings.save(pending.index, pending.value);
+        }
+    }
+}
+
+/// Keys in the Settings overlay: a question takes y/n and a prompt takes text;
+/// otherwise the shown tab's actions, tabs, move, scroll, close.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    // Settings overlay: a confirm takes y/n; the prompt takes
+    // text; otherwise j/k move, Enter edits, x unsets.
+    if browser.settings.confirm.is_some() {
+        browser.answer_settings_confirm(matches!(input, KeyCode::Char('y' | 'Y')));
+    } else if browser.daemon_confirm_open() {
+        browser.answer_daemon_stop(matches!(input, KeyCode::Char('y' | 'Y')));
+    } else if browser.clean_confirm_open() {
+        browser.answer_clean(matches!(input, KeyCode::Char('y' | 'Y')));
+    } else if browser.profile_delete_confirm_open() {
+        browser.answer_delete_profile(matches!(input, KeyCode::Char('y' | 'Y')));
+    } else if browser.profile_prompt_open() {
+        match input {
+            KeyCode::Esc => browser.cancel_profile_edit_input(),
+            KeyCode::Char('\n') | KeyCode::Enter => browser.commit_profile_edit_input(),
+            KeyCode::Backspace => browser.profile_edit_input_pop(),
+            KeyCode::Char(c) => browser.profile_edit_input_push(c),
+            _ => {}
+        }
+    } else if browser.profile_editor_open() {
+        use crate::keymap::SettingsAction as S;
+        match own::<S>(key, Some("profile_editor")) {
+            _ if input == KeyCode::Esc => browser.close_profile_editor(),
+            Some(S::EditField) => browser.profile_field_activate(),
+            Some(S::UnsetField) => browser.profile_field_unset(),
+            _ => match common(key) {
+                Some(O::Close) => browser.close_profile_editor(),
+                Some(O::Down) => browser.profile_field_move(1),
+                Some(O::Up) => browser.profile_field_move(-1),
+                _ => {}
+            },
+        }
+    } else if browser.settings.input.is_some() {
+        match input {
+            KeyCode::Esc => browser.cancel_settings_input(),
+            KeyCode::Char('\n') | KeyCode::Enter => browser.commit_settings_input(),
+            KeyCode::Backspace => browser.settings_input_pop(),
+            KeyCode::Char(c) => browser.settings_input_push(c),
+            _ => {}
+        }
+    } else {
+        use crate::keymap::SettingsAction as S;
+        let tab = browser.settings.tab;
+        let group = match tab {
+            Tab::Settings => "settings",
+            Tab::Profiles => "profiles",
+            Tab::Check => "check",
+            Tab::Daemons => "daemons",
+            Tab::Clean => "clean",
+        };
+        match own::<S>(key, Some(group)) {
+            _ if input == KeyCode::Esc => browser.close_config(),
+            Some(S::Edit) => browser.settings_activate(),
+            Some(S::Unset) => browser.settings_unset(),
+            Some(S::MakeDefault) => browser.make_profile_default(),
+            Some(S::Type) => browser.settings_type(),
+            Some(S::EditProfile) => browser.edit_profile(),
+            Some(S::NewProfile) => browser.begin_new_profile(),
+            Some(S::DeleteProfile) => browser.begin_delete_profile(),
+            Some(S::EditField | S::UnsetField) => {}
+            Some(S::CheckAgain) => browser.rerun_check(),
+            Some(S::StopDaemon) => browser.begin_daemon_stop(false),
+            Some(S::StopAllDaemons) => browser.begin_daemon_stop(true),
+            Some(S::RefreshDaemons) => browser.reload_daemons(),
+            Some(S::Clean) => browser.begin_clean(),
+            Some(S::AllShaders) => browser.toggle_clean_all_shaders(),
+            Some(S::RescanClean) => browser.rescan_clean(),
+            None => match (tab, common(key)) {
+                (_, Some(O::Close)) => browser.close_config(),
+                (_, Some(O::NextTab)) => browser.settings_tab(true),
+                (_, Some(O::PreviousTab)) => browser.settings_tab(false),
+                (Tab::Settings, Some(O::Down)) => browser.settings_move(1),
+                (Tab::Settings, Some(O::Up)) => browser.settings_move(-1),
+                (Tab::Profiles, Some(O::Down)) => browser.profiles_move(1),
+                (Tab::Profiles, Some(O::Up)) => browser.profiles_move(-1),
+                (Tab::Profiles, Some(O::PageDown)) => browser.settings_scroll(10),
+                (Tab::Profiles, Some(O::PageUp)) => browser.settings_scroll(-10),
+                (Tab::Check, Some(O::Down)) => browser.settings_scroll(1),
+                (Tab::Check, Some(O::Up)) => browser.settings_scroll(-1),
+                (Tab::Check, Some(O::PageDown)) => browser.settings_scroll(10),
+                (Tab::Check, Some(O::PageUp)) => browser.settings_scroll(-10),
+                (Tab::Daemons, Some(O::Down)) => browser.daemons_move(1),
+                (Tab::Daemons, Some(O::Up)) => browser.daemons_move(-1),
+                _ => {}
+            },
         }
     }
 }

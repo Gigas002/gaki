@@ -18,7 +18,7 @@ const DESC_COLLAPSED_LINES: usize = 6;
 
 /// Word-wrap `text` to `width` columns, preserving explicit newlines. Words
 /// longer than `width` simply overflow their line.
-pub(super) fn wrap(text: &str, width: usize) -> Vec<String> {
+pub(crate) fn wrap(text: &str, width: usize) -> Vec<String> {
     if width == 0 {
         return vec![text.to_string()];
     }

@@ -4,7 +4,6 @@
 //! they lay out and paint without panicking. State is set through the public
 //! fields directly so the tests never reach Steam.
 
-use gaki_tui::app::browser::settings::{CleanTab, Pending, SPECS, SettingsView, Tab};
 use gaki_tui::app::browser::{Action, Browser, Link};
 use gaki_tui::app::game::Game;
 #[cfg(feature = "collections")]
@@ -12,7 +11,7 @@ use gaki_tui::app::steam::Collection;
 #[cfg(feature = "versioning")]
 use gaki_tui::app::steam::{DepotManifestInfo, PinState};
 use gaki_tui::app::steam::{GameSettings, LaunchTarget, LibraryGame};
-use gaki_tui::ui;
+use gaki_tui::screens::settings::{CleanTab, Pending, SPECS, SettingsView, Tab};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
@@ -464,7 +463,8 @@ fn collection_delete_asks_first() {
 
 fn settings_screen(view: &SettingsView, width: u16, height: u16) -> String {
     render(width, height, |f| {
-        ui::config::draw(f, Rect::new(0, 0, width, height), view)
+        let vm = gaki_tui::screens::settings::view_model::build(view);
+        gaki_tui::screens::settings::view::draw(f, Rect::new(0, 0, width, height), &vm)
     })
 }
 
@@ -537,8 +537,8 @@ fn settings_highlight_stays_visible() {
 /// highlighted one's file, games, issues and TOML.
 #[test]
 fn settings_profiles_tab_renders() {
-    use gaki_tui::app::browser::settings::{ProfileEditor, ProfilesTab, Tab};
     use gaki_tui::app::steam::{ProfileRow, Profiles};
+    use gaki_tui::screens::settings::{ProfileEditor, ProfilesTab, Tab};
     use libgaki::config::{Profile, Runner};
     let mut view = SettingsView::with_values(vec![None; SPECS.len()]);
     view.tab = Tab::Profiles;
@@ -612,7 +612,7 @@ fn settings_profiles_tab_renders() {
 /// y/n. The file keeps its comments.
 #[test]
 fn settings_profiles_are_created_edited_and_deleted() {
-    use gaki_tui::app::browser::settings::{ProfileField, Tab};
+    use gaki_tui::screens::settings::{ProfileField, Tab};
     isolate_config();
     let dir = libgaki::core::config::config_dir()
         .unwrap()
@@ -702,8 +702,8 @@ fn settings_profiles_are_created_edited_and_deleted() {
 /// The Check tab shows the findings, or that there are none.
 #[test]
 fn settings_check_tab_renders() {
-    use gaki_tui::app::browser::settings::{CheckTab, Tab};
     use gaki_tui::app::steam::CheckFinding;
+    use gaki_tui::screens::settings::{CheckTab, Tab};
     let mut view = SettingsView::with_values(vec![None; SPECS.len()]);
     view.tab = Tab::Check;
     view.check = Some(CheckTab::with(Vec::new()));
@@ -729,7 +729,7 @@ fn settings_check_tab_renders() {
 /// listed when their tabs are shown.
 #[test]
 fn settings_tabs_cycle() {
-    use gaki_tui::app::browser::settings::Tab;
+    use gaki_tui::screens::settings::Tab;
     isolate_config();
     let mut browser = Browser::new(vec![game(1, "Alpha", true)]);
     browser.settings = SettingsView::with_values(vec![None; SPECS.len()]);
@@ -799,7 +799,7 @@ fn daemon(pid: u32, config_dir: Option<&str>) -> gaki_app::daemon::GakiProcess {
 
 #[test]
 fn settings_daemons_tab_lists_and_confirms() {
-    use gaki_tui::app::browser::settings::{DaemonsTab, StopConfirm, Tab};
+    use gaki_tui::screens::settings::{DaemonsTab, StopConfirm, Tab};
     let mut view = SettingsView::with_values(vec![None; SPECS.len()]);
     view.tab = Tab::Daemons;
     view.daemons = Some(DaemonsTab::with(vec![
@@ -828,7 +828,7 @@ fn settings_daemons_tab_lists_and_confirms() {
 
 #[test]
 fn settings_daemons_tab_says_when_none_run() {
-    use gaki_tui::app::browser::settings::{DaemonsTab, Tab};
+    use gaki_tui::screens::settings::{DaemonsTab, Tab};
     let mut view = SettingsView::with_values(vec![None; SPECS.len()]);
     view.tab = Tab::Daemons;
     view.daemons = Some(DaemonsTab::with(Vec::new()));
