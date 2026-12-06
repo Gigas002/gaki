@@ -2448,6 +2448,55 @@ user whether to do this phase and how.
 
 ---
 
+### Phase 10 — the layered architecture (2026-12-06)
+
+Brings gaki onto [ARCHITECTURE.md](ARCHITECTURE.md) (§0, "Migration pending") without
+changing anything a user sees: the same commands, flags, output, screens, keys, files and
+exit codes. Asked (the user, 2026-12-05, QA selector): the full migration; `libgaki::ops`
+moves into a new `gaki-app` crate; dependencies to their latest versions, majors included;
+dependabot grouped. Done when §0 lists no pending item and `scripts/gates.sh`, with the
+`crates` gate, passes.
+
+Chosen (details in [DECISIONS.md](DECISIONS.md)):
+
+- `gaki-app` takes `libgaki::ops` whole, module for module (`gaki_app::install`, …), with
+  libgaki's feature names forwarding to libgaki's. What `ops` reaches inside libgaki
+  becomes public there; nothing else changes in libgaki.
+- Logging: libgaki keeps the relay (a launched game's output and the daemon's forwarded
+  requests go through it) and its writers become public; the subscriber set-up
+  (`init_cli_logging`, `init_daemon_logging`, the `--log` filter) moves to
+  `gaki-cli/src/logger/`, so `tracing-subscriber` joins gaki-cli's row in CRATES.md.
+- `gaki-cli` reaches the chat events through `gaki-app`'s social module instead of
+  `gaki-steam-vent`; `gaki-tui`'s HTTP fetches (artwork, the ProtonDB summary: `reqwest`,
+  `serde_json`) move to libgaki's `web`, which owns the other web calls.
+- `gaki-tui-ui` holds the look: `tokens/` (the theme), atoms and molecules from plain
+  values (a panel, a paragraph in a panel, the one-line prompt, list rows, the help
+  table). The screens become `screens/<name>/` with their state and keys (`mod.rs`), a
+  `view_model/` and a `view/`; shared domain pieces become `widgets/`. The loop reads keys
+  and the time through ports (`Events`, `Clock`).
+
+| Risk | Check | Decides |
+| ---- | ----- | ------- |
+| Moving `ops` or the logging changes what a command prints or does | A scratch golden: every `--help`, and the commands that run offline against a temp home in a network namespace (stdout, stderr, exit code, files left behind), before and after | Nothing ships until they're identical |
+| Splitting the screens changes what they draw | A scratch golden rendering every screen and overlay from fixed state at several sizes, cells and styles, before and after; the TUI's own view tests | Same |
+| The real app can't be driven without a Steam account | The goldens cover what runs offline; the binaries are run to their sign-in prompts | What isn't covered is said in the report |
+
+- [x] **10.1** Dependencies updated, dependabot grouped (5a72d2f).
+- [ ] **10.2** The crate rules: the logging set-up to gaki-cli, the chat events and the
+      ProtonDB fetch off the restricted crates. Done when `check_crates.py` reports only
+      the two missing crates.
+- [ ] **10.3** `gaki-app` from `libgaki::ops`; the frontends call it.
+- [ ] **10.4** Workspace lints (`missing_docs`, `unsafe_code` denied but at the
+      process and environment calls that need it); the public items documented; the two
+      inline test modules as sibling `tests.rs`; crate READMEs.
+- [ ] **10.5** `gaki-tui-ui`: tokens, atoms, molecules; gaki-tui draws with them.
+- [ ] **10.6** The loop over `Events` and `Clock`; no screen reads the clock.
+- [ ] **10.7** The screens: state, view model, view; the shared widgets.
+- [ ] **10.8** The template's scripts and the `crates` gate in CI; AGENTS.md's commands;
+      §0's Migration pending emptied; `scripts/stress.sh 20`.
+
+---
+
 ## Q&A carried over from `docs/aurelia-questions.md`
 
 | Q                                   | Resolution                                                                 |
