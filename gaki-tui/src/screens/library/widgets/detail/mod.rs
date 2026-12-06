@@ -142,7 +142,10 @@ fn rows(props: &Props, width: u16, height: Option<u16>) -> (Vec<Row<'static>>, u
     let g = match props {
         Props::Empty(text) => {
             push(
-                Row::new(vec![Cell::from(Span::styled(text.clone(), theme::value()))]),
+                // Across both columns: the label column alone is too narrow.
+                Row::new(vec![
+                    Cell::from(Span::styled(text.clone(), theme::value())).column_span(2),
+                ]),
                 1,
             );
             return (content, content_h);

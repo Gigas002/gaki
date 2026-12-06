@@ -50,3 +50,16 @@ fn no_game_says_so() {
     assert_eq!(p, Props::Empty("No game selected".into()));
     assert_eq!(content_height(&p, 20), 1);
 }
+
+/// The empty state spans the label and value columns: it used to sit in the 13-column
+/// label column alone, which cut it short.
+#[test]
+fn no_game_is_said_in_full() {
+    let p = Props::Empty("No game selected".into());
+    let buf = draw(40, 5, |f| f.render_widget(render(&p, 38, 3), f.area()));
+    let rows: Vec<String> = (0..5).map(|y| row(&buf, y)).collect();
+    assert!(
+        rows.iter().any(|r| r.contains("No game selected")),
+        "{rows:#?}"
+    );
+}
