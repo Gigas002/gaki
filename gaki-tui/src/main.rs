@@ -6,7 +6,6 @@ use gaki_tui::app;
 use gaki_tui::cli::CliOptions;
 use gaki_tui::logger;
 use gaki_tui::settings::{Settings, Start};
-use gaki_tui::ui::theme::Theme;
 
 fn main() -> ExitCode {
     // TLS runs on ring, which must be installed before any HTTPS client is
@@ -35,9 +34,9 @@ fn main() -> ExitCode {
     // The theme: a bad file refuses to start, like the key bindings. One
     // named with `--theme` must exist; the default may be missing.
     let theme = match &settings.theme {
-        Some(path) => Theme::load(path, true),
+        Some(path) => gaki_tui::settings::theme::load(path, true),
         None => match gaki_tui::utils::paths::theme_file() {
-            Ok(path) => Theme::load(&path, false),
+            Ok(path) => gaki_tui::settings::theme::load(&path, false),
             Err(err) => {
                 eprintln!("gaki-tui: theme: {err}");
                 return ExitCode::FAILURE;

@@ -149,6 +149,7 @@ The full review, with every feature rated and the clauses quoted, is in
 | `gaki-steam-vent`        | The Steam CM network client: login, session, RPC, friend chat                    |
 | `gaki-steam-cdn`         | The depot download engine `libgaki` installs with: manifests, depot keys, chunks |
 | `gaki-cli`               | The `gaki-cli` command, a thin layer over `gaki-app` and `libgaki`               |
+| `gaki-tui-ui`            | The terminal UI's look: the theme, panels and prompts, from plain values         |
 | `gaki-tui`               | The `gaki-tui` terminal UI, a thin layer over `gaki-app` and `libgaki`           |
 
 None is on crates.io yet, and `libgaki`'s API may change before 1.0.

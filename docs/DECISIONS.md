@@ -104,3 +104,16 @@ need a port for every child process it starts).
 instead of `gaki-steam-vent`. **Why**: CRATES.md restricts both libraries and the protocol
 crate to the layers below the frontends. **Alternatives**: gaki-app (CRATES.md doesn't
 allow it `reqwest`; a fetch is IO, libgaki's job).
+
+## 2026-12-06 The theme's tokens and file shape in gaki-tui-ui
+
+**Decision**: `gaki-tui-ui::tokens` holds the palette, the styles, the widget looks and
+`Theme`, and also the shape of a theme file's changes (`ThemeFile`, serde types) with
+`Theme::from_file`; gaki-tui reads the file's text with `toml` (`settings::theme`) and
+keeps the installed theme and an accessor per style (`ui::theme::dim()`, …), which draw
+through the design system's atoms and molecules. **Why**: what a theme may change is part
+of the theme, and moving the shape alone keeps every message about a broken theme file
+exactly as it was; `toml` stays in the frontend (CRATES.md). The accessors keep the 500
+call sites as they were. **Alternatives**: the file's shape in gaki-tui (it would repeat
+every palette and style name), passing the theme down every draw call (no gain while one
+theme is in effect per process).

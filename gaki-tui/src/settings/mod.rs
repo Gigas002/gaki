@@ -9,6 +9,8 @@ use tracing::level_filters::LevelFilter;
 
 use crate::cli::{CliOptions, LogLevel};
 
+pub mod theme;
+
 #[cfg(test)]
 mod tests;
 

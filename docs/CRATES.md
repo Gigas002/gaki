@@ -21,7 +21,7 @@ flowchart TD
         gaki_tui[gaki-tui]
     end
     subgraph l1 [Design system: no domain logic]
-        gaki_tui_ui[gaki-tui-ui: planned]
+        gaki_tui_ui[gaki-tui-ui]
     end
     subgraph l2 [Use cases]
         gaki_app[gaki-app]
@@ -89,7 +89,7 @@ flowchart TD
 | `gaki-steam-cdn` | Protocol library | Steam content delivery: servers, depot keys, manifests, chunks | gaki's config or rules |
 | `libgaki` | Domain and its IO | Steam session and protocol, library, install, cloud, launch pipeline, Proton discovery, the config model (§16) | logging setup, a frontend's output |
 | `gaki-app` | Use cases | The use cases gaki-cli and gaki-tui share: what each does with libgaki beyond reading input and showing results (§16.1), so neither copies the other | drawing, argument parsing |
-| `gaki-tui-ui` (planned) | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
+| `gaki-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |
 | `gaki-cli` | Frontend | Argument parsing, output formatting, the session daemon | Steam protocol code, shared logic |
 | `gaki-tui` | Frontend | The terminal UI: the loop, keymap, screens (state, view model, view) and widgets | network or Steam code, shared logic |
 

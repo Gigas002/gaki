@@ -2497,12 +2497,20 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       the chat types come through `libgaki::steam_client`. `SteamClient::play_game` is
       public (gaki-app's `launch::play` calls it). The `PasswordLogin` redaction check
       moved with it. CLI golden identical at full and default features.
-- [ ] **10.4** Workspace lints (`missing_docs`, `unsafe_code` denied but at the
-      process and environment calls that need it); the public items documented; the two
-      inline test modules as sibling `tests.rs`; crate READMEs.
-- [ ] **10.5** `gaki-tui-ui`: tokens, atoms, molecules; gaki-tui draws with them.
+- [x] **10.5** `gaki-tui-ui`: tokens, atoms, molecules; gaki-tui draws with them.
+      _Done:_ the palette, styles, widget looks, `Theme` and the theme file's shape in
+      `tokens` (with `Theme::from_file`); panels, the selection marker, an empty list's
+      row and the centred area in `atoms`; the paragraph in a panel and the one-line
+      prompt in `molecules`; 14 tests of its own. gaki-tui reads the file
+      (`settings::theme`) and keeps the theme in effect with a style accessor each. A
+      scratch golden (61 screens and overlays at 3 sizes, every cell's symbol and style,
+      through `ui::draw`) is identical at all three feature levels.
 - [ ] **10.6** The loop over `Events` and `Clock`; no screen reads the clock.
 - [ ] **10.7** The screens: state, view model, view; the shared widgets.
+- [ ] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens
+      rewrite gaki-tui's) Workspace lints (`missing_docs`, `unsafe_code` denied but at the
+      process and environment calls that need it); the public items documented; the two
+      inline test modules as sibling `tests.rs`; crate READMEs.
 - [ ] **10.8** The template's scripts and the `crates` gate in CI; AGENTS.md's commands;
       §0's Migration pending emptied; `scripts/stress.sh 20`.
 

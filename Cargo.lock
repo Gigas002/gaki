@@ -1136,6 +1136,7 @@ dependencies = [
  "clap",
  "fuzzy-matcher",
  "gaki-app",
+ "gaki-tui-ui",
  "image",
  "libgaki",
  "qrcode",
@@ -1146,6 +1147,14 @@ dependencies = [
  "toml",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "gaki-tui-ui"
+version = "0.1.0"
+dependencies = [
+ "ratatui",
+ "serde",
 ]
 
 [[package]]

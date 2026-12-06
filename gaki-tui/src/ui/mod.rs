@@ -70,8 +70,7 @@ pub mod wallet;
 pub mod workshop;
 
 use ratatui::Frame;
-use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
-use ratatui::text::{Line, Span, Text};
+use ratatui::text::Text;
 use ratatui::widgets::{Block, ListItem, Paragraph};
 
 use crate::app::browser::Browser;
@@ -112,86 +111,26 @@ pub fn draw(
     }
 }
 
-/// A [`Paragraph`] framed by the standard [`theme::panel`] (titled, soft-blue
-/// border) over a [`theme::base`] fill — the common scaffolding behind the
-/// scrollable list overlays (achievements, depots, inventory, market, launch …).
-///
-/// `content` is anything convertible into a [`Text`] — a `Vec<Line>` of rows, a
-/// single styled `Span`, or a plain `&str` empty-state line — so each builder
-/// hands over the body it assembled and shares the block/style wiring.
+/// A [`Paragraph`] in a standard panel over the panel fill, in the theme in effect
+/// (`gaki_tui_ui::molecules::paneled_paragraph`): the frame of the scrollable list
+/// overlays.
 pub fn paneled_paragraph(content: impl Into<Text<'static>>, title: String) -> Paragraph<'static> {
-    Paragraph::new(content)
-        .block(theme::panel(title))
-        .style(theme::base())
+    gaki_tui_ui::molecules::paneled_paragraph(theme::get(), content, title)
 }
 
-/// A shared single-line text-entry overlay: a `label`, the typed `value` (with a
-/// trailing caret), an optional `status` line, all framed by `title`.
-///
-/// This is the common builder behind the move/relink/import path prompts and the
-/// friend search/add prompt — a pure builder from its arguments (no `Browser`
-/// coupling) so each caller passes the fields it stores.
+/// The one-line text entry overlay in the theme in effect
+/// (`gaki_tui_ui::molecules::prompt_overlay`): the move/relink/import path prompts and
+/// the friend search.
 pub fn prompt_overlay(label: &str, value: &str, status: &str, title: &str) -> Paragraph<'static> {
-    let mut lines: Vec<Line<'static>> = vec![
-        Line::from(Span::styled(label.to_string(), theme::value())),
-        Line::from(vec![
-            Span::styled(value.to_string(), theme::accent()),
-            Span::styled("_".to_string(), theme::cursor()),
-        ]),
-    ];
-
-    if !status.is_empty() {
-        lines.push(Line::from(""));
-        lines.push(Line::from(Span::styled(
-            status.to_string(),
-            theme::status(),
-        )));
-    }
-
-    Paragraph::new(Text::from(lines))
-        .block(theme::panel(title.to_string()))
-        .style(theme::base())
-        .alignment(Alignment::Left)
+    gaki_tui_ui::molecules::prompt_overlay(theme::get(), label, value, status, title)
 }
 
-/// The leading marker for a row in a selectable list overlay: the `▶ ` selection
-/// glyph for the highlighted row, or two spaces of padding otherwise so every
-/// row stays column-aligned. Centralizes the marker glyph shared by the
-/// branches/dlc/proton/running/friends/market-search lists; callers still own the
-/// per-list name styling, since that varies (online/installed/focus-aware).
-pub fn selection_marker(selected: bool) -> &'static str {
-    if selected { "▶ " } else { "  " }
-}
+pub use gaki_tui_ui::atoms::{centered_rect, selection_marker};
 
-/// The single dimmed placeholder row a list overlay shows when it has no
-/// entries (e.g. "No DLC.", "No branches."). Returns a one-element `Vec` so it
-/// drops straight into the `items` a [`ratatui::widgets::List`] is built from.
+/// The single dimmed row a list overlay shows when it has no entries, in the theme
+/// in effect (`gaki_tui_ui::atoms::empty_list_rows`).
 pub fn empty_list_rows(message: impl Into<String>) -> Vec<ListItem<'static>> {
-    vec![ListItem::new(Line::from(Span::styled(
-        message.into(),
-        theme::dim(),
-    )))]
-}
-
-/// A rectangle centered within `area`, sized as a percentage of it. Used to
-/// place modal overlays (e.g. the help popup).
-pub fn centered_rect(percent_x: u16, percent_y: u16, area: Rect) -> Rect {
-    let vertical = Layout::default()
-        .direction(Direction::Vertical)
-        .constraints([
-            Constraint::Percentage((100 - percent_y) / 2),
-            Constraint::Percentage(percent_y),
-            Constraint::Percentage((100 - percent_y) / 2),
-        ])
-        .split(area);
-    Layout::default()
-        .direction(Direction::Horizontal)
-        .constraints([
-            Constraint::Percentage((100 - percent_x) / 2),
-            Constraint::Percentage(percent_x),
-            Constraint::Percentage((100 - percent_x) / 2),
-        ])
-        .split(vertical[1])[1]
+    gaki_tui_ui::atoms::empty_list_rows(theme::get(), message)
 }
 
 /// `secs` as `YYYY-MM-DD HH:MM` (UTC).
