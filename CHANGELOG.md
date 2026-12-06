@@ -20,3 +20,5 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed
 
 - gaki-tui: the detail pane says "No game selected" in full; the label column cut it short.
+- gaki-steam-vent: a failure to create the token store's directory says "error while creating
+  directory"; the verb was missing.

@@ -74,7 +74,7 @@ pub enum FileStoreError {
         path: PathBuf,
     },
     /// Error while creating the parent directory of the file
-    #[error("error while directory {} for tokens: {:#}", path.display(), err)]
+    #[error("error while creating directory {} for tokens: {:#}", path.display(), err)]
     DirCreation {
         /// The error.
         err: std::io::Error,

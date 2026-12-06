@@ -66,3 +66,17 @@ async fn null_store_keeps_nothing() {
     store.store("alice", "token".into()).await.unwrap();
     assert_eq!(store.load("alice").await.unwrap(), None);
 }
+
+/// The message says what failed: it used to read "error while directory ... for tokens".
+#[test]
+fn a_directory_error_says_it_was_creating_it() {
+    let err = FileStoreError::DirCreation {
+        err: std::io::Error::from(std::io::ErrorKind::PermissionDenied),
+        path: PathBuf::from("/nope"),
+    };
+    assert!(
+        err.to_string()
+            .starts_with("error while creating directory /nope for tokens"),
+        "{err}"
+    );
+}
