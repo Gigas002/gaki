@@ -272,7 +272,11 @@ pub fn draw(frame: &mut Frame, browser: &Browser) {
     if let Some(view) = &browser.shop {
         let area = ui::centered_rect(80, 85, frame.area());
         frame.render_widget(Cover, area);
-        ui::shop::draw(frame, area, view);
+        crate::screens::shop::view::draw(
+            frame,
+            area,
+            &crate::screens::shop::view_model::build(view),
+        );
     }
 
     // Store overlay floats above everything.

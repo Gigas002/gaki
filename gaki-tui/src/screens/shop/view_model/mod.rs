@@ -1,23 +1,22 @@
-//! The Steam Store overlay (`J`): a section bar, the shown section's rows
-//! (search results, deals, events, the wishlist) and a footer with the
-//! search prompt, the wishlist confirm or the key hints.
+//! What the Steam Store overlay says: the sections in the title (the shown one in
+//! brackets), the shown section's rows under a header, or why there are none, and the
+//! footer (the wishlist question, the search prompt, or the status and keys).
 
-use ratatui::Frame;
-use ratatui::layout::Rect;
-use ratatui::text::{Line, Span};
-use ratatui::widgets::ListItem;
-
+use gaki_tui_ui::atoms::marker::selection_marker;
+use gaki_tui_ui::atoms::text::Seg;
+use gaki_tui_ui::molecules::list_panel::Props;
+use gaki_tui_ui::tokens::Tone;
 use libgaki::steam_client::{StoreEvent, unix_to_ymd};
 
+use super::{GameRow, ShopSection, ShopView, scope_label};
 use crate::app::browser::job::Load;
-use crate::app::browser::shop::{GameRow, ShopSection, ShopView, scope_label};
 use crate::keymap::{OverlayAction as O, SteamStoreAction as Sh, hints, key_of};
-use crate::ui::depots::draw_list;
-use crate::ui::theme;
-use crate::ui::{empty_list_rows, selection_marker};
 
-/// Draw the overlay into `area`.
-pub fn draw(frame: &mut Frame, area: Rect, view: &ShopView) {
+#[cfg(test)]
+mod tests;
+
+/// The overlay.
+pub fn build(view: &ShopView) -> Props {
     let mut title = String::from("Steam Store ·");
     for section in view.sections() {
         let label = view.section_label(section);
@@ -27,30 +26,35 @@ pub fn draw(frame: &mut Frame, area: Rect, view: &ShopView) {
             title.push_str(&format!(" {label}"));
         }
     }
-    let (items, selected) = rows(view);
-    draw_list(frame, area, title, items, selected, footer(view));
+    let (rows, selected) = rows(view);
+    Props {
+        title,
+        rows,
+        selected,
+        footer: footer(view),
+    }
 }
 
-fn dim(text: impl Into<String>) -> Line<'static> {
-    Line::from(Span::styled(text.into(), theme::dim()))
+fn dim(text: impl Into<String>) -> Vec<Seg> {
+    vec![Seg::new(text, Tone::Dim)]
 }
 
-fn rows(view: &ShopView) -> (Vec<ListItem<'static>>, Option<usize>) {
-    let mut header: Vec<ListItem<'static>> = Vec::new();
+fn rows(view: &ShopView) -> (Vec<Vec<Seg>>, Option<usize>) {
+    let mut header: Vec<Vec<Seg>> = Vec::new();
     let state = match view.section {
         ShopSection::Search => {
             if view.query.is_empty() {
-                return (empty_list_rows("Type a title and press Enter."), None);
+                return (vec![dim("Type a title and press Enter.")], None);
             }
-            header.push(ListItem::new(dim(format!("Results for “{}”", view.query))));
+            header.push(dim(format!("Results for “{}”", view.query)));
             view.search.as_ref().map(load_state)
         }
         ShopSection::Deals => {
-            header.push(ListItem::new(dim(format!(
+            header.push(dim(format!(
                 "Showing {} ({})",
                 scope_label(view.deals_scope),
                 hints(&[(key_of(Sh::NextDeals), "next list")])
-            ))));
+            )));
             view.deals.as_ref().map(load_state)
         }
         ShopSection::Events => view.events.as_ref().map(load_state),
@@ -63,18 +67,18 @@ fn rows(view: &ShopView) -> (Vec<ListItem<'static>>, Option<usize>) {
     };
     match state {
         None | Some(State::Loading) => {
-            header.extend(empty_list_rows("Loading…"));
+            header.push(dim("Loading…"));
             return (header, None);
         }
         Some(State::Failed(e)) => {
-            header.extend(empty_list_rows(format!("Couldn't load: {e}")));
+            header.push(dim(format!("Couldn't load: {e}")));
             return (header, None);
         }
         Some(State::Ready) => {}
     }
 
     let offset = header.len();
-    let body: Vec<ListItem<'static>> = if view.section == ShopSection::Events {
+    let body: Vec<Vec<Seg>> = if view.section == ShopSection::Events {
         let events = view
             .events
             .as_ref()
@@ -101,7 +105,7 @@ fn rows(view: &ShopView) -> (Vec<ListItem<'static>>, Option<usize>) {
             ShopSection::Deals => "No deals listed.".to_string(),
             ShopSection::Events => "No sales or events right now.".to_string(),
         };
-        header.extend(empty_list_rows(message));
+        header.push(dim(message));
         return (header, None);
     }
     let selected = Some(offset + view.selected);
@@ -123,68 +127,65 @@ fn load_state<T>(load: &Load<T>) -> State {
     }
 }
 
-fn row_style(selected: bool) -> ratatui::style::Style {
+fn row_tone(selected: bool) -> Tone {
     if selected {
-        theme::selection()
+        Tone::Selection
     } else {
-        theme::value()
+        Tone::Value
     }
 }
 
-fn game_row(row: &GameRow, selected: bool) -> ListItem<'static> {
-    let style = row_style(selected);
+fn game_row(row: &GameRow, selected: bool) -> Vec<Seg> {
+    let tone = row_tone(selected);
     let price = if row.is_free {
         "Free".to_string()
     } else {
         row.price.clone().unwrap_or_else(|| "—".to_string())
     };
-    let mut spans = vec![
-        Span::styled(selection_marker(selected).to_string(), style),
-        Span::styled(format!("{:<9}", row.app_id), theme::dim()),
-        Span::styled(row.name.clone(), style),
-        Span::styled(format!("  {price}"), theme::accent()),
+    let mut segs = vec![
+        Seg::new(selection_marker(selected), tone),
+        Seg::new(format!("{:<9}", row.app_id), Tone::Dim),
+        Seg::new(row.name.clone(), tone),
+        Seg::new(format!("  {price}"), Tone::Accent),
     ];
     if row.discount_pct > 0 {
-        spans.push(Span::styled(
-            format!(" -{}%", row.discount_pct),
-            theme::good(),
-        ));
+        segs.push(Seg::new(format!(" -{}%", row.discount_pct), Tone::Good));
     }
     if let Some(review) = &row.review {
-        spans.push(Span::styled(format!("  {review}"), theme::dim()));
+        segs.push(Seg::new(format!("  {review}"), Tone::Dim));
     }
-    ListItem::new(Line::from(spans))
+    segs
 }
 
-fn event_row(event: &StoreEvent, selected: bool) -> ListItem<'static> {
-    let style = row_style(selected);
-    let mut spans = vec![
-        Span::styled(selection_marker(selected).to_string(), style),
-        Span::styled(event.title.clone(), style),
+fn event_row(event: &StoreEvent, selected: bool) -> Vec<Seg> {
+    let tone = row_tone(selected);
+    let mut segs = vec![
+        Seg::new(selection_marker(selected), tone),
+        Seg::new(event.title.clone(), tone),
     ];
     if !event.kind.is_empty() {
-        spans.push(Span::styled(format!("  {}", event.kind), theme::dim()));
+        segs.push(Seg::new(format!("  {}", event.kind), Tone::Dim));
     }
     if event.start > 0 || event.end > 0 {
-        spans.push(Span::styled(
+        segs.push(Seg::new(
             format!(
                 "  {} – {}",
                 unix_to_ymd(event.start as i64),
                 unix_to_ymd(event.end as i64)
             ),
-            theme::dim(),
+            Tone::Dim,
         ));
     }
     if !event.associated_name.is_empty() {
-        spans.push(Span::styled(
+        segs.push(Seg::new(
             format!("  {}", event.associated_name),
-            theme::accent(),
+            Tone::Accent,
         ));
     }
-    ListItem::new(Line::from(spans))
+    segs
 }
 
-fn footer(view: &ShopView) -> Vec<Line<'static>> {
+fn footer(view: &ShopView) -> Vec<Vec<Seg>> {
     if let Some(change) = &view.confirm {
         let question = if change.add {
             format!("Add {} to your wishlist?", change.name)
@@ -192,26 +193,23 @@ fn footer(view: &ShopView) -> Vec<Line<'static>> {
             format!("Remove {} from your wishlist?", change.name)
         };
         return vec![
-            Line::from(Span::styled(question, theme::warning())),
+            vec![Seg::new(question, Tone::Warning)],
             dim("[y] yes  [n] no"),
         ];
     }
     if let Some(text) = &view.search_input {
         return vec![
-            Line::from(vec![
-                Span::styled("Search: ".to_string(), theme::label()),
-                Span::styled(text.clone(), theme::accent()),
-                Span::styled("_".to_string(), theme::key()),
-            ]),
+            vec![
+                Seg::new("Search: ", Tone::Label),
+                Seg::new(text.clone(), Tone::Accent),
+                Seg::new("_", Tone::Key),
+            ],
             dim("Enter search · Esc cancel · Tab next section"),
         ];
     }
     let mut lines = Vec::new();
     if !view.status.is_empty() {
-        lines.push(Line::from(Span::styled(
-            view.status.clone(),
-            theme::warning(),
-        )));
+        lines.push(vec![Seg::new(view.status.clone(), Tone::Warning)]);
     }
     let mut parts = vec![(key_of(O::NextTab), "section")];
     match view.section {

@@ -276,7 +276,7 @@ pub(super) fn key(lib: &mut Library, key: Key) -> AppResult<bool> {
     }
     #[cfg(feature = "store")]
     if browser.shop.is_some() {
-        shop_key(browser, key);
+        crate::screens::shop::key(browser, key);
         return Ok(true);
     }
     if browser.show_depots {
@@ -498,67 +498,6 @@ fn store_overlay_open(browser: &crate::app::browser::Browser) -> bool {
     {
         let _ = browser;
         false
-    }
-}
-
-/// Keys in the Steam Store overlay: the search prompt and the wishlist
-/// confirm take them first.
-#[cfg(feature = "store")]
-fn shop_key(browser: &mut crate::app::browser::Browser, key: Key) {
-    let input = key.code;
-    if browser.shop_confirm_open() {
-        match input {
-            KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
-                browser.answer_shop_confirm(true)
-            }
-            KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => {
-                browser.answer_shop_confirm(false)
-            }
-            _ => {}
-        }
-        return;
-    }
-    if browser.shop_input_open() {
-        match input {
-            KeyCode::Esc => browser.cancel_shop_input(),
-            KeyCode::Char('\n') | KeyCode::Enter => browser.submit_shop_input(),
-            KeyCode::Backspace => browser.shop_input_pop(),
-            KeyCode::Tab => {
-                browser.cancel_shop_input();
-                browser.shop_cycle(1);
-            }
-            KeyCode::BackTab => {
-                browser.cancel_shop_input();
-                browser.shop_cycle(-1);
-            }
-            KeyCode::Char(c) => browser.shop_input_push(c),
-            _ => {}
-        }
-        return;
-    }
-    use crate::keymap::SteamStoreAction as Sh;
-    match own::<Sh>(key, None) {
-        _ if input == KeyCode::Esc => browser.close_shop(),
-        _ if key == Key::plain(KeyCode::Right) => browser.shop_cycle(1),
-        _ if key == Key::plain(KeyCode::Left) => browser.shop_cycle(-1),
-        Some(Sh::NextSection) => browser.shop_cycle(1),
-        Some(Sh::PreviousSection) => browser.shop_cycle(-1),
-        Some(Sh::Details) => browser.shop_open_game(),
-        Some(Sh::Search) => browser.begin_shop_search(),
-        Some(Sh::Wishlist) => browser.begin_shop_wish(),
-        Some(Sh::StorePage) => browser.shop_open_page(),
-        Some(Sh::NextDeals) => browser.shop_next_deals(),
-        Some(Sh::Reload) => browser.shop_reload(),
-        None => match common(key) {
-            Some(O::Close) => browser.close_shop(),
-            Some(O::NextTab) => browser.shop_cycle(1),
-            Some(O::PreviousTab) => browser.shop_cycle(-1),
-            Some(O::Down) => browser.shop_move(1),
-            Some(O::Up) => browser.shop_move(-1),
-            Some(O::PageDown) => browser.shop_move(10),
-            Some(O::PageUp) => browser.shop_move(-10),
-            None => {}
-        },
     }
 }
 

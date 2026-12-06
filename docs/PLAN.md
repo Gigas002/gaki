@@ -2527,7 +2527,8 @@ Chosen (details in [DECISIONS.md](DECISIONS.md)):
       `Library`), collections, versions, game settings, the Friends panel, the
       add-friend prompt, the user profile, the market search, Steam Cloud and the
       Store (its view returns the body's width, which the state keeps to clamp the
-      scroll, instead of writing it) split into state and keys,
+      scroll, instead of writing it) and the Steam Store (on the new `list_panel`
+      molecule) split into state and keys,
       `view_model::build` and `view::draw`, each with its sketch and both layers'
       tests. TUI golden identical at all three levels.
 - [ ] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens

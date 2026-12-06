@@ -34,6 +34,8 @@ pub mod proton;
 pub mod relocate;
 pub mod running;
 #[cfg(feature = "store")]
+pub mod shop;
+#[cfg(feature = "store")]
 pub mod store;
 #[cfg(test)]
 pub(crate) mod test_support;

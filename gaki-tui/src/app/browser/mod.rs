@@ -20,8 +20,6 @@ mod links;
 #[cfg(feature = "install")]
 mod relocate;
 pub mod settings;
-#[cfg(feature = "store")]
-pub mod shop;
 #[cfg(feature = "workshop")]
 pub mod workshop;
 
@@ -272,7 +270,7 @@ pub struct Browser {
     pub installs: Option<installs::InstallsView>,
     /// The Steam Store overlay (`J`), when open.
     #[cfg(feature = "store")]
-    pub shop: Option<shop::ShopView>,
+    pub shop: Option<crate::screens::shop::ShopView>,
     /// Whether the launch-options overlay is open.
     pub show_launch: bool,
     /// The selected game's launch options (loaded when the overlay opens).

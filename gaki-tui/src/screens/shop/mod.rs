@@ -3,15 +3,33 @@
 //! opened from the Friends panel). Rows that are games open the
 //! per-game Store overlay (`Enter`), toggle the wishlist (`w`, after a
 //! confirm) and open the store page (`E`). Every load runs in the
-//! background (see [`super::job`]).
+//! background (see [`crate::app::browser::job`]).
+//!
+//! ```text
+//! ╭Steam Store · [Search] Deals Events Wishlist──────────────╮
+//! │Results for “portal”                                      │
+//! │▶ 620      Portal 2  $9.99 -50%  Overwhelmingly Positive  │
+//! │  400      Portal  $9.99                                  │
+//! │                                                          │
+//! │                                                          │
+//! │[Tab] section  [/] search  [Enter] details  [w] wishlist … │
+//! ╰──────────────────────────────────────────────────────────╯
+//! ```
+
+pub mod view;
+pub mod view_model;
 
 use gaki_app::store::{Listing, Wishlist};
 use libgaki::steam_client::{DealsScope, StoreAppInfo, StoreEvent};
 
-use super::Browser;
-use super::job::{Load, Slot, spawn, take};
-use super::links::Link;
+use ratatui::crossterm::event::KeyCode;
+
+use crate::app::browser::Browser;
+use crate::app::browser::Link;
+use crate::app::browser::job::{Load, Slot, spawn, take};
 use crate::app::steam;
+use crate::keymap::{Key, OverlayAction as O};
+use crate::screens::{common, own};
 
 /// The overlay's sections, in Tab order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -536,3 +554,65 @@ impl Browser {
 
 #[cfg(test)]
 mod tests;
+
+/// Keys in the Steam Store overlay: the search prompt and the wishlist
+/// confirm take them first.
+/// Keys in the Steam Store overlay: the wishlist question and the search prompt take
+/// their own keys; otherwise sections, rows, details, search, wishlist, page, reload.
+pub(crate) fn key(browser: &mut Browser, key: Key) {
+    let input = key.code;
+    if browser.shop_confirm_open() {
+        match input {
+            KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
+                browser.answer_shop_confirm(true)
+            }
+            KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => {
+                browser.answer_shop_confirm(false)
+            }
+            _ => {}
+        }
+        return;
+    }
+    if browser.shop_input_open() {
+        match input {
+            KeyCode::Esc => browser.cancel_shop_input(),
+            KeyCode::Char('\n') | KeyCode::Enter => browser.submit_shop_input(),
+            KeyCode::Backspace => browser.shop_input_pop(),
+            KeyCode::Tab => {
+                browser.cancel_shop_input();
+                browser.shop_cycle(1);
+            }
+            KeyCode::BackTab => {
+                browser.cancel_shop_input();
+                browser.shop_cycle(-1);
+            }
+            KeyCode::Char(c) => browser.shop_input_push(c),
+            _ => {}
+        }
+        return;
+    }
+    use crate::keymap::SteamStoreAction as Sh;
+    match own::<Sh>(key, None) {
+        _ if input == KeyCode::Esc => browser.close_shop(),
+        _ if key == Key::plain(KeyCode::Right) => browser.shop_cycle(1),
+        _ if key == Key::plain(KeyCode::Left) => browser.shop_cycle(-1),
+        Some(Sh::NextSection) => browser.shop_cycle(1),
+        Some(Sh::PreviousSection) => browser.shop_cycle(-1),
+        Some(Sh::Details) => browser.shop_open_game(),
+        Some(Sh::Search) => browser.begin_shop_search(),
+        Some(Sh::Wishlist) => browser.begin_shop_wish(),
+        Some(Sh::StorePage) => browser.shop_open_page(),
+        Some(Sh::NextDeals) => browser.shop_next_deals(),
+        Some(Sh::Reload) => browser.shop_reload(),
+        None => match common(key) {
+            Some(O::Close) => browser.close_shop(),
+            Some(O::NextTab) => browser.shop_cycle(1),
+            Some(O::PreviousTab) => browser.shop_cycle(-1),
+            Some(O::Down) => browser.shop_move(1),
+            Some(O::Up) => browser.shop_move(-1),
+            Some(O::PageDown) => browser.shop_move(10),
+            Some(O::PageUp) => browser.shop_move(-10),
+            None => {}
+        },
+    }
+}

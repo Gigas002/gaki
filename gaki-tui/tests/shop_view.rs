@@ -3,8 +3,7 @@
 
 use gaki_app::store::Listing;
 use gaki_tui::app::browser::job::Load;
-use gaki_tui::app::browser::shop::{FriendWishlist, ShopSection, ShopView, WishChange};
-use gaki_tui::ui;
+use gaki_tui::screens::shop::{FriendWishlist, ShopSection, ShopView, WishChange};
 use libgaki::steam_client::{StoreAppInfo, StoreEvent};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
@@ -12,7 +11,10 @@ use ratatui::backend::TestBackend;
 fn render(view: &ShopView, width: u16, height: u16) -> String {
     let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
     terminal
-        .draw(|frame| ui::shop::draw(frame, frame.area(), view))
+        .draw(|frame| {
+            let vm = gaki_tui::screens::shop::view_model::build(view);
+            gaki_tui::screens::shop::view::draw(frame, frame.area(), &vm)
+        })
         .unwrap();
     let buffer = terminal.backend().buffer();
     (0..height)

@@ -18,8 +18,6 @@ pub mod library;
 pub mod list;
 pub mod login;
 pub mod overlays;
-#[cfg(feature = "store")]
-pub mod shop;
 pub mod status;
 pub mod tabs;
 pub mod theme;
