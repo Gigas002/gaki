@@ -3,12 +3,13 @@
 //! with what they miss; up and down pick one, the launch key starts it.
 //!
 //! ```text
-//! ╭Play as…──────────────────────────────────────╮
-//! │▶ Linux (native)  [default]                   │
-//! │  Windows · host Steam  (missing: build)      │
-//! │                                              │
-//! │Enter launch, Esc close                       │
-//! ╰──────────────────────────────────────────────╯
+//! ╭Play as…────────────────────────────────────╮
+//! │▶   (missing: unavailable)                  │
+//! │    (missing: unavailable)                  │
+//! │                                            │
+//! │pick one                                    │
+//! │                                            │
+//! ╰────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

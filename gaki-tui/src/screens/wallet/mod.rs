@@ -1,12 +1,9 @@
 //! The wallet overlay: the Steam Wallet's balance and country; any key closes it.
 //!
 //! ```text
-//! ╭Steam Wallet — press any key to close╮
-//! │                                     │
-//! │             12.34 EUR               │
-//! │                                     │
-//! │                DE                   │
-//! ╰─────────────────────────────────────╯
+//! ╭Steam Wallet — press any key to close─────────╮
+//! │                                              │
+//! ╰──────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

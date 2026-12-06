@@ -2,11 +2,11 @@
 //! pick one, the enable and disable keys switch it, `Esc`/`q` close.
 //!
 //! ```text
-//! ╭DLC (e enable, d disable)─────────────────────╮
-//! │▶ Soundtrack  [installed]                     │
-//! │  Expansion  [owned]                          │
-//! │  Season Pass  [not owned]                    │
-//! ╰──────────────────────────────────────────────╯
+//! ╭DLC ([e] enable  [x] disable)─────────────────────────╮
+//! │▶ Soundtrack  [installed]                             │
+//! │  App 622  [not owned]                                │
+//! │                                                      │
+//! ╰──────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

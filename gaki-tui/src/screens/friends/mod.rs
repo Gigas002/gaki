@@ -5,11 +5,12 @@
 //! wishlist. Friend management (search, add, remove) lives here too.
 //!
 //! ```text
-//! ╭● Friends (3) · chat [t] window───────╮
-//! │▶ ● Ferris — Portal 2                 │
-//! │  ● Corro                             │
-//! │  ● Offline Pal                       │
-//! ╰──────────────────────────────────────╯
+//! ╭● Friends (3) · chat [t] window───────────────╮
+//! │  ● Ada — Portal 2                            │
+//! │▶ ● Grace                                     │
+//! │  ● 3                                         │
+//! │                                              │
+//! ╰──────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

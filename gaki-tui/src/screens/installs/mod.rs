@@ -13,13 +13,12 @@
 //! (`gaki-cli library export`/`import`); see [`transfer`].
 //!
 //! ```text
-//! ╭[Queue (2)] · Duplicates · Transfer───────────────────────────────╮
-//! │▶ Portal 2                     downloading        1.2 GB / 11.9 GB│
-//! │  Half-Life                    queued                             │
-//! │                                                                  │
-//! │                                                                  │
-//! │[r/R] resume  [A] resume all  [p] pause  [s] stop  [f] forget  …  │
-//! ╰──────────────────────────────────────────────────────────────────╯
+//! ╭[Installs (2)] · Duplicates · Transfer────────────────────────╮
+//! │▶ Portal 2                     running           4.29 GB / 8.5│
+//! │  Hades                        interrupted         disk full  │
+//! │                                                              │
+//! │[r/Enter] resume  [R] resume all  [p] pause  [s] stop  [f] for│
+//! ╰──────────────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

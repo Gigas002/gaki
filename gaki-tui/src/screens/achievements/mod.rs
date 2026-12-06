@@ -2,11 +2,26 @@
 //! unlocked; `j`/`k` scroll, `Esc`/`q` close.
 //!
 //! ```text
-//! ╭Achievements (10 unlocked / 30)───────────────╮
-//! │✓ Achievement 0 (0.0%)                        │
-//! │○ Achievement 1 (1.5%)                        │
-//! │○ Hidden one (hidden) (3.0%)                  │
-//! ╰──────────────────────────────────────────────╯
+//! ╭Achievements (10 unlocked / 30)─────────────────────────╮
+//! │○ Achievement 2 (3.0%)                                  │
+//! │✓ Achievement 3 (4.5%)                                  │
+//! │○ Achievement 4 (6.0%)                                  │
+//! │○ Achievement 5 (hidden) (7.5%)                         │
+//! │✓ Achievement 6 (9.0%)                                  │
+//! │○ Achievement 7 (10.5%)                                 │
+//! │○ Achievement 8 (12.0%)                                 │
+//! │✓ Achievement 9 (13.5%)                                 │
+//! │○ Achievement 10 (hidden) (15.0%)                       │
+//! │○ Achievement 11 (16.5%)                                │
+//! │✓ Achievement 12 (18.0%)                                │
+//! │○ Achievement 13 (19.5%)                                │
+//! │○ Achievement 14 (21.0%)                                │
+//! │✓ Achievement 15 (22.5%)                                │
+//! │○ Achievement 16 (24.0%)                                │
+//! │○ Achievement 17 (25.5%)                                │
+//! │✓ Achievement 18 (27.0%)                                │
+//! │○ Achievement 19 (28.5%)                                │
+//! ╰────────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

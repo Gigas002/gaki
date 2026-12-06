@@ -3,14 +3,23 @@
 //! run key runs the highlighted action.
 //!
 //! ```text
-//! ╭Actions — Portal 2────────────────────────────╮
+//! ╭Actions — Celeste─────────────────────────────╮
 //! │type to filter · ↑↓ move · Enter select · Esc │
 //! │                                              │
-//! │Play                                          │
-//! │▶ Play  [Enter]                               │
-//! │  Play as…  [P]                               │
-//! │Install                                       │
-//! │  Verify  [v]                                 │
+//! │Play & Install                                │
+//! │▶ Play                                        │
+//! │  Play as… (launch target)                    │
+//! │  Update  [U]                                 │
+//! │  Verify files  [v]                           │
+//! │  Pre-cache shaders                           │
+//! │  Uninstall  [x]                              │
+//! │Versions                                      │
+//! │  Versions & pinning  [V]                     │
+//! │  Beta branches  [b]                          │
+//! │Runtimes & config                             │
+//! │  Game settings                               │
+//! │  Proton runtimes  [P]                        │
+//! │  Launch options  [L]                         │
 //! ╰──────────────────────────────────────────────╯
 //! ```
 

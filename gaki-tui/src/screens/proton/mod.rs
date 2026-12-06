@@ -3,11 +3,12 @@
 //! it the default, install it, or uninstall it (after a yes/no prompt).
 //!
 //! ```text
-//! ╭Proton runtimes (d default, i install, u uninstall)╮
-//! │▶ Proton 9.0  [default]                            │
-//! │  GE-Proton10-34  [installed]                      │
-//! │  Proton 8.0                                       │
-//! ╰───────────────────────────────────────────────────╯
+//! ╭Proton runtimes ([d] default  [i] install)────╮
+//! │  Proton 9.0  [default]                       │
+//! │▶ Proton Experimental                         │
+//! │  GE-Proton9-1  [installed]                   │
+//! │                                              │
+//! ╰──────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

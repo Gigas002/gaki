@@ -2,9 +2,9 @@
 //! pids; up and down pick one, the stop key ends it, `Esc`/`q` close.
 //!
 //! ```text
-//! ╭Running (x stop)──────────────────────────────╮
+//! ╭Running ([s] stop)────────────────────────────╮
 //! │▶ Portal 2  pid 4242                          │
-//! │  Half-Life  pid 4300                         │
+//! │                                              │
 //! ╰──────────────────────────────────────────────╯
 //! ```
 

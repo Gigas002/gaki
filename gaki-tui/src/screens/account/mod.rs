@@ -2,15 +2,16 @@
 //! back to the login screen, any other key closes it.
 //!
 //! ```text
-//! ╭Account (o log out — any other key closes)─╮
-//! │Player        Ferris                       │
-//! │Login         ferris                       │
-//! │SteamID       76561190000000000            │
-//! │Country       DE                           │
-//! │Email         f@example.com (validated)    │
-//! │Devices       2                            │
-//! │VAC bans      0                            │
-//! ╰───────────────────────────────────────────╯
+//! ╭Account ([o] log out — any other key closes)──────────────╮
+//! │Player           Ferris                                   │
+//! │Login            ferris                                   │
+//! │SteamID          76561198000000001                        │
+//! │Country          JP                                       │
+//! │Email            f***@example.org (validated)             │
+//! │Devices          3                                        │
+//! │VAC bans         0                                        │
+//! │                                                          │
+//! ╰──────────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

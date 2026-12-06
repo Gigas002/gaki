@@ -3,14 +3,17 @@
 //! posting comments live in `manage`.
 //!
 //! ```text
-//! ╭Workshop (2)──────────────────────────────────────────╮
-//! │0 update(s) available                                 │
-//! │                                                      │
-//! │> ● Better Maps  1234                                 │
-//! │  ○ Old Skin  5678  not subscribed                    │
-//! │                                                      │
-//! │[i] install/update  [u] uninstall  [U] update all  …  │
-//! ╰──────────────────────────────────────────────────────╯
+//! ╭Workshop (4)────────────────────────────────────────────╮
+//! │0 update(s) available                                   │
+//! │                                                        │
+//! │> ○ Mod 0  not subscribed                               │
+//! │  ○ Mod 1  not subscribed                               │
+//! │  ○ Mod 2  not subscribed                               │
+//! │  ○ Mod 3  not subscribed                               │
+//! │                                                        │
+//! │[i] install/update  [u] uninstall  [U] update all  [r] r│
+//! │                                                        │
+//! ╰────────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

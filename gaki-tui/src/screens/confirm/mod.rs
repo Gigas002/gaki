@@ -2,11 +2,12 @@
 //! installed), or uninstall it. `y` confirms, any other key cancels.
 //!
 //! ```text
-//! ╭Confirm───────────────────────────╮
-//! │       Uninstall Portal 2?        │
-//! │                                  │
-//! │    [y] confirm   [n] cancel      │
-//! ╰──────────────────────────────────╯
+//! ╭Confirm───────────────────────────────────────╮
+//! │Ferris Quest: The Very Long Subtitle Of A Game│
+//! │                                              │
+//! │           [y] confirm   [n] cancel           │
+//! │                                              │
+//! ╰──────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

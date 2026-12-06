@@ -3,12 +3,13 @@
 //! for the name and a yes/no for deleting), and pull, push or sync with Steam.
 //!
 //! ```text
-//! ╭Collections───────────────────────────────────╮
-//! │▶ Favourites  12 games                        │
-//! │  Co-op  3 games · dynamic                    │
-//! │                                              │
-//! │[a] add game  [r] remove game  [n] new  …     │
-//! ╰──────────────────────────────────────────────╯
+//! ╭Collections─────────────────────────────────╮
+//! │▶ Favorites  0 games                        │
+//! │  Puzzle  0 games                           │
+//! │                                            │
+//! │2 collections                               │
+//! │                                            │
+//! ╰────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

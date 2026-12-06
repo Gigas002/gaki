@@ -3,13 +3,11 @@
 //! how it went), `Esc` cancels. Its state is the Friends panel's.
 //!
 //! ```text
-//! ╭Add friend ([Enter] search, [a] send request, [Esc] cancel)╮
-//! │Friend (SteamID64 / profile URL / vanity):                 │
-//! │ferris_                                                    │
-//! │                                                           │
-//! │Resolved: Ferris  (76561190000000000)                      │
-//! │Press [a] to send the friend request.                      │
-//! ╰───────────────────────────────────────────────────────────╯
+//! ╭Add friend ([Enter] search, [a] send request, ╮
+//! │Friend (SteamID64 / profile URL / vanity):    │
+//! │gaben_                                        │
+//! │                                              │
+//! ╰──────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

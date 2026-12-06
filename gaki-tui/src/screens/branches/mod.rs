@@ -2,10 +2,11 @@
 //! up and down pick one, the switch key moves the install to it, `Esc`/`q` close.
 //!
 //! ```text
-//! ╭Branches (Enter switch)─────────────────╮
-//! │▶ public  ●                             │
-//! │  beta  Public beta, may be unstable    │
-//! ╰────────────────────────────────────────╯
+//! ╭Branches ([Enter] switch)─────────────────────╮
+//! │  public                                      │
+//! │▶ beta                                        │
+//! │                                              │
+//! ╰──────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

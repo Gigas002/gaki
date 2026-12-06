@@ -3,18 +3,19 @@
 //! choice or opens a text prompt for the arguments, variables and shader cache.
 //!
 //! ```text
-//! ╭Game settings─────────────────────────────────╮
-//! │▶ Profile: (default: proton)                  │
-//! │  Platform: (auto)                            │
-//! │  Steam: (profile: host)                      │
-//! │  Arguments: (none)                           │
-//! │  Environment: (none)                         │
-//! │  Shader cache: (profile: off)                │
-//! │  Wrappers: (none)                            │
-//! │  edit with: gaki-cli config game <id> --wrap…│
-//! │                                              │
-//! │[Enter] change  [Esc] close                   │
-//! ╰──────────────────────────────────────────────╯
+//! ╭Game settings─────────────────────────────────────╮
+//! │▶ Profile: (none)                                 │
+//! │  Platform: (auto)                                │
+//! │  Steam: (profile: )                              │
+//! │  Args: (none)                                    │
+//! │  Env: (none)                                     │
+//! │  Shader cache: (profile: off)                    │
+//! │  Wrappers: (none)                                │
+//! │  edit with: gaki-cli config game <id> --wrapper .│
+//! │                                                  │
+//! │saved                                             │
+//! │                                                  │
+//! ╰──────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

@@ -5,12 +5,14 @@
 //! load in the background.
 //!
 //! ```text
-//! ╭Steam Cloud ([s] sync  [d] down  [u] up  [Esc] close)╮
-//! │Synced.                                              │
-//! │                                                     │
-//! │NAME                       SIZE     MODIFIED (UTC)   │
-//! │save1.dat                  12 KB    2026-11-02 10:14 │
-//! ╰─────────────────────────────────────────────────────╯
+//! ╭Steam Cloud ([s] sync  [d] down  [u] up  [Esc] close)─╮
+//! │in sync                                               │
+//! │                                                      │
+//! │NAME                         SIZE     MODIFIED (UTC)  │
+//! │save1.dat                    2.05 kB  2023-11-14 22:13│
+//! │profile/settings.cfg         100 B    2023-07-22 04:26│
+//! │                                                      │
+//! ╰──────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

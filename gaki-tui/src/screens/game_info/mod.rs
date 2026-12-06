@@ -3,15 +3,19 @@
 //! artwork (Artwork). Everything loads in the background.
 //!
 //! ```text
-//! ╭Game info · Portal 2──────────────────────────────────╮
-//! │ Details   Checks   Artwork                           │
-//! │                                                      │
-//! │Portal 2  game · app 620                              │
-//! │Developers        Valve                               │
-//! │Platforms         windows, linux                      │
-//! │                                                      │
-//! │[Tab] tab  [j/k] scroll  [Esc] close                  │
-//! ╰──────────────────────────────────────────────────────╯
+//! ╭Game info · Portal 2──────────────────────────────────────────╮
+//! │ Details   Checks   Artwork                                   │
+//! │                                                              │
+//! │Portal 2  game · app 620                                      │
+//! │                                                              │
+//! │Developers        Valve                                       │
+//! │Price             $9.99 [US]                                  │
+//! │Platforms         windows, linux                              │
+//! │DLC               2                                           │
+//! │Media             0 screenshots, 0 trailers                   │
+//! │                                                              │
+//! │[Tab] tab  [j/k] scroll  [Esc] close                          │
+//! ╰──────────────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

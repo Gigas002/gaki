@@ -4,15 +4,19 @@
 //! `me`. `E` opens the profile page in the browser. Read-only.
 //!
 //! ```text
-//! ╭Profile · Ferris──────────────────────────────╮
-//! │Ferris  (76561190000000000)                   │
-//! │                                              │
-//! │Profile    https://steamcommunity.com/id/f/   │
-//! │Privacy    public                             │
-//! │Status     Online                             │
-//! │                                              │
-//! │j/k scroll  [/] look someone up  [Esc] close  │
-//! ╰──────────────────────────────────────────────╯
+//! ╭Profile · Rabscuttle──────────────────────────────────╮
+//! │Rabscuttle  (76561197960287930)                       │
+//! │                                                      │
+//! │Profile    https://steamcommunity.com/id/rabscuttle/  │
+//! │Privacy    public                                     │
+//! │Name       Robin                                      │
+//! │Created    2001-09-09                                 │
+//! │Status     online                                     │
+//! │                                                      │
+//! │Hellothere                                            │
+//! │                                                      │
+//! │[j/k] scroll  [/] look someone up  [E] profile page  [│
+//! ╰──────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

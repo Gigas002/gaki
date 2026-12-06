@@ -6,14 +6,12 @@
 //! background (see [`crate::app::browser::job`]).
 //!
 //! ```text
-//! ╭Steam Store · [Search] Deals Events Wishlist──────────────╮
-//! │Results for “portal”                                      │
-//! │▶ 620      Portal 2  $9.99 -50%  Overwhelmingly Positive  │
-//! │  400      Portal  $9.99                                  │
-//! │                                                          │
-//! │                                                          │
-//! │[Tab] section  [/] search  [Enter] details  [w] wishlist … │
-//! ╰──────────────────────────────────────────────────────────╯
+//! ╭Steam Store · [Search] Deals Events Wishlist──────────────────╮
+//! │Type a title and press Enter.                                 │
+//! │                                                              │
+//! │Search: _                                                     │
+//! │Enter search · Esc cancel · Tab next section                  │
+//! ╰──────────────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

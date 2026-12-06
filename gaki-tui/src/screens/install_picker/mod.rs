@@ -4,12 +4,13 @@
 //! `app::browser::install`'s.
 //!
 //! ```text
-//! ╭Install into which library?  (↑/↓ choose, Enter install, Esc cancel)╮
-//! │Needs 12.0 GB on disk                                                 │
-//! │                                                                      │
-//! │▶ ~/.local/share/Steam  Steam layout  (40.0 GB free)                  │
-//! │  /mnt/games  gaki layout  (3.0 GB free)  ✗ not enough space          │
-//! ╰──────────────────────────────────────────────────────────────────────╯
+//! ╭Install into which library?  ([↑/↓] choose  [Enter] install  [Esc] cancel)╮
+//! │Needs 8 GB on disk                                                        │
+//! │                                                                          │
+//! │  /home/f/.local/share/Steam  steam  (50 GB free)                         │
+//! │▶ /mnt/games  gaki  (5 GB free)  ✗ not enough space                       │
+//! │                                                                          │
+//! ╰──────────────────────────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

@@ -2,10 +2,12 @@
 //! with the command and the systems it's for; `j`/`k` scroll, `Esc`/`q` close.
 //!
 //! ```text
-//! ╭Launch options (2)────────────────────────────╮
-//! │Play  game.exe -dx11  [windows]               │
-//! │Editor  editor.exe  [any]                     │
-//! ╰──────────────────────────────────────────────╯
+//! ╭Launch options (3)────────────────────────────────────╮
+//! │Option 0  bin/game0.exe -mode 0  [any]                │
+//! │Option 1  bin/game1.exe -mode 1  [any]                │
+//! │Option 2  bin/game2.exe -mode 2  [any]                │
+//! │                                                      │
+//! ╰──────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

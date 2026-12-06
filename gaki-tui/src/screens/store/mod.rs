@@ -4,16 +4,13 @@
 //! own review, and `w` there opens the composer to write or change it.
 //!
 //! ```text
-//! ╭Store · Portal 2──────────────────────────────────────────╮
-//! │ Price   Players   News   Reviews   Similar               │
-//! │                                                          │
-//! │Region  Price           Discount Full price      Sale ends│
-//! │US      $9.99                                             │
-//! │DE      8,19€           -50%     16,38€          2026-12-…│
-//! │                                                          │
-//! │                                                          │
-//! │Tab/S-Tab section  j/k scroll  [r] regions  [Esc] close   │
-//! ╰──────────────────────────────────────────────────────────╯
+//! ╭Store · Portal 2──────────────────────────────────────────────╮
+//! │ Price   Players   News   Reviews   Similar                   │
+//! │                                                              │
+//! │Loading prices…                                               │
+//! │                                                              │
+//! │[Tab/BackTab] section  [j/k] scroll  [r] regions  [Esc] close │
+//! ╰──────────────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

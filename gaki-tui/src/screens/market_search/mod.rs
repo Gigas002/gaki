@@ -4,12 +4,15 @@
 //! are not keys here.
 //!
 //! ```text
-//! ╭Market search ([Enter] search  [Tab] price  [Esc] close)╮
-//! │Search: card_                                           │
-//! │                                                        │
-//! │▶ Trading Card  0.05  x120  [Portal 2]                  │
-//! │  Foil Card  0.40  x8  [Portal 2]                       │
-//! ╰────────────────────────────────────────────────────────╯
+//! ╭Market search ([Enter] search  [Tab] price  [Esc] close)──────────────────────────╮
+//! │Search: hat_                                                                      │
+//! │3 results                                                                         │
+//! │                                                                                  │
+//! │▶ (unnamed item)                                                                  │
+//! │  (unnamed item)                                                                  │
+//! │  (unnamed item)                                                                  │
+//! │                                                                                  │
+//! ╰──────────────────────────────────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;

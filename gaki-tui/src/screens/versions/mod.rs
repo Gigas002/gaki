@@ -3,14 +3,15 @@
 //! downgrade the highlighted depot to a manifest id typed in, or open SteamDB.
 //!
 //! ```text
-//! ╭Versions & pinning────────────────────────────╮
-//! │Version pin: not pinned                       │
-//! │Installed at: /games/Portal 2                 │
-//! │                                              │
-//! │▶ Content (621)  manifest 7130  1.2 GB        │
-//! │                                              │
-//! │[p] pin  [u] unpin  [d] downgrade selected  … │
-//! ╰──────────────────────────────────────────────╯
+//! ╭Versions & pinning──────────────────────────────────────╮
+//! │Version pin: not pinned                                 │
+//! │                                                        │
+//! │▶ 0  manifest 0  0 B                                    │
+//! │  0  manifest 0  0 B                                    │
+//! │                                                        │
+//! │pinned                                                  │
+//! │                                                        │
+//! ╰────────────────────────────────────────────────────────╯
 //! ```
 
 pub mod view;
