@@ -5,8 +5,10 @@ pub mod browser;
 #[cfg(feature = "social")]
 pub mod chat;
 pub mod client;
+pub mod clock;
+/// A library entry: its fields, status and ProtonDB rating.
 pub mod game;
-mod keys;
+pub(crate) mod keys;
 pub mod library;
 pub mod marks;
 mod marquee;
@@ -20,8 +22,11 @@ pub type AppResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
 use crate::config::Config;
 
+/// What the TUI shows, beyond the library: the mode and the sign-in being typed.
 pub struct App {
+    /// The screen shown.
     pub mode: Mode,
+    /// The account name being typed, or the last one.
     pub user: String,
     /// In-progress password entry (classic login). Never persisted.
     pub password: String,
@@ -38,15 +43,18 @@ pub struct App {
 #[cfg(feature = "inventory")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SensitiveView {
+    /// The wallet.
     Wallet,
     /// The inventory for this app id.
     Inventory(i32),
+    /// The market listings.
     #[cfg(feature = "market")]
     Listings,
 }
 
 #[cfg(feature = "inventory")]
 impl SensitiveView {
+    /// The view's name, for the sign-in prompt.
     pub fn label(self) -> &'static str {
         match self {
             SensitiveView::Wallet => "wallet",
@@ -70,9 +78,12 @@ impl SensitiveView {
     }
 }
 
+/// What the TUI is doing, and so which screen it shows.
 #[derive(PartialEq, Clone)]
 pub enum Mode {
+    /// Choosing how to sign in.
     Login,
+    /// Signing in with a QR code.
     LoginQr,
     /// Typing the Steam username (classic login).
     LoginUser,
@@ -82,14 +93,16 @@ pub enum Mode {
     LoginClassic,
     /// Typing a Steam Guard code prompted during classic login.
     LoginGuard,
+    /// Checking the stored session and loading the library.
     Loading,
     /// The main library browser (filter tabs, list, detail, status bar).
     Browse,
-    Failed,
+    /// The client stopped, with why; `q` quits.
     Terminated(String),
 }
 
 impl App {
+    /// The start: loading, with `default_user`, or the sign-in choice without one.
     pub fn new(config: &Config) -> App {
         let user = config.default_user.clone();
         App {
@@ -110,7 +123,7 @@ impl App {
     /// page and open it afterwards.
     #[cfg(feature = "inventory")]
     pub fn open_sensitive(&mut self, browser: &mut browser::Browser, view: SensitiveView) {
-        if libgaki::ops::auth::reauth_needed() {
+        if gaki_app::auth::reauth_needed() {
             self.reauth = Some(view);
             self.mode = Mode::Login;
         } else {
@@ -128,7 +141,7 @@ impl App {
         let Some(view) = self.reauth.take() else {
             return;
         };
-        if libgaki::ops::auth::reauth_needed() {
+        if gaki_app::auth::reauth_needed() {
             browser.notice = Some(format!(
                 "The {} needs a fresh sign-in (reauth_sensitive).",
                 view.label()

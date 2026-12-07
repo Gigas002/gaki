@@ -10,12 +10,15 @@
 //! [aurelia-steam-vent]: https://codeberg.org/Drackrath/aurelia-steam-vent
 //! [steam-vent]: https://codeberg.org/steam-vent/steam-vent
 
+/// Signing in: credentials, QR codes, Steam Guard confirmations and refresh tokens.
 pub mod auth;
 mod base;
 #[cfg(feature = "chat")]
 pub mod chat;
+/// The connection to a Steam CM server, signed in or anonymous.
 pub mod connection;
 mod eresult;
+/// Messages received from Steam, decoded by kind.
 pub mod message;
 mod net;
 mod serverlist;
@@ -24,14 +27,6 @@ mod transport;
 
 #[cfg(test)]
 mod test_support;
-
-/// Make ring the process's TLS crypto provider. Every HTTPS client and the
-/// CM websocket need one, so call this before building either; calling it
-/// again does nothing.
-pub fn install_crypto_provider() {
-    // Fails only when a provider is already installed, which is the goal.
-    let _ = rustls::crypto::ring::default_provider().install_default();
-}
 
 pub use base::{
     ConnectionTrait, NetMessageHeader, ReadonlyConnection, ReceivableMessage, SendableMessage,

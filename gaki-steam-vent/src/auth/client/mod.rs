@@ -9,13 +9,18 @@ use serde::{Deserialize, Serialize};
 #[serde(into = "RawClientInfo")]
 #[non_exhaustive]
 pub struct ClientInfo {
+    /// The client's name, shown in the account's authorised devices.
     pub name: String,
+    /// The machine's identifier.
     pub machine_id: MachineId,
+    /// The kind of client the tokens are for.
     pub platform_type: EAuthTokenPlatformType,
+    /// The operating system reported.
     pub os: Os,
 }
 
 impl ClientInfo {
+    /// The default client info under the name `name`.
     pub fn new(name: String) -> Self {
         ClientInfo {
             name,
@@ -38,9 +43,13 @@ impl Default for ClientInfo {
 /// Client OS type
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Os {
+    /// A web browser.
     Web,
+    /// Linux.
     Linux,
+    /// macOS.
     MacOs,
+    /// Windows.
     #[default]
     Windows,
 }

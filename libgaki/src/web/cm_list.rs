@@ -21,6 +21,7 @@ struct CmListResponse {
     serverlist: Vec<String>,
 }
 
+/// Steam's CM servers, from the Web API; the built-in list when that fails.
 pub async fn get_cm_endpoints() -> Vec<SocketAddr> {
     match fetch_dynamic_cm_list().await {
         Ok(list) if !list.is_empty() => list,
@@ -31,7 +32,6 @@ pub async fn get_cm_endpoints() -> Vec<SocketAddr> {
 async fn fetch_dynamic_cm_list() -> Result<Vec<SocketAddr>> {
     let url =
         "https://api.steampowered.com/ISteamDirectory/GetCMListForConnect/v1/?cellid=0&maxcount=20";
-    gaki_steam_vent::install_crypto_provider();
     let payload = reqwest::get(url)
         .await
         .context("failed requesting Steam CM list")?
@@ -47,6 +47,7 @@ async fn fetch_dynamic_cm_list() -> Result<Vec<SocketAddr>> {
         .collect())
 }
 
+/// The built-in CM servers.
 pub fn fallback_cm_endpoints() -> Vec<SocketAddr> {
     DEFAULT_CM_ENDPOINTS
         .iter()

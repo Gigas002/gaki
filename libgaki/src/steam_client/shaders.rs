@@ -13,7 +13,9 @@ use gaki_steam_vent_proto::steammessages_shader_steamclient::{
 /// game's app id, holding Fossilize databases or transcoded media.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ShaderBucket {
+    /// The bucket's ID.
     pub bucket_id: u64,
+    /// Its current manifest.
     pub manifest_id: u64,
     /// The bucket's size in bytes, as Steam reports it.
     pub size: u64,

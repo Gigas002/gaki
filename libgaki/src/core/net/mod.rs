@@ -22,10 +22,6 @@ use crate::core::config::ProxyConfig;
 use crate::core::error::{ErrorKind, TypedError};
 use std::time::Duration;
 
-/// Make ring the process's TLS crypto provider; see
-/// [`gaki_steam_vent::install_crypto_provider`].
-pub use gaki_steam_vent::install_crypto_provider;
-
 /// The env vars reqwest consults to pick a proxy. We set all three so one configured
 /// proxy applies to both http and https requests regardless of which variable a given
 /// reqwest version keys on for a particular request.
@@ -64,7 +60,10 @@ pub fn install_proxy_env(config: &ProxyConfig) {
             // SAFETY: `install_proxy_env` is documented to run from `main` before the
             // Tokio runtime and worker threads start, so the process is single-threaded
             // here and no other thread can be reading the environment concurrently.
-            unsafe { std::env::set_var(name, url) };
+            #[allow(unsafe_code)]
+            unsafe {
+                std::env::set_var(name, url)
+            };
         }
     }
 
@@ -77,7 +76,10 @@ pub fn install_proxy_env(config: &ProxyConfig) {
         && std::env::var_os("no_proxy").is_none()
     {
         // SAFETY: as above — single-threaded startup.
-        unsafe { std::env::set_var("NO_PROXY", no_proxy) };
+        #[allow(unsafe_code)]
+        unsafe {
+            std::env::set_var("NO_PROXY", no_proxy)
+        };
     }
 }
 
@@ -237,7 +239,6 @@ pub async fn send_with_retry(
 /// gaki-UA client with `timeout`.
 pub fn http_client(timeout: Duration) -> anyhow::Result<reqwest::Client> {
     use anyhow::Context;
-    gaki_steam_vent::install_crypto_provider();
     reqwest::Client::builder()
         .user_agent("gaki")
         .timeout(timeout)

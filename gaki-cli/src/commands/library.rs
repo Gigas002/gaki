@@ -5,7 +5,7 @@ use libgaki::core::utils::format_playtime;
 use crate::commands::common::*;
 
 use anyhow::{Context, Result};
-use libgaki::ops::library::{self, ListOptions};
+use gaki_app::library::{self, ListOptions};
 
 pub(crate) async fn cmd_list(options: &ListOptions) -> Result<()> {
     let mut client = restored_client().await?;
@@ -241,7 +241,7 @@ pub(crate) async fn cmd_library_import(
     }
     let branched: Vec<&LibraryEntry> = plan.on_a_branch().collect();
 
-    let queued = libgaki::ops::install::queue_import(&plan.install, library_dir).await?;
+    let queued = gaki_app::install::queue_import(&plan.install, library_dir).await?;
     let n = queued.len();
     let games = if n == 1 { "game" } else { "games" };
     cli_println!("Queued {n} {games}; `gaki-cli install resume --all` continues if this stops.");

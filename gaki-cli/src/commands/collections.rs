@@ -3,7 +3,7 @@
 use crate::commands::common::*;
 
 use anyhow::Result;
-use libgaki::ops::collections::{self, Kind};
+use gaki_app::collections::{self, Kind};
 
 /// `collections list`: show every collection (offline).
 pub(crate) async fn cmd_collections_list() -> Result<()> {

@@ -114,13 +114,13 @@ fn daemon_needs_restart(info: Option<&super::DaemonInfo>, current: &str) -> bool
 /// since we can't otherwise identify which process owns the socket.
 fn restart_daemon(pid: Option<u32>) {
     let killed = match pid {
-        Some(pid) => libgaki::ops::daemon::kill_pids(&[pid]),
+        Some(pid) => gaki_app::daemon::kill_pids(&[pid]),
         None => {
-            let daemons: Vec<u32> = libgaki::ops::daemon::daemons()
+            let daemons: Vec<u32> = gaki_app::daemon::daemons()
                 .into_iter()
                 .map(|p| p.pid)
                 .collect();
-            libgaki::ops::daemon::kill_pids(&daemons)
+            gaki_app::daemon::kill_pids(&daemons)
         }
     };
     tracing::info!("stopped {killed} stale gaki-cli daemon(s)");

@@ -121,7 +121,9 @@ pub enum ConfirmationAction {
 /// The type of guard token
 #[derive(Debug)]
 pub enum GuardTokenType {
+    /// A code sent by email.
     Email,
+    /// A code from the Steam Guard mobile authenticator.
     Device,
 }
 

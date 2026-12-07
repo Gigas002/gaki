@@ -51,6 +51,7 @@ impl SteamClient {
         Ok((src_manifest, src_layout, installdir))
     }
 
+    /// Switch `appid`'s appmanifest to `branch`.
     #[cfg(feature = "versioning")]
     pub async fn update_app_branch(&self, appid: u32, branch: &str) -> Result<()> {
         let manifest_path = self.appmanifest_path(appid).await?;
@@ -68,6 +69,8 @@ impl SteamClient {
         Ok(())
     }
 
+    /// Uninstall `appid` from whichever library holds it; with `delete_prefix`, its Proton
+    /// prefix too.
     pub async fn uninstall_game(&self, appid: u32, delete_prefix: bool) -> Result<()> {
         // Resolve the appmanifest across *every* Steam library (including other
         // drives), not just the configured main library. Otherwise uninstalling

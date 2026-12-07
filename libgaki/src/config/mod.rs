@@ -34,19 +34,25 @@ pub use profile::{
     SteamIntegration, is_supported, launches, validate_dll_override, validate_profile,
 };
 
+/// The global settings' file name.
 pub const CONFIG_FILE: &str = "config.toml";
+/// The games' file name.
 pub const GAMES_FILE: &str = "games.toml";
+/// The profiles' directory name.
 pub const PROFILES_DIR: &str = "profiles";
 
 /// Which build of a game to run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Platform {
+    /// The Windows build, through Proton.
     Windows,
+    /// The native Linux build.
     Linux,
 }
 
 impl Platform {
+    /// The platform's name in the config files.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Windows => "windows",
@@ -82,11 +88,20 @@ impl fmt::Display for Platform {
 /// Why a file could not be loaded.
 #[derive(Debug, thiserror::Error)]
 pub enum LoadError {
+    /// The file couldn't be read.
     #[error("could not read {}: {source}", path.display())]
-    Read { path: PathBuf, source: io::Error },
+    Read {
+        /// The file.
+        path: PathBuf,
+        /// The error.
+        source: io::Error,
+    },
+    /// The file isn't valid TOML for its format.
     #[error("could not parse {}: {source}", path.display())]
     Parse {
+        /// The file.
         path: PathBuf,
+        /// The error.
         source: Box<toml::de::Error>,
     },
     /// A profile file (or the profile directory), loaded by libgameprofiles.
@@ -95,6 +110,7 @@ pub enum LoadError {
 }
 
 impl LoadError {
+    /// The file that couldn't be loaded.
     pub fn path(&self) -> &Path {
         match self {
             Self::Read { path, .. } | Self::Parse { path, .. } => path,
@@ -106,10 +122,13 @@ impl LoadError {
 /// Everything in the config directory.
 #[derive(Debug, Default)]
 pub struct Catalog {
+    /// `config.toml`.
     pub config: Config,
     /// Sorted by name.
     pub profiles: Vec<Profile>,
+    /// `games.toml`'s entries.
     pub games: Vec<Game>,
+    /// The files that couldn't be loaded.
     pub load_errors: Vec<LoadError>,
     /// Keys in the profile files that the format doesn't know.
     pub load_warnings: Vec<Issue>,
@@ -149,10 +168,12 @@ impl Catalog {
         Ok(Self::load(&config_dir, &home))
     }
 
+    /// The profile named `name`.
     pub fn profile(&self, name: &str) -> Option<&Profile> {
         self.profiles.iter().find(|profile| profile.name == name)
     }
 
+    /// The `games.toml` entry of `app_id`.
     pub fn game(&self, app_id: u32) -> Option<&Game> {
         self.games.iter().find(|game| game.app_id == app_id)
     }

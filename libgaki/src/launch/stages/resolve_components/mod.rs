@@ -5,8 +5,10 @@ use crate::infra::runners::{CommandSpec, LaunchContext, Runner};
 use std::collections::HashMap;
 use std::path::PathBuf;
 
+/// The stage that picks the runner and finds its graphics components.
 pub struct ResolveComponentsStage;
 
+/// Runs a native Linux build directly.
 pub struct NativeRunner;
 
 #[async_trait::async_trait]

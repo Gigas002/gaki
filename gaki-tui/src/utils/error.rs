@@ -7,9 +7,12 @@ use std::io;
 use std::sync::PoisonError;
 use std::sync::mpsc::SendError;
 
+/// What went wrong in the TUI.
 #[derive(Debug)]
 pub enum TuiError {
+    /// An IO error.
     Io(io::Error),
+    /// Anything else, as text.
     Problem(String),
 }
 
@@ -21,12 +24,6 @@ impl From<io::Error> for TuiError {
 
 impl From<SendError<Command>> for TuiError {
     fn from(err: SendError<Command>) -> TuiError {
-        TuiError::Problem(format!("{:?}", err))
-    }
-}
-
-impl From<serde_json::Error> for TuiError {
-    fn from(err: serde_json::Error) -> TuiError {
         TuiError::Problem(format!("{:?}", err))
     }
 }

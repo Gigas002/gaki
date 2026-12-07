@@ -1,3 +1,5 @@
+//! Building `WINEDLLOVERRIDES` from the DLL providers chosen.
+
 use libgaki::core::utils::build_dll_overrides;
 
 #[test]

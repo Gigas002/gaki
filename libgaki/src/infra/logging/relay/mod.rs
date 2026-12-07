@@ -10,9 +10,9 @@
 //!   (null) stdio.
 //!
 //! The daemon installs a [`Relay`] for each request via [`scoped`]. While it is
-//! current, [`relay_layers`](super::cli) format tracing events at the *requester's*
-//! verbosity into it, and child processes spawned with [`child_stdio`] + [`attach`]
-//! have their stdout/stderr pumped into it. Outside a relay scope (a plain local CLI
+//! current, the daemon's relay layers (gaki-cli's `logger`) format tracing events at
+//! the *requester's* verbosity into it, and child processes spawned with
+//! [`child_stdio`] + [`attach`] have their stdout/stderr pumped into it. Outside a relay scope (a plain local CLI
 //! run) everything behaves exactly as before: children inherit the real stdio.
 //!
 //! A request can additionally [`watch_daemon`] to receive the daemon's own output
@@ -25,7 +25,9 @@ use std::sync::Arc;
 /// Which client stream relayed bytes belong to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RelayStream {
+    /// Standard output.
     Stdout,
+    /// Standard error.
     Stderr,
 }
 
@@ -42,6 +44,7 @@ pub struct Relay {
 }
 
 impl Relay {
+    /// A relay for a requester at `verbosity`, sending bytes to `sink`.
     pub fn new(verbosity: u8, sink: RelaySink) -> Self {
         Self { verbosity, sink }
     }
@@ -66,19 +69,20 @@ pub fn current() -> Option<Relay> {
 }
 
 /// The requester's verbosity when running inside a relay scope.
-pub(super) fn current_verbosity() -> Option<u8> {
+pub fn current_verbosity() -> Option<u8> {
     RELAY.try_with(|r| r.verbosity).ok()
 }
 
 /// Send bytes to the current relay, if any. Returns whether a relay took them.
-pub(super) fn send_current(stream: RelayStream, bytes: &[u8]) -> bool {
+pub fn send_current(stream: RelayStream, bytes: &[u8]) -> bool {
     RELAY.try_with(|r| r.send(stream, bytes)).is_ok()
 }
 
-/// `-v` count of a local (non-forwarded) CLI run, set by `init_cli_logging`.
+/// `-v` count of a local (non-forwarded) CLI run, set by the CLI's logging set-up.
 static LOCAL_VERBOSITY: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
-pub(super) fn set_local_verbosity(verbosity: u8) {
+/// Set the `-v` count of a local run.
+pub fn set_local_verbosity(verbosity: u8) {
     LOCAL_VERBOSITY.store(verbosity, std::sync::atomic::Ordering::Relaxed);
 }
 
@@ -163,7 +167,7 @@ pub fn watch_daemon(relay: Relay) -> DaemonWatch {
 }
 
 /// Whether any watcher wants daemon tracing at `level`.
-pub(super) fn has_daemon_watcher(level: u8, max: u8) -> bool {
+pub fn has_daemon_watcher(level: u8, max: u8) -> bool {
     WATCHERS
         .lock()
         .is_ok_and(|w| w.iter().any(|(_, r)| r.verbosity.min(max) == level))
@@ -193,12 +197,14 @@ pub fn broadcast_daemon_output(stream: RelayStream, bytes: &[u8]) -> bool {
     watching
 }
 
-/// `MakeWriter` for the daemon-watch tracing layers: each formatted event goes to the
+/// The writer for the daemon-watch tracing layers: each formatted event goes to the
 /// watchers whose verbosity is `level` (capped at `max`).
 #[derive(Clone, Copy)]
-pub(super) struct DaemonWatchWriter {
-    pub(super) level: u8,
-    pub(super) max: u8,
+pub struct DaemonWatchWriter {
+    /// The verbosity whose watchers get the events.
+    pub level: u8,
+    /// The highest verbosity with a layer of its own; watchers above it count as it.
+    pub max: u8,
 }
 
 impl std::io::Write for DaemonWatchWriter {
@@ -212,18 +218,10 @@ impl std::io::Write for DaemonWatchWriter {
     }
 }
 
-impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for DaemonWatchWriter {
-    type Writer = DaemonWatchWriter;
-
-    fn make_writer(&'a self) -> Self::Writer {
-        *self
-    }
-}
-
-/// `MakeWriter` for the daemon's relay tracing layers: each formatted event goes to
-/// the current request's stderr.
+/// The writer for the daemon's relay tracing layers: each formatted event goes to the
+/// current request's stderr.
 #[derive(Clone, Copy, Default)]
-pub(super) struct RelayWriter;
+pub struct RelayWriter;
 
 impl std::io::Write for RelayWriter {
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
@@ -233,14 +231,6 @@ impl std::io::Write for RelayWriter {
 
     fn flush(&mut self) -> std::io::Result<()> {
         Ok(())
-    }
-}
-
-impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for RelayWriter {
-    type Writer = RelayWriter;
-
-    fn make_writer(&'a self) -> Self::Writer {
-        RelayWriter
     }
 }
 

@@ -215,3 +215,12 @@ fn test_environment_sanity_checks() {
             .any(|w| w.code == "SANITY_MISSING_PROTON_DATA_PATH")
     );
 }
+
+/// A clock set before 1970 gives an ID starting at 0: it used to panic ("Time went
+/// backwards") and take the launch down with it.
+#[test]
+fn a_launch_id_survives_a_clock_before_1970() {
+    let before = std::time::UNIX_EPOCH - std::time::Duration::from_secs(60);
+    let id = LaunchSessionId::at(before).to_string();
+    assert!(id.starts_with("0-"), "{id}");
+}

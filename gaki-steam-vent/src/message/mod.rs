@@ -28,6 +28,7 @@ use tracing::{debug, trace};
 pub struct MalformedBody(MsgKind, MessageParseError);
 
 impl MalformedBody {
+    /// A body of kind `kind` that `err` kept from being read.
     pub fn new<K: Into<MsgKind>>(kind: K, err: impl Into<MessageParseError>) -> Self {
         MalformedBody(kind.into(), err.into())
     }

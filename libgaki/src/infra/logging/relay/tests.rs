@@ -34,6 +34,14 @@ fn collected(seen: &Mutex<Vec<(RelayStream, Vec<u8>)>>, stream: RelayStream) -> 
     String::from_utf8_lossy(&bytes).trim().to_string()
 }
 
+/// Wait until every pump has hit EOF. Each pump holds a clone of the relay, whose sink
+/// holds the other reference to `seen`; when the last pump ends, only the test's is left.
+fn pumps_done(seen: &Recorded) {
+    while Arc::strong_count(seen) > 1 {
+        std::thread::yield_now();
+    }
+}
+
 #[tokio::test]
 async fn child_output_is_relayed_inside_a_scope() {
     let (relay, seen) = recording_relay(1);
@@ -44,15 +52,7 @@ async fn child_output_is_relayed_inside_a_scope() {
     })
     .await;
     child.wait().unwrap();
-    // The pumps finish at EOF, shortly after the child exits.
-    for _ in 0..50 {
-        if !collected(&seen, RelayStream::Stdout).is_empty()
-            && !collected(&seen, RelayStream::Stderr).is_empty()
-        {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(20));
-    }
+    pumps_done(&seen);
     assert_eq!(collected(&seen, RelayStream::Stdout), "out");
     assert_eq!(collected(&seen, RelayStream::Stderr), "err");
 }
@@ -67,7 +67,8 @@ async fn child_output_is_dropped_without_verbose() {
     })
     .await;
     child.wait().unwrap();
-    std::thread::sleep(std::time::Duration::from_millis(100));
+    // Without `-v` the child's output goes to /dev/null: there is nothing to pump.
+    pumps_done(&seen);
     assert!(seen.lock().unwrap().is_empty());
 }
 

@@ -1,7 +1,7 @@
 //! An overlay drawn over a wide character (CJK, emoji) that its left edge cuts
 //! in half keeps its border: the cut glyph's first half is blanked.
 
-use gaki_tui::ui::overlays::Cover;
+use gaki_tui_ui::atoms::cover::Cover;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::widgets::{Block, Borders, Widget};

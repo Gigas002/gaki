@@ -4,23 +4,23 @@
 use crate::daemon;
 
 use anyhow::{Context, Result, bail};
+#[cfg(any(feature = "library", feature = "social"))]
+use gaki_app::session::RestoreFailure;
 #[cfg(any(feature = "install", feature = "inventory"))]
 use libgaki::core::error::classify;
 #[cfg(any(feature = "library", feature = "social", feature = "inventory"))]
 use libgaki::core::error::{ErrorKind, TypedError};
 #[cfg(feature = "library")]
 use libgaki::core::models::{DownloadProgress, DownloadProgressState, LibraryGame};
-#[cfg(any(feature = "library", feature = "social"))]
-use libgaki::ops::session::RestoreFailure;
 #[cfg(feature = "authentication")]
 use libgaki::steam_client::SteamClient;
 use std::io::Write;
 
 // Library operations used across the command modules.
 #[cfg(feature = "library")]
-pub(crate) use libgaki::ops::library::find_game;
+pub(crate) use gaki_app::library::find_game;
 #[cfg(feature = "library")]
-pub(crate) use libgaki::ops::progress::{RateTracker, percent_of};
+pub(crate) use gaki_app::progress::{RateTracker, percent_of};
 
 /// Build a client and restore the stored session, if there is one.
 ///
@@ -31,7 +31,7 @@ pub(crate) async fn restored_client() -> Result<SteamClient> {
     if daemon::in_daemon() {
         return Ok(daemon::shared_restored_client().await);
     }
-    libgaki::ops::session::restore_client().await
+    gaki_app::session::restore_client().await
 }
 
 /// Require an authenticated client, with a hint on how to log in.
@@ -46,7 +46,7 @@ pub(crate) async fn authed_client() -> Result<SteamClient> {
             retry_after,
             reason,
         });
-    libgaki::ops::session::require_authenticated(client, prior).map_err(|e| {
+    gaki_app::session::require_authenticated(client, prior).map_err(|e| {
         if e.to_string() == "not logged in" {
             TypedError::new(
                 ErrorKind::AuthRequired,
@@ -65,20 +65,18 @@ pub(crate) async fn authed_client() -> Result<SteamClient> {
 #[cfg(feature = "inventory")]
 pub(crate) async fn web_access() -> Result<libgaki::web::web_session::WebSession> {
     let client = restored_client().await?;
-    libgaki::ops::session::web_session(&client)
-        .await
-        .map_err(|e| {
-            if classify(&e).kind == ErrorKind::AuthRequired {
-                TypedError::new(
-                    ErrorKind::AuthRequired,
-                    "not logged in — run `gaki-cli login` first, or `gaki-cli login --web-token` \
+    gaki_app::session::web_session(&client).await.map_err(|e| {
+        if classify(&e).kind == ErrorKind::AuthRequired {
+            TypedError::new(
+                ErrorKind::AuthRequired,
+                "not logged in — run `gaki-cli login` first, or `gaki-cli login --web-token` \
                      for web-only (inventory/wallet/market) access",
-                )
-                .into()
-            } else {
-                e
-            }
-        })
+            )
+            .into()
+        } else {
+            e
+        }
+    })
 }
 
 /// User argument to SteamID64; the daemon answers names from its roster.
@@ -89,14 +87,14 @@ pub(crate) async fn resolve_user_ident(client: &SteamClient, input: &str) -> Res
     } else {
         None
     };
-    libgaki::ops::session::resolve_user_ident(client, input, roster).await
+    gaki_app::session::resolve_user_ident(client, input, roster).await
 }
 
 /// Without `social` there's no friends list, so only a SteamID64, a profile
 /// URL or `me` resolves.
 #[cfg(all(feature = "store", not(feature = "social")))]
 pub(crate) async fn resolve_user_ident(client: &SteamClient, input: &str) -> Result<u64> {
-    libgaki::ops::session::resolve_user_id(client, input)
+    gaki_app::session::resolve_user_id(client, input)
 }
 
 /// Ask `prompt` (y/N) unless `--yes` answered it already.
@@ -122,7 +120,7 @@ pub(crate) fn confirm_cloud_write(action: &str, count: usize, yes: bool) -> Resu
 }
 
 #[cfg(feature = "social")]
-pub(crate) use libgaki::ops::social::persona_state_label;
+pub(crate) use gaki_app::social::persona_state_label;
 
 #[cfg(feature = "inventory")]
 pub(crate) fn yesno(b: bool) -> &'static str {
@@ -136,7 +134,7 @@ pub(crate) use libgaki::core::utils::human_bytes;
 /// Returns whether Steam was stopped (pass it to [`steam_guard_restart`]).
 #[cfg(feature = "install")]
 pub(crate) fn steam_guard_stop(restart_steam: bool) -> Result<bool> {
-    libgaki::ops::steam::stop_for_edit(restart_steam, || {
+    gaki_app::steam::stop_for_edit(restart_steam, || {
         cli_println!("Stopping Steam ...");
     })
     .map_err(|e| {
@@ -154,7 +152,7 @@ pub(crate) fn steam_guard_stop(restart_steam: bool) -> Result<bool> {
 /// Stop Steam if wanted and running.
 #[cfg(feature = "library")]
 pub(crate) fn steam_guard_stop_optional(want: bool) -> Result<bool> {
-    libgaki::ops::steam::stop_if_running(want, || {
+    gaki_app::steam::stop_if_running(want, || {
         cli_println!("Stopping Steam ...");
     })
 }
@@ -162,7 +160,7 @@ pub(crate) fn steam_guard_stop_optional(want: bool) -> Result<bool> {
 /// Restart Steam if `steam_guard_stop` stopped it.
 #[cfg(feature = "library")]
 pub(crate) fn steam_guard_restart(managed: bool) -> Result<()> {
-    libgaki::ops::steam::restart_after_edit(managed, || {
+    gaki_app::steam::restart_after_edit(managed, || {
         cli_println!("Starting Steam ...");
     })
 }

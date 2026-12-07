@@ -2,7 +2,7 @@
 //! install or update.
 
 use anyhow::Result;
-use libgaki::ops::shaders::{self, Options, Replay};
+use gaki_app::shaders::{self, Options, Replay};
 use libgaki::steam_client::SteamClient;
 
 use crate::commands::common::*;

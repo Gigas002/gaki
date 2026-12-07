@@ -19,3 +19,6 @@ thiserror.workspace = true
 [dev-dependencies]
 # PEM decoding for the fixed test key
 rsa = { workspace = true, features = ["encoding"] }
+
+[lints]
+workspace = true

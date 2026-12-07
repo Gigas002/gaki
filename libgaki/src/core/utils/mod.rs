@@ -45,6 +45,8 @@ pub fn now_unix() -> u64 {
         .unwrap_or(0)
 }
 
+/// The command that runs a runner: `proton run` for Proton, `wine` for Wine; a
+/// directory is searched for `proton`, `bin/wine` or `bin/wine64`.
 pub fn build_runner_command(runner_path: &Path) -> Result<Command> {
     let mut final_path = runner_path.to_path_buf();
 
@@ -225,6 +227,8 @@ pub(crate) fn classify_runner(runner_dir: &Path) -> RunnerKind {
     RunnerKind::Unknown
 }
 
+/// Write no-op `steam` and `steam.sh` scripts under `config_dir/fake_env`, for a game
+/// that looks for a Steam client to find one that does nothing; returns the directory.
 pub fn setup_fake_steam_trap(config_dir: &Path) -> Result<PathBuf> {
     let trap_dir = config_dir.join("fake_env");
     std::fs::create_dir_all(&trap_dir)?;
@@ -382,6 +386,7 @@ pub fn start_steam_detached() -> Result<()> {
     {
         use std::os::unix::process::CommandExt;
         // SAFETY: setsid is a single syscall, safe to make between fork and exec.
+        #[allow(unsafe_code)]
         unsafe {
             cmd.pre_exec(|| {
                 // It fails only for a process-group leader, which a fresh
@@ -498,25 +503,38 @@ pub async fn wait_for_steam_logged_on(timeout: std::time::Duration) -> bool {
     }
 }
 
+/// The graphics components a runner bundles or a prefix has.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct RunnerComponents {
+    /// DXVK.
     pub dxvk: Option<ComponentInfo>,
+    /// VKD3D-Proton.
     pub vkd3d_proton: Option<ComponentInfo>,
+    /// Wine's VKD3D.
     pub vkd3d: Option<ComponentInfo>,
+    /// NVAPI.
     pub nvapi: Option<ComponentInfo>,
 }
 
+/// A graphics component found.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ComponentInfo {
+    /// Its version.
     pub version: String,
+    /// Where it was found.
     pub source: ComponentSource,
+    /// Its directory.
     pub path: Option<PathBuf>,
 }
 
+/// Where a graphics component was found.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum ComponentSource {
+    /// In the runner.
     BundledWithRunner,
+    /// In the Wine prefix.
     InstalledInPrefix,
+    /// On the system.
     SystemWide,
 }
 
@@ -530,6 +548,8 @@ impl std::fmt::Display for ComponentSource {
     }
 }
 
+/// A runner's directory, from its binary: one above a `bin` directory, the binary's
+/// own directory otherwise.
 pub fn derive_runner_root(binary_path: &Path) -> PathBuf {
     let parent = if binary_path.is_file() {
         binary_path.parent().unwrap_or(binary_path)
@@ -545,6 +565,7 @@ pub fn derive_runner_root(binary_path: &Path) -> PathBuf {
     parent.to_path_buf()
 }
 
+/// The graphics components of the runner at `runner_path`, and of `wineprefix`.
 pub fn detect_runner_components(runner_path: &Path, wineprefix: Option<&Path>) -> RunnerComponents {
     let root = derive_runner_root(runner_path);
 
@@ -866,6 +887,8 @@ fn read_adjacent_version_file(dll: &Path) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
+/// A version number from a version file's text: inside parentheses (Wine-TKG), or its
+/// last word; `unknown` for empty text.
 pub fn parse_short_version(s: &str) -> String {
     let s = s.trim();
     if s.is_empty() {
@@ -1062,13 +1085,18 @@ pub fn build_dll_overrides(
     overrides.join(";")
 }
 
+/// A GPU found on the system.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DetectedGpu {
+    /// Its name.
     pub name: String,
+    /// Its PCI ID.
     pub pci_id: Option<String>,
+    /// Whether it is a discrete card.
     pub is_discrete: bool,
 }
 
+/// The GPUs found on the system (`/sys/class/drm` first), discrete ones first.
 pub fn list_available_gpus() -> Vec<DetectedGpu> {
     let mut gpus = Vec::new();
 
@@ -1136,6 +1164,7 @@ pub fn list_available_gpus() -> Vec<DetectedGpu> {
     gpus
 }
 
+/// The architecture of the Windows executable at `exe_path`, from its PE header.
 pub fn detect_exe_architecture(exe_path: &Path) -> crate::core::models::ExecutableArchitecture {
     use std::io::{Read, Seek, SeekFrom};
 
@@ -1223,6 +1252,8 @@ fn deploy_one_dll_symlink(src: &Path, dest: &Path, log: bool) -> Result<()> {
     Ok(())
 }
 
+/// Link the runner's or custom DLLs that `resolutions` chose into `prefix`'s
+/// `system32` or `syswow64`, by `target_arch`; returns the links made.
 pub fn deploy_dll_symlinks(
     prefix: &Path,
     resolutions: &[crate::launch::dll_provider_resolver::DllResolution],
@@ -1321,6 +1352,8 @@ fn find_sibling_dll(
     None
 }
 
+/// Remove the Direct3D and VKD3D DLLs that are symlinks from `prefix`'s `system32` and
+/// `syswow64`.
 pub fn cleanup_dll_symlinks(prefix: &Path) -> Result<()> {
     let target_dlls = [
         "d3d8.dll",

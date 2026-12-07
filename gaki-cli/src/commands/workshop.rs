@@ -4,8 +4,8 @@ use crate::cli::*;
 use crate::commands::common::*;
 
 use anyhow::{Result, bail};
+use gaki_app::workshop;
 use libgaki::core::models::WorkshopItem;
-use libgaki::ops::workshop;
 use libgaki::steam_client::SteamClient;
 
 /// `workshop browse`: search/browse a game's Workshop to discover items.

@@ -3,7 +3,7 @@
 use crate::commands::common::*;
 
 use anyhow::Result;
-use libgaki::ops::store::{self, Listing};
+use gaki_app::store::{self, Listing};
 use libgaki::steam_client::{StoreAppInfo, unix_to_ymd};
 
 /// `gaki-cli price APPID [--compare CC,…]`.

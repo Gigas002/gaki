@@ -9,13 +9,17 @@ use std::vec::IntoIter;
 use thiserror::Error;
 use tracing::debug;
 
+/// Why no Steam server could be found.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum ServerDiscoveryError {
+    /// The discovery request failed.
     #[error("Failed send discovery request: {0:#}")]
     Network(reqwest::Error),
+    /// Steam listed no servers.
     #[error("steam returned an empty server list")]
     NoServers,
+    /// Steam listed no WebSocket servers.
     #[error("steam returned an empty websocket server list")]
     NoWsServers,
 }
@@ -89,7 +93,6 @@ impl ServerList {
     pub async fn discover_with(
         options: DiscoverOptions,
     ) -> Result<ServerList, ServerDiscoveryError> {
-        crate::install_crypto_provider();
         let client = options.web_client.unwrap_or_default();
         let cell = options.cell;
 
@@ -128,11 +131,13 @@ impl ServerList {
         format!("wss://{addr}/cmsocket/")
     }
 
+    /// The next TCP servers, in round-robin order.
     pub fn tcp_servers(&self) -> Vec<SocketAddr> {
         let mut iter = self.tcp_servers.lock().unwrap();
         take_from_iter(&mut *iter, self.tcp_count)
     }
 
+    /// The next WebSocket servers, in round-robin order.
     pub fn ws_servers(&self) -> Vec<String> {
         let mut iter = self.ws_servers.lock().unwrap();
         take_from_iter(&mut *iter, self.ws_count)

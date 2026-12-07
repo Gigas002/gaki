@@ -13,6 +13,7 @@ use crate::infra::runners::CommandSpec;
 use crate::launch::pipeline::{LaunchError, PipelineContext, PipelineStage};
 use crate::settings::LaunchSettings;
 
+/// The stage that applies the resolved settings to the command.
 pub struct ApplySettingsStage;
 
 #[async_trait]

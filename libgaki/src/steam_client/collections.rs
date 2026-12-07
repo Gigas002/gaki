@@ -19,6 +19,7 @@ const COLLECTIONS_NAMESPACE: u32 = 1;
 /// `value` is `None` for a tombstoned (deleted) entry.
 #[derive(Debug, Clone, Default)]
 pub struct RemoteNamespace {
+    /// The namespace's version.
     pub version: u64,
     /// `(key, Some(value_json))`, or `(key, None)` when the entry is a deletion.
     pub entries: Vec<(String, Option<String>)>,

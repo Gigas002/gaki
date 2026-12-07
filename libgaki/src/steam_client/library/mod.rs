@@ -5,6 +5,7 @@
 use super::*;
 
 impl SteamClient {
+    /// The games the account owns, with playtimes.
     pub async fn fetch_owned_games(&mut self) -> Result<Vec<OwnedGame>> {
         let connection = self.require_connection()?;
 
@@ -109,6 +110,8 @@ impl SteamClient {
 
     // (see `installed_depots_need_update` below for the update-detection logic)
 
+    /// Set each installed game's `update_available`, installed manifests and branch, by
+    /// comparing them with Steam's.
     pub async fn check_for_updates(&self, games: &mut [LibraryGame]) -> Result<()> {
         for game in games.iter_mut() {
             game.update_available = false;
@@ -186,6 +189,7 @@ impl SteamClient {
         SteamClient::remote_manifest_ids_static(connection, appid, branch).await
     }
 
+    /// `appid`'s info from PICS: name, DLC, depots, launch entries and store metadata.
     pub async fn get_extended_app_info(&self, appid: u32) -> Result<ExtendedAppInfo> {
         let buffer = self
             .pics_buffer(
@@ -370,6 +374,7 @@ impl SteamClient {
         Ok(apps)
     }
 
+    /// `appid`'s launch entries from PICS.
     pub async fn get_product_info(&mut self, appid: u32) -> Result<Vec<LaunchInfo>> {
         let buffer = match self
             .pics_buffer(

@@ -27,6 +27,7 @@ pub enum BacklogState {
 }
 
 impl BacklogState {
+    /// The state's name, as stored.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Queued => "queued",
@@ -51,9 +52,12 @@ pub enum InstallResume {
 /// One pending install.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BacklogEntry {
+    /// The app.
     pub app_id: u32,
+    /// Its name.
     #[serde(default)]
     pub name: String,
+    /// Where it stands.
     pub state: BacklogState,
     /// `windows` or `linux`, as resolved.
     pub platform: String,
@@ -65,20 +69,27 @@ pub struct BacklogEntry {
     /// DLC content lives in the base game.
     #[serde(default)]
     pub is_dlc: bool,
+    /// Restart Steam around the install.
     #[serde(default)]
     pub restart_steam: bool,
+    /// Bytes downloaded so far.
     #[serde(default)]
     pub downloaded_bytes: u64,
+    /// Bytes to download in all.
     #[serde(default)]
     pub total_bytes: u64,
     /// Last failure, for `interrupted`.
     #[serde(default)]
     pub reason: Option<String>,
+    /// The last failure's kind.
     #[serde(default)]
     pub error_type: Option<String>,
+    /// Automatic resume attempts so far.
     #[serde(default)]
     pub auto_attempts: u32,
+    /// When it was added (Unix seconds).
     pub added_at: u64,
+    /// When it last changed (Unix seconds).
     pub updated_at: u64,
 }
 

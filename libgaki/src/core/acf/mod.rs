@@ -5,14 +5,19 @@ use crate::core::utils::extract_quoted_values;
 /// Top-level appmanifest fields, one pass.
 #[derive(Debug, Default)]
 pub struct AppManifest {
+    /// `appid`.
     pub app_id: Option<u32>,
+    /// `installdir`: the game's directory under `common/`.
     pub install_dir: Option<String>,
     /// Raw `name`; see [`AppManifest::display_name`].
     pub name: Option<String>,
     /// `LastOwner`; `None` when absent/zero.
     pub last_owner: Option<u64>,
+    /// `StateFlags`.
     pub state_flags: Option<u32>,
+    /// `LastUpdated` (Unix seconds).
     pub last_updated: u64,
+    /// `buildid`.
     pub build_id: u64,
     /// `SizeOnDisk`; `None` when absent.
     pub size_on_disk: Option<u64>,

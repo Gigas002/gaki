@@ -10,6 +10,7 @@ use super::{
 };
 use crate::{core::config::ChatPresence, library::backlog::InstallResume};
 
+/// `config.toml`: gaki's global settings, as written.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Config {
@@ -37,6 +38,7 @@ pub struct Config {
     /// official build name or a path. `None` is `experimental`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_proton: Option<String>,
+    /// Sync Steam Cloud saves around a launch.
     #[serde(default = "default_true")]
     pub cloud_sync: bool,
     /// Steam presence while gaki is signed in.

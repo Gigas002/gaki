@@ -5,57 +5,18 @@
 //!
 //! The state lives in [`Browser`]; each submodule holds one view's methods.
 
-mod account;
-mod achievements;
-mod actions;
-#[cfg(feature = "versioning")]
-mod branches;
-#[cfg(feature = "social")]
-mod chat;
-#[cfg(feature = "cloud")]
-pub mod cloud;
-#[cfg(feature = "collections")]
-mod collections;
-pub mod depots;
-mod dlc;
-#[cfg(feature = "social")]
-mod friends;
-pub(crate) mod game_config;
-pub mod game_info;
-mod help;
 #[cfg(feature = "install")]
 mod install;
-#[cfg(feature = "install")]
-pub mod installs;
-#[cfg(feature = "inventory")]
-mod inventory;
 pub mod job;
-mod launch;
-mod launch_targets;
 mod library;
 mod links;
-#[cfg(feature = "market")]
-mod market;
-mod proton;
 #[cfg(feature = "install")]
 mod relocate;
-mod running;
-pub mod settings;
-#[cfg(feature = "store")]
-pub mod shop;
-#[cfg(feature = "store")]
-pub mod store;
-#[cfg(feature = "social")]
-pub mod user_profile;
-#[cfg(feature = "versioning")]
-mod versions;
-#[cfg(feature = "workshop")]
-pub mod workshop;
 
-pub use actions::{Action, ActionRow};
+pub use crate::screens::actions::{Action, ActionRow};
 #[cfg(feature = "install")]
 pub use install::InstallPhase;
-pub use library::{Badge, Counts, Filter, Sort, View, badge};
+pub use library::{Counts, Filter, Sort, View};
 pub use links::Link;
 
 #[cfg(feature = "install")]
@@ -64,6 +25,7 @@ use std::sync::{Arc, Mutex};
 
 use ratatui::widgets::ListState;
 
+use crate::app::clock::{Clock, SystemClock};
 use crate::app::game::Game;
 use crate::app::game::status::GameStatus;
 use crate::app::steam::{self, Account};
@@ -73,10 +35,14 @@ type Slot<T> = Arc<Mutex<Option<T>>>;
 
 /// The browse state.
 pub struct Browser {
-    items: Vec<Game>,
+    pub(crate) items: Vec<Game>,
+    /// The search.
     pub query: String,
+    /// The filter tab.
     pub filter: Filter,
+    /// The sort order.
     pub sort: Sort,
+    /// The list's highlight.
     pub state: ListState,
     /// Whether the text filter is focused (typing edits the query).
     pub filtering: bool,
@@ -92,7 +58,7 @@ pub struct Browser {
     pub cloud_status: String,
     /// The cloud overlay's loads, sync job and conflicts.
     #[cfg(feature = "cloud")]
-    pub cloud_state: cloud::CloudState,
+    pub cloud_state: crate::screens::cloud::CloudState,
     /// Whether the account overlay is open.
     pub show_account: bool,
     /// The fetched account details, shown by the account overlay.
@@ -100,7 +66,7 @@ pub struct Browser {
     /// Whether the config (settings) overlay is open.
     pub show_config: bool,
     /// The Settings overlay's keys, prompt and confirm.
-    pub settings: settings::SettingsView,
+    pub settings: crate::screens::settings::SettingsView,
     /// Whether the Steam Wallet overlay is open.
     pub show_wallet: bool,
     /// The fetched wallet balance, shown by the wallet overlay.
@@ -142,28 +108,28 @@ pub struct Browser {
     /// with the search generation it was launched for so a stale (already-edited)
     /// worker's result can be dropped instead of adopted.
     #[cfg(feature = "social")]
-    friend_search_pending: Arc<Mutex<Option<(u64, steam::FriendLookup)>>>,
+    pub(crate) friend_search_pending: Arc<Mutex<Option<(u64, steam::FriendLookup)>>>,
     /// Monotonic generation for the add-friend query. Bumped on every query edit
     /// and on overlay open/close; a search worker captures it at spawn and the
     /// poll only adopts a result whose tag still matches (closing the TOCTOU
     /// where a late worker could revive a preview for the edited query).
     #[cfg(feature = "social")]
-    friend_search_gen: u64,
+    pub(crate) friend_search_gen: u64,
     /// Whether the remove-friend confirmation prompt is open for the selection.
     pub confirm_friend_remove: bool,
     /// Set true by a friend add/remove worker on success so the next poll
     /// re-fetches the friends roster off the UI thread.
     #[cfg(feature = "social")]
-    friends_refresh_pending: Arc<Mutex<bool>>,
+    pub(crate) friends_refresh_pending: Arc<Mutex<bool>>,
     /// A freshly fetched roster published by the refresh worker, adopted into
     /// `friends` on the next poll (off-UI-thread handoff).
     #[cfg(feature = "social")]
-    friends_roster_pending: Arc<Mutex<Option<Vec<steam::Friend>>>>,
+    pub(crate) friends_roster_pending: Arc<Mutex<Option<Vec<steam::Friend>>>>,
     /// Whether the roster has been fetched at least once. Distinguishes a
     /// genuinely empty friends list from a not-yet-loaded one, so the lazy load
     /// on first entering the Friends tab fires exactly once.
     #[cfg(feature = "social")]
-    friends_loaded: bool,
+    pub(crate) friends_loaded: bool,
     /// True while the initial (lazy) roster fetch is in flight, so the Friends
     /// panel can show "Loading friends…" instead of an empty/"no friends" state.
     pub friends_loading: bool,
@@ -200,10 +166,10 @@ pub struct Browser {
     pub workshop_selected: usize,
     /// The status-list load, item jobs and the comment prompt.
     #[cfg(feature = "workshop")]
-    pub workshop_tasks: workshop::WorkshopTasks,
+    pub workshop_tasks: crate::screens::workshop::WorkshopTasks,
     /// The app id the Workshop overlay is showing (used for browse/subscribe).
     #[cfg(feature = "workshop")]
-    workshop_app_id: i32,
+    pub(crate) workshop_app_id: i32,
     /// Whether the overlay is in browse/search mode (vs. the subscribed list).
     pub workshop_browse: bool,
     /// The Workshop browse/search query the user is typing.
@@ -219,31 +185,31 @@ pub struct Browser {
     /// Generation tag for browse requests: a worker's result is applied only if
     /// its tag still matches, so a slow earlier search never clobbers a newer one.
     #[cfg(feature = "workshop")]
-    workshop_gen: u64,
+    pub(crate) workshop_gen: u64,
     /// Slot a browse worker posts its `(generation, result)` into; polled each
     /// loop iteration by `poll_workshop`.
     #[cfg(feature = "workshop")]
-    workshop_slot: Slot<(u64, Result<Vec<steam::WorkshopItem>, String>)>,
+    pub(crate) workshop_slot: Slot<(u64, Result<Vec<steam::WorkshopItem>, String>)>,
     /// True while a subscribe/unsubscribe request is in flight.
     pub workshop_acting: bool,
     /// Slot a subscribe/unsubscribe worker posts its outcome into:
     /// `(item_id, want_subscribed, Result<(), error>)`. Polled by `poll_workshop`.
     #[cfg(feature = "workshop")]
-    workshop_action_slot: Slot<(u64, bool, Result<(), String>)>,
+    pub(crate) workshop_action_slot: Slot<(u64, bool, Result<(), String>)>,
     /// Slot a subscribe/unsubscribe worker posts a re-fetched subscribed list
     /// into on success: `(generation, items)`. Drained (non-blocking) by
     /// `poll_workshop` and installed only if the generation still matches, so a
     /// stale refresh can never clobber newer overlay state. This keeps the
     /// post-action `workshop list` shell-out entirely off the render thread.
     #[cfg(feature = "workshop")]
-    workshop_refresh_slot: Slot<(u64, Vec<steam::WorkshopItem>)>,
+    pub(crate) workshop_refresh_slot: Slot<(u64, Vec<steam::WorkshopItem>)>,
     /// True while a rate (thumbs up/down) request is in flight.
     pub workshop_rating: bool,
     /// Slot a rate worker posts its outcome into: `(generation, Result<(), error>)`.
     /// Drained by `poll_workshop`; a stale-generation result (the overlay closed
     /// or moved on) is dropped rather than shown.
     #[cfg(feature = "workshop")]
-    workshop_rate_slot: Slot<(u64, Result<(), String>)>,
+    pub(crate) workshop_rate_slot: Slot<(u64, Result<(), String>)>,
     /// Whether the comments sub-pane is open (over the browse results).
     pub workshop_comments_open: bool,
     /// True while a comments fetch is in flight (drives a spinner line).
@@ -256,12 +222,12 @@ pub struct Browser {
     pub workshop_comments_status: String,
     /// The id of the item the comments sub-pane was opened for (shown in title).
     #[cfg(feature = "workshop")]
-    workshop_comments_id: u64,
+    pub(crate) workshop_comments_id: u64,
     /// Slot a comments worker posts its `(generation, result)` into; drained by
     /// `poll_workshop` and applied only if the generation still matches, so a
     /// slow fetch for a since-closed/superseded sub-pane is discarded.
     #[cfg(feature = "workshop")]
-    workshop_comments_slot: Slot<(u64, Result<Vec<steam::WorkshopComment>, String>)>,
+    pub(crate) workshop_comments_slot: Slot<(u64, Result<Vec<steam::WorkshopComment>, String>)>,
     /// Whether the uninstall confirmation prompt is open for the selection.
     pub confirm_uninstall: bool,
     /// Whether the DLC overlay is open.
@@ -271,7 +237,7 @@ pub struct Browser {
     /// The highlighted row within the DLC overlay.
     pub dlc_index: usize,
     /// The base app id the DLC overlay is showing (for re-fetching after a toggle).
-    dlc_app_id: i32,
+    pub(crate) dlc_app_id: i32,
     /// Whether the branches overlay is open.
     pub show_branches: bool,
     /// Beta branches for the game the overlay was opened for.
@@ -280,25 +246,25 @@ pub struct Browser {
     pub branch_index: usize,
     /// The app id the branches overlay is showing (used when switching branch).
     #[cfg(feature = "versioning")]
-    branch_app_id: i32,
+    pub(crate) branch_app_id: i32,
     /// Whether the depots overlay is open.
     pub show_depots: bool,
     /// The depots overlay's list (and, with `depot`, its file view).
-    pub depots: depots::DepotsView,
+    pub depots: crate::screens::depots::DepotsView,
     /// The Game info overlay (`n`), when open.
-    pub game_info: Option<game_info::GameInfoView>,
+    pub game_info: Option<crate::screens::game_info::GameInfoView>,
     /// The user profile overlay (`v` / `/` in the Friends panel), when open.
     #[cfg(feature = "social")]
-    pub user_profile: Option<user_profile::ProfileView>,
+    pub user_profile: Option<crate::screens::user_profile::ProfileView>,
     /// The Store overlay (`Y`), when open.
     #[cfg(feature = "store")]
-    pub store: Option<store::StoreView>,
+    pub store: Option<crate::screens::store::StoreView>,
     /// The Installs overlay (`X`), when open.
     #[cfg(feature = "install")]
-    pub installs: Option<installs::InstallsView>,
+    pub installs: Option<crate::screens::installs::InstallsView>,
     /// The Steam Store overlay (`J`), when open.
     #[cfg(feature = "store")]
-    pub shop: Option<shop::ShopView>,
+    pub shop: Option<crate::screens::shop::ShopView>,
     /// Whether the launch-options overlay is open.
     pub show_launch: bool,
     /// The selected game's launch options (loaded when the overlay opens).
@@ -364,18 +330,18 @@ pub struct Browser {
     /// one's results when Enter is hit in rapid succession (mirrors
     /// `friend_search_gen`).
     #[cfg(feature = "market")]
-    market_search_gen: u64,
+    pub(crate) market_search_gen: u64,
     /// Shared cell the background search worker publishes its (gen-tagged) result
     /// into.
     #[cfg(feature = "market")]
-    market_search_cell: Arc<Mutex<(u64, steam::MarketSearchState)>>,
+    pub(crate) market_search_cell: Arc<Mutex<(u64, steam::MarketSearchState)>>,
     /// Shared cell the background price worker publishes its result into.
     #[cfg(feature = "market")]
-    market_price_cell: Arc<Mutex<steam::MarketPriceState>>,
+    pub(crate) market_price_cell: Arc<Mutex<steam::MarketPriceState>>,
     /// Per-game install controls, keyed by app id. An entry is created when the
     /// UI starts an install and lets it pause/stop the in-flight download.
     #[cfg(feature = "install")]
-    install_controls: HashMap<i32, steam::InstallControl>,
+    pub(crate) install_controls: HashMap<i32, steam::InstallControl>,
     /// The library folder each in-flight install was started in, keyed by app
     /// id, so a paused install resumes into the *same* library (not the default).
     #[cfg(feature = "install")]
@@ -425,7 +391,7 @@ pub struct Browser {
     /// The live filter query typed into the Actions menu (empty = show all).
     pub actions_filter: String,
     /// The app id the Actions menu was opened for.
-    actions_app_id: i32,
+    pub(crate) actions_app_id: i32,
 
     // --- Versions & pinning overlay ---
     /// Whether the versions/pinning overlay is open.
@@ -439,7 +405,7 @@ pub struct Browser {
     pub versions_index: usize,
     /// The app id the versions overlay is showing.
     #[cfg(feature = "versioning")]
-    versions_app_id: i32,
+    pub(crate) versions_app_id: i32,
     /// A transient status line for the versions overlay (pin/unpin/downgrade).
     pub versions_status: String,
     /// When `Some`, the overlay is prompting for a manifest id to downgrade the
@@ -458,7 +424,7 @@ pub struct Browser {
     /// The highlighted settings row.
     pub game_config_index: usize,
     /// The app id the settings overlay is showing.
-    game_config_app_id: i32,
+    pub(crate) game_config_app_id: i32,
     /// A transient status line for the settings overlay.
     pub game_config_status: String,
     /// When `Some`, the highlighted text row (Args, Env, Shader cache) is
@@ -476,7 +442,7 @@ pub struct Browser {
     pub collections_status: String,
     /// The game the overlay adds to / removes from the highlighted collection.
     #[cfg(feature = "collections")]
-    collections_app_id: i32,
+    pub(crate) collections_app_id: i32,
     /// The inline text-entry buffer for creating a collection (None = not
     /// prompting).
     pub collections_input: Option<String>,
@@ -494,9 +460,17 @@ pub struct Browser {
     pub launch_targets_index: usize,
     /// A transient status line (fetch error, unavailable target).
     pub launch_targets_status: String,
+    /// Where the time comes from ([`Browser::set_clock`]); the system's by default.
+    pub(crate) clock: Arc<dyn Clock>,
 }
 
 impl Browser {
+    /// Read the time from `clock` from now on (the run loop's, or a test's).
+    pub fn set_clock(&mut self, clock: Arc<dyn Clock>) {
+        self.clock = clock;
+    }
+
+    /// A browser over `items`, the first highlighted.
     pub fn new(items: Vec<Game>) -> Browser {
         let mut browser = Browser {
             items,
@@ -511,11 +485,11 @@ impl Browser {
             cloud_files: Vec::new(),
             cloud_status: String::new(),
             #[cfg(feature = "cloud")]
-            cloud_state: cloud::CloudState::default(),
+            cloud_state: crate::screens::cloud::CloudState::default(),
             show_account: false,
             account_info: None,
             show_config: false,
-            settings: settings::SettingsView::default(),
+            settings: crate::screens::settings::SettingsView::default(),
             show_wallet: false,
             wallet_info: None,
             expand_description: false,
@@ -557,7 +531,7 @@ impl Browser {
             workshop: Vec::new(),
             workshop_selected: 0,
             #[cfg(feature = "workshop")]
-            workshop_tasks: workshop::WorkshopTasks::default(),
+            workshop_tasks: crate::screens::workshop::WorkshopTasks::default(),
             #[cfg(feature = "workshop")]
             workshop_app_id: 0,
             workshop_browse: false,
@@ -598,7 +572,7 @@ impl Browser {
             #[cfg(feature = "versioning")]
             branch_app_id: 0,
             show_depots: false,
-            depots: depots::DepotsView::default(),
+            depots: crate::screens::depots::DepotsView::default(),
             game_info: None,
             #[cfg(feature = "social")]
             user_profile: None,
@@ -692,6 +666,7 @@ impl Browser {
             launch_targets: Vec::new(),
             launch_targets_index: 0,
             launch_targets_status: String::new(),
+            clock: Arc::new(SystemClock),
         };
         browser.reset_selection();
         browser

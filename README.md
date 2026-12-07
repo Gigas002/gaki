@@ -142,13 +142,15 @@ The full review, with every feature rated and the clauses quoted, is in
 
 | Crate                    | What it is                                                                       |
 | ------------------------ | -------------------------------------------------------------------------------- |
-| `libgaki`                | All the logic: Steam session, library, installs, cloud, launch, config           |
+| `libgaki`                | The logic and its IO: Steam session, library, installs, cloud, launch, config    |
+| `gaki-app`               | The use cases both binaries share, over `libgaki`                                |
 | `gaki-steam-vent-proto`  | Steam client protobuf messages, generated at build time                          |
 | `gaki-steam-vent-crypto` | Steam login cryptography: password RSA, Steam Guard codes, machine IDs           |
 | `gaki-steam-vent`        | The Steam CM network client: login, session, RPC, friend chat                    |
 | `gaki-steam-cdn`         | The depot download engine `libgaki` installs with: manifests, depot keys, chunks |
-| `gaki-cli`               | The `gaki-cli` command, a thin layer over `libgaki`                              |
-| `gaki-tui`               | The `gaki-tui` terminal UI, a thin layer over `libgaki`                          |
+| `gaki-cli`               | The `gaki-cli` command, a thin layer over `gaki-app` and `libgaki`               |
+| `gaki-tui-ui`            | The terminal UI's look: the theme, panels and prompts, from plain values         |
+| `gaki-tui`               | The `gaki-tui` terminal UI, a thin layer over `gaki-app` and `libgaki`           |
 
 None is on crates.io yet, and `libgaki`'s API may change before 1.0.
 `gaki-steam-cdn` is gaki's own copy of

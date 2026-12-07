@@ -1,8 +1,12 @@
+//! `gaki-cli`: gaki's command line. It parses the arguments, reads the settings and
+//! runs each command through `gaki-app` and `libgaki`, printing the result.
+
 use anyhow::Result;
 #[cfg(feature = "authentication")]
 use anyhow::bail;
 use clap::Parser;
 
+mod logger;
 #[macro_use]
 mod output;
 #[cfg(feature = "authentication")]
@@ -43,10 +47,6 @@ fn main() {
     // sound. A spawned `daemon` subprocess re-runs this through its own `main`.
     #[cfg(feature = "authentication")]
     libgaki::core::net::install_proxy_env(&libgaki::core::config::load_proxy_config_blocking());
-    // TLS runs on ring, which must be installed before any HTTPS client is
-    // built; the places that build one install it too.
-    #[cfg(feature = "authentication")]
-    libgaki::core::net::install_crypto_provider();
 
     // The CLI's top-level async future is large (every command arm) and the Steam
     // connect/auth path is deeply nested; in debug builds this can overflow the OS
@@ -124,7 +124,7 @@ fn must_run_locally(cli: &Cli) -> bool {
 
     // With `reauth_sensitive`, an interactive sensitive read signs in again
     // first, which needs the terminal for the same reason as `login`.
-    let interactive_reauth = is_sensitive(&cli.command) && libgaki::ops::auth::reauth_sensitive();
+    let interactive_reauth = is_sensitive(&cli.command) && gaki_app::auth::reauth_sensitive();
 
     interactive_login
         || web_token_login
@@ -187,7 +187,7 @@ async fn async_main(cli: Cli) {
     let log = cli.log.as_deref();
     #[cfg(feature = "authentication")]
     if matches!(cli.command, Command::Daemon { command: None }) {
-        libgaki::infra::logging::init_daemon_logging(cli.verbose, log);
+        logger::init_daemon_logging(cli.verbose, log);
 
         // Bare `gaki-cli daemon`: become the shared-session server. Never forwards.
         if let Err(e) = daemon::run_server().await {
@@ -196,7 +196,7 @@ async fn async_main(cli: Cli) {
         }
         return;
     }
-    libgaki::infra::logging::init_cli_logging(cli.verbose, log);
+    logger::init_cli_logging(cli.verbose, log);
 
     // Thin client: forward this command to a running daemon (auto-spawning one if
     // needed) so it runs against the single shared Steam session. If no daemon is
@@ -299,7 +299,7 @@ async fn run(cli: Cli) -> Result<()> {
             check_updates,
             sort,
         } => {
-            let options = libgaki::ops::library::ListOptions {
+            let options = gaki_app::library::ListOptions {
                 installed,
                 search,
                 collection,

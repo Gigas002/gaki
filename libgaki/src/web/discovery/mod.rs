@@ -8,37 +8,59 @@ use serde_json::Value;
 /// Aggregate review score for an app.
 #[derive(Debug, Clone, Default, serde::Serialize)]
 pub struct ReviewSummary {
+    /// Steam's review score.
     pub score: i64,
+    /// The score's label, like `Very Positive`.
     pub label: String,
+    /// Positive reviews.
     pub total_positive: i64,
+    /// Negative reviews.
     pub total_negative: i64,
+    /// All reviews.
     pub total_reviews: i64,
 }
 
 /// One user review.
 #[derive(Debug, Clone, Default, serde::Serialize)]
 pub struct Review {
+    /// The review's ID.
     pub id: String,
+    /// The author's name.
     pub author: String,
+    /// The author's Steam ID.
     pub steam_id: String,
+    /// The review's language.
     pub language: String,
+    /// Whether it recommends the game.
     pub voted_up: bool,
+    /// Votes that found it helpful.
     pub votes_up: i64,
+    /// Votes that found it funny.
     pub votes_funny: i64,
+    /// The author's total playtime.
     pub playtime_hours: f64,
+    /// The author's playtime when writing it.
     pub playtime_at_review_hours: f64,
+    /// When it was written (Unix seconds).
     pub created: u64,
+    /// The game was bought on Steam.
     pub steam_purchase: bool,
+    /// The game was received for free.
     pub received_for_free: bool,
+    /// Written during early access.
     pub early_access: bool,
+    /// The review's text.
     pub text: String,
 }
 
 /// A page of reviews plus the cursor for the next page.
 #[derive(Debug, Clone, Default, serde::Serialize)]
 pub struct ReviewPage {
+    /// The app's review summary.
     pub summary: ReviewSummary,
+    /// The reviews on this page.
     pub reviews: Vec<Review>,
+    /// The cursor for the next page, if there is one.
     pub next_cursor: Option<String>,
 }
 
@@ -51,7 +73,9 @@ pub struct ReviewQuery {
     pub review_type: String,
     /// `all`, `steam` or `non_steam_purchase`.
     pub purchase_type: String,
+    /// Reviews per page.
     pub count: u32,
+    /// The cursor of the page to fetch; `None` for the first.
     pub cursor: Option<String>,
 }
 
@@ -163,12 +187,19 @@ fn parse_reviews(body: &Value, app_id: u32, cursor: Option<&str>) -> Result<Revi
 /// One news post or announcement.
 #[derive(Debug, Clone, Default, serde::Serialize)]
 pub struct NewsItem {
+    /// The post's ID.
     pub gid: String,
+    /// Its title.
     pub title: String,
+    /// Its URL.
     pub url: String,
+    /// Its author.
     pub author: String,
+    /// The feed it came from.
     pub feed: String,
+    /// When it was posted (Unix seconds).
     pub date: u64,
+    /// Its text.
     pub contents: String,
 }
 

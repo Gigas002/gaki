@@ -32,10 +32,26 @@ pub fn take<T>(slot: &Slot<T>) -> Option<Result<T, String>> {
     }
 }
 
+/// Wait for the job behind `slot` to finish, and take its result. Only tests wait: the
+/// UI adopts results on its tick. It yields between looks, so it measures no time and
+/// a slow machine only makes it slower.
+#[cfg(all(test, feature = "install"))]
+pub(crate) fn wait<T>(slot: &Slot<T>) -> Result<T, String> {
+    loop {
+        if let Some(result) = take(slot) {
+            return result;
+        }
+        thread::yield_now();
+    }
+}
+
 /// Data that is loading in the background, loaded, or failed to load.
 pub enum Load<T> {
+    /// Running; the slot gets the result.
     Loading(Slot<T>),
+    /// Loaded.
     Ready(T),
+    /// Failed, with why.
     Failed(String),
 }
 
@@ -67,6 +83,7 @@ impl<T: Default> Default for Load<T> {
 }
 
 impl<T: Send + 'static> Load<T> {
+    /// Run `job` on a thread.
     pub fn start(job: impl FnOnce() -> Result<T, TuiError> + Send + 'static) -> Self {
         Self::Loading(spawn(job))
     }
@@ -86,6 +103,7 @@ impl<T> Load<T> {
         true
     }
 
+    /// The data, once loaded.
     pub fn ready(&self) -> Option<&T> {
         match self {
             Self::Ready(value) => Some(value),
@@ -93,10 +111,12 @@ impl<T> Load<T> {
         }
     }
 
+    /// Whether the job is still running.
     pub fn is_loading(&self) -> bool {
         matches!(self, Self::Loading(_))
     }
 
+    /// Why it failed, if it did.
     pub fn error(&self) -> Option<&str> {
         match self {
             Self::Failed(e) => Some(e),

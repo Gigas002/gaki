@@ -23,3 +23,6 @@ protobuf = { workspace = true, features = ["with-bytes"] }
 protobuf.workspace = true
 protobuf-codegen.workspace = true
 protobuf-parse.workspace = true
+
+[lints]
+workspace = true

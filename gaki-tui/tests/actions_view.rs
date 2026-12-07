@@ -4,7 +4,6 @@
 //! they lay out and paint without panicking. State is set through the public
 //! fields directly so the tests never reach Steam.
 
-use gaki_tui::app::browser::settings::{CleanTab, Pending, SPECS, SettingsView, Tab};
 use gaki_tui::app::browser::{Action, Browser, Link};
 use gaki_tui::app::game::Game;
 #[cfg(feature = "collections")]
@@ -12,21 +11,31 @@ use gaki_tui::app::steam::Collection;
 #[cfg(feature = "versioning")]
 use gaki_tui::app::steam::{DepotManifestInfo, PinState};
 use gaki_tui::app::steam::{GameSettings, LaunchTarget, LibraryGame};
-use gaki_tui::ui;
+use gaki_tui::screens::settings::{CleanTab, Pending, SPECS, SettingsView, Tab};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 #[cfg(feature = "versioning")]
 use std::collections::BTreeMap;
 
+/// Point the config and caches at a directory of this test process's own, under
+/// `CARGO_TARGET_TMPDIR`: parallel runs of this binary (`scripts/stress.sh`) must not
+/// share files. Made once per process, cleared of anything an earlier process with the
+/// same PID left; the other tests wait for it.
 fn isolate_config() {
-    let dir = std::env::temp_dir().join("gaki-tui-test-config");
-    // A repeat call in the same process keeps the first dir, which is fine.
-    libgaki::core::config::set_config_dir(dir.clone());
-    // SAFETY: set before any Config::cached() call in this test process.
-    unsafe {
-        std::env::set_var("XDG_CACHE_HOME", &dir);
-    }
+    static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+    DIR.get_or_init(|| {
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
+            "{}-{}",
+            module_path!(),
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create the test config dir");
+        // The TUI's cache follows it (`utils::paths::cache_directory`).
+        libgaki::core::config::set_config_dir(dir.clone());
+        dir
+    });
 }
 
 fn game(id: u32, name: &str, installed: bool) -> Game {
@@ -158,7 +167,8 @@ fn actions_menu_renders_categories() {
     let mut browser = Browser::new(vec![game(1, "Alpha", true)]);
     browser.open_actions();
     let text = render(70, 30, |f| {
-        f.render_widget(ui::actions::actions(&browser), Rect::new(0, 0, 70, 30));
+        let vm = gaki_tui::screens::actions::view_model::build(&browser);
+        gaki_tui::screens::actions::view::draw(f, Rect::new(0, 0, 70, 30), &vm);
     });
     assert!(text.contains("Actions"), "menu title renders");
     assert!(text.contains("Alpha"), "menu title names the game");
@@ -192,7 +202,10 @@ fn versions_overlay_renders_pin_and_manifest() {
         pinned_manifests: pinned,
     });
     let text = render(80, 20, |f| {
-        f.render_widget(ui::versions::versions(&browser), Rect::new(0, 0, 80, 20));
+        {
+            let vm = gaki_tui::screens::versions::view_model::build(&browser);
+            gaki_tui::screens::versions::view::draw(f, Rect::new(0, 0, 80, 20), &vm)
+        };
     });
     assert!(text.contains("PINNED"), "pinned banner renders");
     assert!(text.contains("12345"), "the depot manifest id renders");
@@ -225,10 +238,10 @@ fn game_settings_overlay_renders_rows() {
         effective_shader_cache: Some("/cache/shaders".into()),
     });
     let text = render(70, 16, |f| {
-        f.render_widget(
-            ui::game_config::game_config(&browser),
-            Rect::new(0, 0, 70, 16),
-        );
+        {
+            let vm = gaki_tui::screens::game_config::view_model::build(&browser);
+            gaki_tui::screens::game_config::view::draw(f, Rect::new(0, 0, 70, 16), &vm)
+        };
     });
     assert!(
         text.contains("Profile: (default: proton)"),
@@ -260,10 +273,10 @@ fn game_settings_overlay_renders_rows() {
     browser.game_config_index = 3;
     browser.game_config_input = Some(r#"-dx11 "My Save""#.to_string());
     let text = render(70, 16, |f| {
-        f.render_widget(
-            ui::game_config::game_config(&browser),
-            Rect::new(0, 0, 70, 16),
-        );
+        {
+            let vm = gaki_tui::screens::game_config::view_model::build(&browser);
+            gaki_tui::screens::game_config::view::draw(f, Rect::new(0, 0, 70, 16), &vm)
+        };
     });
     assert!(
         text.contains(r#"Arguments: -dx11 "My Save"_"#),
@@ -332,10 +345,8 @@ fn launch_targets_overlay_renders_targets() {
         },
     ];
     let text = render(70, 10, |f| {
-        f.render_widget(
-            ui::launch_targets::launch_targets(&browser),
-            Rect::new(0, 0, 70, 10),
-        );
+        let vm = gaki_tui::screens::launch_targets::view_model::build(&browser);
+        gaki_tui::screens::launch_targets::view::draw(f, Rect::new(0, 0, 70, 10), &vm);
     });
     assert!(text.contains("Linux (native)"), "native target renders");
     assert!(text.contains("[default]"), "default target is tagged");
@@ -367,10 +378,10 @@ fn collections_overlay_renders_list() {
         app_ids: vec![1, 2, 3],
     }];
     let text = render(70, 12, |f| {
-        f.render_widget(
-            ui::collections::collections(&browser),
-            Rect::new(0, 0, 70, 12),
-        );
+        {
+            let vm = gaki_tui::screens::collections::view_model::build(&browser);
+            gaki_tui::screens::collections::view::draw(f, Rect::new(0, 0, 70, 12), &vm)
+        };
     });
     assert!(text.contains("Collections"), "overlay title renders");
     assert!(text.contains("Favourites"), "collection name renders");
@@ -405,10 +416,10 @@ fn collection_rename_prompt() {
     assert_eq!(browser.collections_renaming.as_deref(), Some("Favourites"));
     let draw = |browser: &Browser| {
         render(80, 12, |f| {
-            f.render_widget(
-                ui::collections::collections(browser),
-                Rect::new(0, 0, 80, 12),
-            );
+            {
+                let vm = gaki_tui::screens::collections::view_model::build(browser);
+                gaki_tui::screens::collections::view::draw(f, Rect::new(0, 0, 80, 12), &vm)
+            };
         })
     };
     let text = draw(&browser);
@@ -444,10 +455,10 @@ fn collection_delete_asks_first() {
     browser.begin_collection_delete();
     assert_eq!(browser.collections_delete.as_deref(), Some("Favourites"));
     let text = render(90, 12, |f| {
-        f.render_widget(
-            ui::collections::collections(&browser),
-            Rect::new(0, 0, 90, 12),
-        );
+        {
+            let vm = gaki_tui::screens::collections::view_model::build(&browser);
+            gaki_tui::screens::collections::view::draw(f, Rect::new(0, 0, 90, 12), &vm)
+        };
     });
     assert!(
         text.contains("Delete the collection \"Favourites\"?"),
@@ -462,7 +473,8 @@ fn collection_delete_asks_first() {
 
 fn settings_screen(view: &SettingsView, width: u16, height: u16) -> String {
     render(width, height, |f| {
-        ui::config::draw(f, Rect::new(0, 0, width, height), view)
+        let vm = gaki_tui::screens::settings::view_model::build(view);
+        gaki_tui::screens::settings::view::draw(f, Rect::new(0, 0, width, height), &vm)
     })
 }
 
@@ -535,8 +547,8 @@ fn settings_highlight_stays_visible() {
 /// highlighted one's file, games, issues and TOML.
 #[test]
 fn settings_profiles_tab_renders() {
-    use gaki_tui::app::browser::settings::{ProfileEditor, ProfilesTab, Tab};
     use gaki_tui::app::steam::{ProfileRow, Profiles};
+    use gaki_tui::screens::settings::{ProfileEditor, ProfilesTab, Tab};
     use libgaki::config::{Profile, Runner};
     let mut view = SettingsView::with_values(vec![None; SPECS.len()]);
     view.tab = Tab::Profiles;
@@ -610,7 +622,7 @@ fn settings_profiles_tab_renders() {
 /// y/n. The file keeps its comments.
 #[test]
 fn settings_profiles_are_created_edited_and_deleted() {
-    use gaki_tui::app::browser::settings::{ProfileField, Tab};
+    use gaki_tui::screens::settings::{ProfileField, Tab};
     isolate_config();
     let dir = libgaki::core::config::config_dir()
         .unwrap()
@@ -700,8 +712,8 @@ fn settings_profiles_are_created_edited_and_deleted() {
 /// The Check tab shows the findings, or that there are none.
 #[test]
 fn settings_check_tab_renders() {
-    use gaki_tui::app::browser::settings::{CheckTab, Tab};
     use gaki_tui::app::steam::CheckFinding;
+    use gaki_tui::screens::settings::{CheckTab, Tab};
     let mut view = SettingsView::with_values(vec![None; SPECS.len()]);
     view.tab = Tab::Check;
     view.check = Some(CheckTab::with(Vec::new()));
@@ -727,7 +739,7 @@ fn settings_check_tab_renders() {
 /// listed when their tabs are shown.
 #[test]
 fn settings_tabs_cycle() {
-    use gaki_tui::app::browser::settings::Tab;
+    use gaki_tui::screens::settings::Tab;
     isolate_config();
     let mut browser = Browser::new(vec![game(1, "Alpha", true)]);
     browser.settings = SettingsView::with_values(vec![None; SPECS.len()]);
@@ -785,8 +797,8 @@ fn every_game_links_to_steam_protondb_steamdb_and_the_proton_tracker() {
     );
 }
 
-fn daemon(pid: u32, config_dir: Option<&str>) -> libgaki::ops::daemon::GakiProcess {
-    libgaki::ops::daemon::GakiProcess {
+fn daemon(pid: u32, config_dir: Option<&str>) -> gaki_app::daemon::GakiProcess {
+    gaki_app::daemon::GakiProcess {
         pid,
         is_daemon: true,
         command: format!("gaki-cli --config-dir {} daemon", config_dir.unwrap_or("-")),
@@ -797,7 +809,7 @@ fn daemon(pid: u32, config_dir: Option<&str>) -> libgaki::ops::daemon::GakiProce
 
 #[test]
 fn settings_daemons_tab_lists_and_confirms() {
-    use gaki_tui::app::browser::settings::{DaemonsTab, StopConfirm, Tab};
+    use gaki_tui::screens::settings::{DaemonsTab, StopConfirm, Tab};
     let mut view = SettingsView::with_values(vec![None; SPECS.len()]);
     view.tab = Tab::Daemons;
     view.daemons = Some(DaemonsTab::with(vec![
@@ -826,7 +838,7 @@ fn settings_daemons_tab_lists_and_confirms() {
 
 #[test]
 fn settings_daemons_tab_says_when_none_run() {
-    use gaki_tui::app::browser::settings::{DaemonsTab, Tab};
+    use gaki_tui::screens::settings::{DaemonsTab, Tab};
     let mut view = SettingsView::with_values(vec![None; SPECS.len()]);
     view.tab = Tab::Daemons;
     view.daemons = Some(DaemonsTab::with(Vec::new()));
@@ -841,7 +853,7 @@ fn settings_daemons_tab_says_when_none_run() {
 /// before deleting.
 #[test]
 fn clean_tab_lists_kinds_and_asks() {
-    use libgaki::ops::clean::{Item, Kind};
+    use gaki_app::clean::{Item, Kind};
     let item = |kind, bytes| Item {
         kind,
         path: "/nonexistent".into(),
@@ -865,4 +877,19 @@ fn clean_tab_lists_kinds_and_asks() {
     view.clean.as_mut().unwrap().confirm = true;
     let text = settings_screen(&view, 100, 20);
     assert!(text.contains("Delete all of this (4.00 KiB)?"), "{text}");
+}
+
+/// The TUI's cache goes in the test's config directory, as libgaki's do: the tests used to
+/// point `XDG_CACHE_HOME` there with `set_var`, while other test threads could read it.
+#[test]
+fn the_tui_cache_follows_the_config_dir() {
+    isolate_config();
+    let config = libgaki::core::config::config_dir().unwrap();
+    let cache = gaki_tui::utils::paths::cache_directory().unwrap();
+    assert!(
+        cache.starts_with(&config),
+        "{} is outside {}",
+        cache.display(),
+        config.display()
+    );
 }

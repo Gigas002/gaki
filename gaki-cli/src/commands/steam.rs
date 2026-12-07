@@ -15,7 +15,7 @@ use crate::output::style;
 
 /// `steam_library`, `~` expanded; `steam relocate` needs it set.
 fn configured_library() -> Result<Option<PathBuf>> {
-    let config = libgaki::ops::config::global()?;
+    let config = gaki_app::config::global()?;
     let home = libgaki::core::config::home_dir()?;
     Ok(config
         .steam_library

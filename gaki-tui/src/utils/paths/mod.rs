@@ -33,9 +33,11 @@ fn libgaki_dir(dir: anyhow::Result<PathBuf>) -> Result<PathBuf, TuiError> {
     dir.map_err(|err| TuiError::Problem(format!("{err:#}")))
 }
 
-/// `gaki/tui/` under the cache dir: the cached library and cover art.
+/// `gaki/tui/` under the cache dir: the cached library and cover art. Under a config
+/// directory set with `set_config_dir` (tests), it is there instead, as libgaki's caches
+/// are ([`libgaki::core::config::data_dir`]).
 pub fn cache_directory() -> Result<PathBuf, TuiError> {
-    mkdir(libgaki_dir(libgaki::core::config::cache_dir())?.join(SUBDIR))
+    mkdir(libgaki_dir(libgaki::core::config::data_dir())?.join(SUBDIR))
 }
 
 /// `gaki/tui/` under the config dir.
@@ -57,6 +59,7 @@ fn icon_directory() -> Result<PathBuf, TuiError> {
     mkdir(cache_directory()?.join("icons"))
 }
 
+/// The cached icon of game `id` (`<id><suffix>.ico`); an error when there is none.
 pub fn icon_exists(id: i32, suffix: &str) -> Result<PathBuf, TuiError> {
     let dir = icon_directory()?;
     let icon = &format!("{}{}.ico", id, suffix);
@@ -69,6 +72,7 @@ pub fn icon_exists(id: i32, suffix: &str) -> Result<PathBuf, TuiError> {
     }
 }
 
+/// Cache icon `icon` of game `id`.
 pub fn icon_save(id: i32, suffix: &str, icon: &[u8]) -> Result<(), TuiError> {
     let dir = icon_directory()?;
     let icon_path = &format!("{}{}.ico", id, suffix);
@@ -79,6 +83,7 @@ pub fn icon_save(id: i32, suffix: &str, icon: &[u8]) -> Result<(), TuiError> {
     Ok(())
 }
 
+/// `tui/config.toml`, created empty if missing.
 pub fn config_location() -> Result<PathBuf, TuiError> {
     let dir = config_directory()?;
     let config_path = Path::new(CONFIG_FILE);
@@ -87,6 +92,7 @@ pub fn config_location() -> Result<PathBuf, TuiError> {
     Ok(config_path)
 }
 
+/// The game cache, created empty if missing.
 pub fn cache_location() -> Result<PathBuf, TuiError> {
     let dir = cache_directory()?;
     let cache_path = Path::new("games.toml");
@@ -95,6 +101,7 @@ pub fn cache_location() -> Result<PathBuf, TuiError> {
     Ok(cache_path)
 }
 
+/// Delete the game cache.
 pub fn invalidate_cache() -> Result<(), TuiError> {
     fs::remove_file(cache_location()?)?;
     Ok(())

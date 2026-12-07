@@ -5,15 +5,21 @@
 
 #[cfg(feature = "authentication")]
 pub mod auth;
+/// Proton runtimes and the games gaki has running.
 pub mod compat;
 pub mod config;
+/// Files, settings, caches, shared types and helpers.
 pub mod core;
+/// Launch logs and runners.
 pub mod infra;
+/// Launching a game: the pipeline and its stages.
 pub mod launch;
+/// The local library: installs, collections, cloud saves, prefixes.
 pub mod library;
-pub mod ops;
 pub mod settings;
+/// The Steam connection and what gaki asks Steam for.
 #[cfg(feature = "authentication")]
 pub mod steam_client;
+/// Steam's web endpoints: the store, reviews, news, sign-in.
 #[cfg(feature = "authentication")]
 pub mod web;

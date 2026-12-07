@@ -4,7 +4,7 @@ use crate::commands::common::*;
 
 use crate::cli::PlatformArg;
 use anyhow::{Result, bail};
-use libgaki::ops::launch::{self, LaunchEvent, PlayRequest};
+use gaki_app::launch::{self, LaunchEvent, PlayRequest};
 
 pub(crate) async fn cmd_launch_targets(app_id: u32, steam: bool) -> Result<()> {
     let mut client = authed_client().await?;

@@ -31,9 +31,12 @@ use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
+/// A game gaki started that is still running, as recorded on disk.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunningGame {
+    /// The app.
     pub app_id: u32,
+    /// Its name.
     pub name: String,
     /// PID of the process gaki spawned for this game: the game executable for a
     /// native launch, the runner process for a Proton/Wine launch.

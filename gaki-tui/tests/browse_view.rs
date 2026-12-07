@@ -7,20 +7,29 @@ use gaki_tui::app::game::Game;
 #[cfg(feature = "workshop")]
 use gaki_tui::app::steam::WorkshopItem;
 use gaki_tui::app::steam::{LibraryGame, ProtonRuntime, WorkshopComment};
-use gaki_tui::ui::{self, theme};
+use gaki_tui::ui::theme;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
 
-/// Point the config at a throwaway dir so tests don't read/write the real one.
+/// Point the config and caches at a directory of this test process's own, under
+/// `CARGO_TARGET_TMPDIR`: parallel runs of this binary (`scripts/stress.sh`) must not
+/// share files. Made once per process, cleared of anything an earlier process with the
+/// same PID left; the other tests wait for it.
 fn isolate_config() {
-    let dir = std::env::temp_dir().join("gaki-tui-test-config");
-    // A repeat call in the same process keeps the first dir, which is fine.
-    libgaki::core::config::set_config_dir(dir.clone());
-    // SAFETY: set before any Config::cached() call in this test process.
-    unsafe {
-        std::env::set_var("XDG_CACHE_HOME", &dir);
-    }
+    static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+    DIR.get_or_init(|| {
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
+            "{}-{}",
+            module_path!(),
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create the test config dir");
+        // The TUI's cache follows it (`utils::paths::cache_directory`).
+        libgaki::core::config::set_config_dir(dir.clone());
+        dir
+    });
 }
 
 fn game(id: u32, name: &str, installed: bool, update: bool) -> Game {
@@ -97,18 +106,41 @@ fn browse_widgets_render_without_panicking() {
 
     terminal
         .draw(|f| {
-            f.render_widget(ui::tabs::library_tabs(&browser), Rect::new(0, 0, 60, 3));
+            f.render_widget(
+                gaki_tui::screens::library::widgets::tabs::render(
+                    &gaki_tui::screens::library::widgets::tabs::library(&browser),
+                ),
+                Rect::new(0, 0, 60, 3),
+            );
             #[cfg(feature = "social")]
-            f.render_widget(ui::tabs::friends_tabs(&browser), Rect::new(60, 0, 20, 3));
-            let list = ui::list::list(&browser, 40, 0);
+            f.render_widget(
+                gaki_tui::screens::library::widgets::tabs::render(
+                    &gaki_tui::screens::library::widgets::tabs::friends(&browser),
+                ),
+                Rect::new(60, 0, 20, 3),
+            );
+            let list = gaki_tui::screens::library::widgets::game_list::render(
+                &gaki_tui::screens::library::widgets::game_list::props(&browser),
+                40,
+                0,
+            );
             f.render_stateful_widget(list, Rect::new(0, 3, 40, 18), &mut browser.state);
             let selected = browser.selected();
             f.render_widget(
-                ui::detail::detail(selected.as_ref(), false, 30, 16),
+                gaki_tui::screens::library::widgets::detail::render(
+                    &gaki_tui::screens::library::widgets::detail::props(selected.as_ref(), false),
+                    30,
+                    16,
+                ),
                 Rect::new(40, 3, 40, 18),
             );
             f.render_widget(
-                ui::status::status_bar(&browser, Some("tester")),
+                gaki_tui::screens::library::widgets::status_bar::render(
+                    &gaki_tui::screens::library::widgets::status_bar::props(
+                        &browser,
+                        Some("tester"),
+                    ),
+                ),
                 Rect::new(0, 22, 80, 2),
             );
         })
@@ -156,10 +188,8 @@ fn install_picker_lists_libraries_and_marks_choice() {
     let mut terminal = Terminal::new(backend).unwrap();
     terminal
         .draw(|f| {
-            f.render_widget(
-                ui::install_picker::install_picker(&browser),
-                Rect::new(0, 0, 70, 10),
-            );
+            let vm = gaki_tui::screens::install_picker::view_model::build(&browser);
+            gaki_tui::screens::install_picker::view::draw(f, Rect::new(0, 0, 70, 10), &vm);
         })
         .unwrap();
 
@@ -241,15 +271,29 @@ fn full_browse_frame_renders() {
                 .direction(Direction::Horizontal)
                 .constraints([Constraint::Min(20), Constraint::Length(19)])
                 .split(chunks[0]);
-            f.render_widget(ui::tabs::library_tabs(&browser), tab_areas[0]);
+            f.render_widget(
+                gaki_tui::screens::library::widgets::tabs::render(
+                    &gaki_tui::screens::library::widgets::tabs::library(&browser),
+                ),
+                tab_areas[0],
+            );
             #[cfg(feature = "social")]
-            f.render_widget(ui::tabs::friends_tabs(&browser), tab_areas[1]);
+            f.render_widget(
+                gaki_tui::screens::library::widgets::tabs::render(
+                    &gaki_tui::screens::library::widgets::tabs::friends(&browser),
+                ),
+                tab_areas[1],
+            );
 
             let body = Layout::default()
                 .direction(Direction::Horizontal)
                 .constraints([Constraint::Percentage(40), Constraint::Percentage(60)])
                 .split(chunks[1]);
-            let list = ui::list::list(&browser, body[0].width, 0);
+            let list = gaki_tui::screens::library::widgets::game_list::render(
+                &gaki_tui::screens::library::widgets::game_list::props(&browser),
+                body[0].width,
+                0,
+            );
             f.render_stateful_widget(list, body[0], &mut browser.state);
 
             let selected = browser.selected();
@@ -260,12 +304,24 @@ fn full_browse_frame_renders() {
                 .split(body[1]);
             f.render_widget(theme::panel("Cover".to_string()), right_chunks[0]);
             f.render_widget(
-                ui::detail::detail(selected.as_ref(), false, 38, 11),
+                gaki_tui::screens::library::widgets::detail::render(
+                    &gaki_tui::screens::library::widgets::detail::props(selected.as_ref(), false),
+                    38,
+                    11,
+                ),
                 right_chunks[1],
             );
 
             // Status bar at the OUTER bottom chunk — the regression point.
-            f.render_widget(ui::status::status_bar(&browser, Some("tester")), chunks[2]);
+            f.render_widget(
+                gaki_tui::screens::library::widgets::status_bar::render(
+                    &gaki_tui::screens::library::widgets::status_bar::props(
+                        &browser,
+                        Some("tester"),
+                    ),
+                ),
+                chunks[2],
+            );
         })
         .unwrap();
 
@@ -293,7 +349,8 @@ fn cloud_overlay_shows_directional_hints() {
 
     terminal
         .draw(|f| {
-            ui::cloud::draw(f, Rect::new(0, 0, 80, 12), &browser);
+            let vm = gaki_tui::screens::cloud::view_model::build(&browser);
+            gaki_tui::screens::cloud::view::draw(f, Rect::new(0, 0, 80, 12), &vm);
         })
         .unwrap();
 
@@ -327,7 +384,14 @@ fn cover_and_detail_do_not_overlap() {
                 .split(right);
             f.render_widget(theme::panel("Cover".to_string()), chunks[0]);
             f.render_widget(
-                ui::detail::detail(browser.selected().as_ref(), false, 40, 12),
+                gaki_tui::screens::library::widgets::detail::render(
+                    &gaki_tui::screens::library::widgets::detail::props(
+                        browser.selected().as_ref(),
+                        false,
+                    ),
+                    40,
+                    12,
+                ),
                 chunks[1],
             );
         })
@@ -371,7 +435,10 @@ fn render_proton(browser: &Browser) -> String {
     let backend = TestBackend::new(90, 16);
     let mut terminal = Terminal::new(backend).unwrap();
     terminal
-        .draw(|f| f.render_widget(ui::proton::proton(browser), f.area()))
+        .draw(|f| {
+            let vm = gaki_tui::screens::proton::view_model::build(browser);
+            gaki_tui::screens::proton::view::draw(f, f.area(), &vm)
+        })
         .unwrap();
     let buf = terminal.backend().buffer();
     (0..16)
@@ -532,10 +599,8 @@ fn workshop_browse_pane_renders() {
     let mut terminal = Terminal::new(backend).unwrap();
     terminal
         .draw(|f| {
-            f.render_widget(
-                ui::workshop::workshop(&browser, 22),
-                Rect::new(0, 0, 80, 24),
-            );
+            let vm = gaki_tui::screens::workshop::view_model::build(&browser, 22);
+            gaki_tui::screens::workshop::view::draw(f, Rect::new(0, 0, 80, 24), &vm);
         })
         .unwrap();
 
@@ -622,10 +687,8 @@ fn workshop_comments_pane_renders() {
     let mut terminal = Terminal::new(backend).unwrap();
     terminal
         .draw(|f| {
-            f.render_widget(
-                ui::workshop::workshop(&browser, 22),
-                Rect::new(0, 0, 80, 24),
-            );
+            let vm = gaki_tui::screens::workshop::view_model::build(&browser, 22);
+            gaki_tui::screens::workshop::view::draw(f, Rect::new(0, 0, 80, 24), &vm);
         })
         .unwrap();
 
@@ -669,9 +732,11 @@ fn version_badge_sits_in_bottom_right_corner() {
         let area = Rect::new(0, 0, width, 2);
         terminal
             .draw(|f| {
-                f.render_widget(ui::status::status_bar(&browser, None), area);
-                if let Some(badge) = ui::status::version_badge_area(area, &browser, None) {
-                    f.render_widget(ui::status::version_badge(), badge);
+                use gaki_tui::screens::library::widgets::status_bar;
+                let props = status_bar::props(&browser, None);
+                f.render_widget(status_bar::render(&props), area);
+                if let Some(badge) = status_bar::badge_area(area, &props) {
+                    f.render_widget(status_bar::render_badge(&props), badge);
                 }
             })
             .unwrap();
@@ -723,10 +788,8 @@ fn render_workshop(browser: &Browser, width: u16, height: u16) -> String {
     terminal
         .draw(|f| {
             let rows = height.saturating_sub(2) as usize;
-            f.render_widget(
-                ui::workshop::workshop(browser, rows),
-                Rect::new(0, 0, width, height),
-            );
+            let vm = gaki_tui::screens::workshop::view_model::build(browser, rows);
+            gaki_tui::screens::workshop::view::draw(f, Rect::new(0, 0, width, height), &vm);
         })
         .unwrap();
     let buffer = terminal.backend().buffer();
@@ -867,7 +930,10 @@ fn workshop_comment_prompt_flow() {
 fn render_cloud(browser: &Browser, width: u16, height: u16) -> String {
     let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
     terminal
-        .draw(|f| ui::cloud::draw(f, Rect::new(0, 0, width, height), browser))
+        .draw(|f| {
+            let vm = gaki_tui::screens::cloud::view_model::build(browser);
+            gaki_tui::screens::cloud::view::draw(f, Rect::new(0, 0, width, height), &vm)
+        })
         .unwrap();
     let buffer = terminal.backend().buffer();
     (0..height)

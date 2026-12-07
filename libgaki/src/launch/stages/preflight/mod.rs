@@ -2,21 +2,31 @@ use crate::launch::pipeline::{LaunchError, LaunchErrorKind, PipelineContext, Pip
 use async_trait::async_trait;
 use std::path::{Path, PathBuf};
 
+/// One check before a game starts.
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct PreflightCheck {
+    /// What was checked.
     pub name: String,
+    /// Whether it passed.
     pub status: bool,
+    /// What was found.
     pub details: String,
 }
 
+/// The checks before a game starts.
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct PreflightReport {
+    /// Whether every check passed.
     pub success: bool,
+    /// The checks.
     pub checks: Vec<PreflightCheck>,
+    /// The executable's architecture.
     pub target_architecture: crate::core::models::ExecutableArchitecture,
+    /// The runner.
     pub runner_path: String,
 }
 
+/// The stage that checks the command, executable and prefix before the start.
 pub struct PreflightStage;
 
 /// Build a `LaunchError` whose message carries the standard `[Preflight]` prefix

@@ -31,6 +31,7 @@ pub fn write<T: Serialize>(path: &Path, value: &T) -> Result<()> {
 pub mod json_text {
     use serde::{Deserialize, Deserializer, Serializer};
 
+    /// Write the value as JSON text.
     pub fn serialize<S: Serializer>(
         value: &Option<serde_json::Value>,
         serializer: S,
@@ -41,6 +42,7 @@ pub mod json_text {
         }
     }
 
+    /// Read the value from JSON text.
     pub fn deserialize<'de, D: Deserializer<'de>>(
         deserializer: D,
     ) -> Result<Option<serde_json::Value>, D::Error> {

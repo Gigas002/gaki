@@ -12,19 +12,28 @@
 use gaki_tui::app::browser::{Browser, View};
 use gaki_tui::app::game::Game;
 use gaki_tui::app::steam::{ChatMessage, Friend, FriendLookup, LibraryGame};
-use gaki_tui::ui;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
 
+/// Point the config and caches at a directory of this test process's own, under
+/// `CARGO_TARGET_TMPDIR`: parallel runs of this binary (`scripts/stress.sh`) must not
+/// share files. Made once per process, cleared of anything an earlier process with the
+/// same PID left; the other tests wait for it.
 fn isolate_config() {
-    let dir = std::env::temp_dir().join("gaki-tui-test-config");
-    // A repeat call in the same process keeps the first dir, which is fine.
-    libgaki::core::config::set_config_dir(dir.clone());
-    // SAFETY: set before any Config::cached() call in this test process.
-    unsafe {
-        std::env::set_var("XDG_CACHE_HOME", &dir);
-    }
+    static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+    DIR.get_or_init(|| {
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
+            "{}-{}",
+            module_path!(),
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create the test config dir");
+        // The TUI's cache follows it (`utils::paths::cache_directory`).
+        libgaki::core::config::set_config_dir(dir.clone());
+        dir
+    });
 }
 
 fn friend(id: u64, name: &str, state: u32, game: Option<&str>) -> Friend {
@@ -83,7 +92,10 @@ fn friends_panel_focus_aware_and_highlights() {
     // Unfocused: calmer title, no selection background (marker still present).
     b.view = View::Library;
     let unfocused = render_rows(40, 8, |f| {
-        f.render_widget(ui::friends::friends(&b, 6), Rect::new(0, 0, 40, 8));
+        {
+            let vm = gaki_tui::screens::friends::view_model::build(&b, 6);
+            gaki_tui::screens::friends::view::draw(f, Rect::new(0, 0, 40, 8), &vm)
+        };
     });
     let joined = unfocused.join("\n");
     assert!(joined.contains("Friends (3)"), "shows friend count");
@@ -98,7 +110,10 @@ fn friends_panel_focus_aware_and_highlights() {
     // Focused: louder title advertising chat + new-window shortcuts.
     b.view = View::Friends;
     let focused = render_rows(40, 8, |f| {
-        f.render_widget(ui::friends::friends(&b, 6), Rect::new(0, 0, 40, 8));
+        {
+            let vm = gaki_tui::screens::friends::view_model::build(&b, 6);
+            gaki_tui::screens::friends::view::draw(f, Rect::new(0, 0, 40, 8), &vm)
+        };
     });
     let joined = focused.join("\n");
     assert!(joined.contains("chat"), "focused title advertises chat");
@@ -126,7 +141,10 @@ fn friends_whole_list_scrolls_to_keep_highlight_visible() {
     // scroll so Friend7 is visible and the early ones are scrolled off.
     b.friends_index = 7;
     let rows = render_rows(30, 5, |f| {
-        f.render_widget(ui::friends::friends(&b, 3), Rect::new(0, 0, 30, 5));
+        {
+            let vm = gaki_tui::screens::friends::view_model::build(&b, 3);
+            gaki_tui::screens::friends::view::draw(f, Rect::new(0, 0, 30, 5), &vm)
+        };
     });
     let joined = rows.join("\n");
     assert!(joined.contains("Friend7"), "highlighted friend is visible");
@@ -148,7 +166,8 @@ fn chat_bottom_anchored_with_per_side_alignment() {
     let w = 50u16;
     let h = 14u16;
     let rows = render_rows(w, h, |f| {
-        f.render_widget(ui::chat::chat(&b, w, h), Rect::new(0, 0, w, h));
+        let vm = gaki_tui::screens::chat::view_model::build(&b);
+        gaki_tui::screens::chat::view::draw(f, Rect::new(0, 0, w, h), &vm);
     });
     print_shot("Chat", &rows);
 
@@ -235,16 +254,18 @@ fn right_pane_splits_detail_over_friends() {
             .split(right);
         let selected = b.selected();
         f.render_widget(
-            ui::detail::detail(
-                selected.as_ref(),
-                false,
+            gaki_tui::screens::library::widgets::detail::render(
+                &gaki_tui::screens::library::widgets::detail::props(selected.as_ref(), false),
                 40,
                 split[0].height.saturating_sub(2),
             ),
             split[0],
         );
         let fr_rows = split[1].height.saturating_sub(2) as usize;
-        f.render_widget(ui::friends::friends(&b, fr_rows), split[1]);
+        {
+            let vm = gaki_tui::screens::friends::view_model::build(&b, fr_rows);
+            gaki_tui::screens::friends::view::draw(f, split[1], &vm)
+        };
     });
     print_shot("Right pane (detail over friends)", &rows);
 
@@ -272,10 +293,10 @@ fn friend_add_overlay_shows_input_and_resolved_preview() {
     b.show_friend_add = true;
     b.friend_add_query = "gabelogannewell".to_string();
     let rows = render_rows(70, 10, |f| {
-        f.render_widget(
-            ui::friend_add::friend_add_overlay(&b),
-            Rect::new(0, 0, 70, 10),
-        );
+        {
+            let vm = gaki_tui::screens::friend_add::view_model::build(&b);
+            gaki_tui::screens::friend_add::view::draw(f, Rect::new(0, 0, 70, 10), &vm)
+        };
     });
     let joined = rows.join("\n");
     assert!(joined.contains("Add friend"), "overlay titled");
@@ -304,10 +325,10 @@ fn friend_add_overlay_shows_input_and_resolved_preview() {
         *status = "Found Rabscuttle".to_string();
     }
     let rows = render_rows(70, 12, |f| {
-        f.render_widget(
-            ui::friend_add::friend_add_overlay(&b),
-            Rect::new(0, 0, 70, 12),
-        );
+        {
+            let vm = gaki_tui::screens::friend_add::view_model::build(&b);
+            gaki_tui::screens::friend_add::view::draw(f, Rect::new(0, 0, 70, 12), &vm)
+        };
     });
     let joined = rows.join("\n");
     assert!(joined.contains("Resolved:"), "resolved preview present");
@@ -336,7 +357,8 @@ fn chat_overflow_keeps_newest() {
     let w = 40u16;
     let h = 10u16; // small: forces overflow
     let rows = render_rows(w, h, |f| {
-        f.render_widget(ui::chat::chat(&b, w, h), Rect::new(0, 0, w, h));
+        let vm = gaki_tui::screens::chat::view_model::build(&b);
+        gaki_tui::screens::chat::view::draw(f, Rect::new(0, 0, w, h), &vm);
     });
     let joined = rows.join("\n");
     assert!(joined.contains("msg19"), "newest message kept");
@@ -346,7 +368,7 @@ fn chat_overflow_keeps_newest() {
 
 #[test]
 fn the_profile_overlay_shows_the_user_fields() {
-    use gaki_tui::app::browser::user_profile::ProfileView;
+    use gaki_tui::screens::user_profile::ProfileView;
     use libgaki::steam_client::UserProfile;
     let view = ProfileView::with_profile(UserProfile {
         steam_id: 76561197960287930,
@@ -363,7 +385,10 @@ fn the_profile_overlay_shows_the_user_fields() {
     });
     let mut terminal = ratatui::Terminal::new(ratatui::backend::TestBackend::new(100, 24)).unwrap();
     terminal
-        .draw(|frame| gaki_tui::ui::user_profile::draw(frame, frame.area(), &view))
+        .draw(|frame| {
+            let vm = gaki_tui::screens::user_profile::view_model::build(&view);
+            gaki_tui::screens::user_profile::view::draw(frame, frame.area(), &vm)
+        })
         .unwrap();
     let buffer = terminal.backend().buffer();
     let screen: String = (0..24)
@@ -394,7 +419,14 @@ fn the_friends_tab_hints_its_own_keys() {
     let footer = |browser: &Browser| -> String {
         let mut terminal = Terminal::new(TestBackend::new(140, 2)).unwrap();
         terminal
-            .draw(|f| f.render_widget(ui::status::status_bar(browser, None), f.area()))
+            .draw(|f| {
+                f.render_widget(
+                    gaki_tui::screens::library::widgets::status_bar::render(
+                        &gaki_tui::screens::library::widgets::status_bar::props(browser, None),
+                    ),
+                    f.area(),
+                )
+            })
             .unwrap();
         let buf = terminal.backend().buffer();
         (0..140).map(|x| buf[(x, 1)].symbol()).collect()

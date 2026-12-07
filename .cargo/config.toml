@@ -1,0 +1,7 @@
+[env]
+# aws-lc-sys 0.47 auto-detects a cohabiting system AWS-LC (e.g. /usr/lib/aws-lc)
+# and links `-lcrypto` after libdbus-sys's `-L/usr/lib`, so the linker resolves
+# OpenSSL's /usr/lib/libcrypto.so instead of AWS-LC and fails with undefined
+# symbols. Build the bundled static copy by default; callers can still override
+# this by setting AWS_LC_SYS_USE_SYSTEM=1 in their environment.
+AWS_LC_SYS_USE_SYSTEM = "0"

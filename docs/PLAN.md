@@ -2448,6 +2448,135 @@ user whether to do this phase and how.
 
 ---
 
+### Phase 10 — the layered architecture (2026-12-06)
+
+Brings gaki onto [ARCHITECTURE.md](ARCHITECTURE.md) (§0, "Migration pending") without
+changing anything a user sees: the same commands, flags, output, screens, keys, files and
+exit codes. Asked (the user, 2026-12-05, QA selector): the full migration; `libgaki::ops`
+moves into a new `gaki-app` crate; dependencies to their latest versions, majors included;
+dependabot grouped. Done when §0 lists no pending item and `scripts/gates.sh`, with the
+`crates` gate, passes.
+
+Chosen (details in [DECISIONS.md](DECISIONS.md)):
+
+- `gaki-app` takes `libgaki::ops` whole, module for module (`gaki_app::install`, …), with
+  libgaki's feature names forwarding to libgaki's. What `ops` reaches inside libgaki
+  becomes public there; nothing else changes in libgaki.
+- Logging: libgaki keeps the relay (a launched game's output and the daemon's forwarded
+  requests go through it) and its writers become public; the subscriber set-up
+  (`init_cli_logging`, `init_daemon_logging`, the `--log` filter) moves to
+  `gaki-cli/src/logger/`, so `tracing-subscriber` joins gaki-cli's row in CRATES.md.
+- `gaki-cli` reaches the chat events through `gaki-app`'s social module instead of
+  `gaki-steam-vent`; `gaki-tui`'s HTTP fetches (artwork, the ProtonDB summary: `reqwest`,
+  `serde_json`) move to libgaki's `web`, which owns the other web calls.
+- `gaki-tui-ui` holds the look: `tokens/` (the theme), atoms and molecules from plain
+  values (a panel, a paragraph in a panel, the one-line prompt, list rows, the help
+  table). The screens become `screens/<name>/` with their state and keys (`mod.rs`), a
+  `view_model/` and a `view/`; shared domain pieces become `widgets/`. The loop reads keys
+  and the time through ports (`Events`, `Clock`).
+
+| Risk | Check | Decides |
+| ---- | ----- | ------- |
+| Moving `ops` or the logging changes what a command prints or does | A scratch golden: every `--help`, and the commands that run offline against a temp home in a network namespace (stdout, stderr, exit code, files left behind), before and after | Nothing ships until they're identical |
+| Splitting the screens changes what they draw | A scratch golden rendering every screen and overlay from fixed state at several sizes, cells and styles, before and after; the TUI's own view tests | Same |
+| The real app can't be driven without a Steam account | The goldens cover what runs offline; the binaries are run to their sign-in prompts | What isn't covered is said in the report |
+
+- [x] **10.1** Dependencies updated, dependabot grouped (5a72d2f).
+- [x] **10.2** The crate rules: the logging set-up to gaki-cli, the chat events and the
+      ProtonDB fetch off the restricted crates. Done when `check_crates.py` reports only
+      the two missing crates.
+      _Done:_ `gaki-cli/src/logger/` (the set-up, gated on `authentication` like the
+      daemon); libgaki's relay writers are public `io::Write` types;
+      `libgaki::web::{fetch, protondb}` with 4 tests; `social::{ChatClient, ChatEvent}`
+      re-exported. The CLI golden (every `--help`, 71 offline commands, at full and
+      default features) is identical.
+- [x] **10.3** `gaki-app` from `libgaki::ops`; the frontends call it.
+      _Done:_ `libgaki/src/ops/` became `gaki-app/src/` (its `mod.rs` the crate's
+      `lib.rs`); the HTTP `info` did itself (the artwork download, saving new files, the
+      HEAD probes) moved to `libgaki::web::fetch`, so gaki-app names no restricted crate;
+      the chat types come through `libgaki::steam_client`. `SteamClient::play_game` is
+      public (gaki-app's `launch::play` calls it). The `PasswordLogin` redaction check
+      moved with it. CLI golden identical at full and default features.
+- [x] **10.5** `gaki-tui-ui`: tokens, atoms, molecules; gaki-tui draws with them.
+      _Done:_ the palette, styles, widget looks, `Theme` and the theme file's shape in
+      `tokens` (with `Theme::from_file`); panels, the selection marker, an empty list's
+      row and the centred area in `atoms`; the paragraph in a panel and the one-line
+      prompt in `molecules`; 14 tests of its own. gaki-tui reads the file
+      (`settings::theme`) and keeps the theme in effect with a style accessor each. A
+      scratch golden (61 screens and overlays at 3 sizes, every cell's symbol and style,
+      through `ui::draw`) is identical at all three feature levels.
+- [x] **10.6** The loop over `Events` and `Clock`; no screen reads the clock.
+      _Done:_ `app::clock` (`Clock`, `SystemClock`, `ManualClock`); `utils::event::
+      EventSource`, which `Events` implements; `library::run_with` and `chat::run_with`
+      take both. The library keeps the clock and hands it to the `Browser`
+      (`set_clock`); the marquee, the art's idle wait and the installs overlay's
+      once-a-second refresh read it. New tests at the edges: the marquee's step at 749
+      and 750 ms, the art at 199 and 200 ms, the refresh at 999 ms and 1 s. TUI golden
+      identical at all three levels; in a pty (offline, fake home) the binary's output
+      is byte for byte the previous commit's (sign-in screen, arrows, Ctrl+C, exit 0).
+- [x] **10.7** The screens: state, view model, view; the shared widgets.
+      _Progress:_ `gaki-tui-ui`'s atoms and molecules in a folder each, `tokens::Tone`
+      (a style named as a value, for view models), `atoms::text::Seg`, `atoms::cover`,
+      `molecules::text_panel::Props`, `molecules::pick_list`, `molecules::confirm`,
+      `molecules::prompt::Props`. `gaki-tui/src/screens/`: achievements, inventory,
+      market, launch options, running, account, wallet, DLC, branches, the yes/no
+      prompts (`confirm`) and the move, relink and import prompts (`relocate`, whose
+      state stays with the disk job in `app::browser::relocate`), "Play as…", Proton
+      runtimes, the install location picker (its state stays in
+      `app::browser::install`) and the Actions menu (its keys take the whole
+      `Library`), collections, versions, game settings, the Friends panel, the
+      add-friend prompt, the user profile, the market search, Steam Cloud and the
+      Store (its view returns the body's width, which the state keeps to clamp the
+      scroll, instead of writing it) and the Steam Store (on the new `list_panel`
+      molecule), the depots with their file view, and the installs (a list item may
+      span lines) and the Game info (the view hangs long fields under their value at
+      its width), the Workshop with its browse and comments panes, and the help (its
+      entries in the view model, the columns fitted in the view) and the Settings (its
+      lists windowed and the profile editor wrapped in the view) split into state and
+      keys; `app::keys::overlays` now only routes keys to the screens; the chat
+      (wrapping, alignment and bottom-anchoring in the view, shared with the
+      stand-alone window), and the screens before the library (`screens/login`: their
+      keys, their boxes' wording in the view model, the splash and the QR code sized
+      in the view; ui::login's inline tests moved to the view's `tests.rs`); the
+      library's tab boxes and status bar as widgets (`screens/library/widgets/`, Props
+      and a render each), then the detail pane (its word wrap moved to the design
+      system's `text` atom), the game list (a game's badge moved from the state, now
+      with a tone instead of a style) and the artwork, and the library itself
+      (`screens/library`: its keys from `app::keys`, a view model of the widgets'
+      props, the view's layout, and the overlay composer from `ui::overlays`), each
+      split into `view_model::build` and `view::draw`, each with its sketch and both
+      layers' tests. `ui/` keeps the frame and the theme. TUI golden identical at all
+      three levels.
+- [x] **10.4** (after 10.7: `missing_docs` needs every item documented, and the screens
+      rewrite gaki-tui's) Workspace lints (`missing_docs`, `unsafe_code` denied but at the
+      process and environment calls that need it); the public items documented; the two
+      inline test modules as sibling `tests.rs`; crate READMEs.
+      _Done._ Every crate inherits the workspace lints; `unsafe_code` is allowed only at
+      libgaki's environment and `pre_exec` calls and the TUI tests' `set_var`s. The public
+      items found at the three feature levels are documented (libgaki 903, gaki-tui
+      621, gaki-app 173, and the protocol crates, the CLI and the design system), from
+      what the code does: where it differs from a name, the doc says so, and those
+      places are left for the audit. Steam's `EResult` and the CLI's `LogLevel` keep
+      undocumented variants under a reasoned `allow` (the latter because clap prints the
+      docs in `--help`). gaki-cli's `output::style` became a folder with its tests beside
+      it; the other inline module had moved in 10.7. READMEs for `gaki-steam-cdn` (its
+      origin and changes, from the README commit 5d1de89 removed), `libgaki`,
+      `gaki-app`, `gaki-cli`, `gaki-tui` and `gaki-tui-ui`. TUI golden identical at all
+      three levels.
+- [x] **10.8** The template's scripts and the `crates` gate in CI; AGENTS.md's commands;
+      §0's Migration pending emptied; `scripts/stress.sh 20`.
+      _Done._ `scripts/` from the template (`gates.sh`, `check_crates.py`, `stress.sh`,
+      `coverage.sh`, `measure.py`); the crates job in `lint.yml`; release binaries
+      stripped; AGENTS.md lists the scripts; §0 lists the crates and nothing pending
+      (its "Status" column went with it), and CRATES.md no longer points there. The
+      last §0 item, fakes at ports, needed the tests that slept or measured time to
+      wait on events instead (5594a81). `scripts/stress.sh 20` found a real flake: three
+      TUI test binaries shared one fixed config directory, so parallel runs collided (10
+      failures in 20 runs of `actions_view`); each test process now has its own
+      (e62f1ec), and the rerun of all 44 binaries 20 times had none.
+
+---
+
 ## Q&A carried over from `docs/aurelia-questions.md`
 
 | Q                                   | Resolution                                                                 |

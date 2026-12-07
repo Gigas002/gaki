@@ -222,20 +222,29 @@ enum LoginState {
 
 pub use crate::core::models::{LaunchInfo, LaunchTarget};
 
+/// A launch entry's command, as an app's info lists it.
 #[cfg(feature = "library")]
 #[derive(Debug, Clone)]
 pub struct RawLaunchOption {
+    /// The executable, relative to the install directory.
     pub executable: String,
+    /// Its arguments.
     pub arguments: String,
 }
 
+/// An app's info from PICS: its name, DLC, depots and launch entries.
 #[cfg(feature = "library")]
 #[derive(Debug, Clone)]
 pub struct ExtendedAppInfo {
+    /// The app's name.
     pub name: Option<String>,
+    /// Its DLC's app IDs.
     pub dlcs: Vec<u32>,
+    /// Its depots, by ID and name.
     pub depots: Vec<(u32, String)>,
+    /// Its launch entries.
     pub launch_options: Vec<RawLaunchOption>,
+    /// The branch installed.
     pub active_branch: String,
     /// `common/metacritic_score`.
     pub metacritic_score: Option<i64>,
@@ -261,21 +270,37 @@ pub struct ExtendedAppInfo {
 #[cfg(feature = "library")]
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StoreAppInfo {
+    /// The app ID.
     pub app_id: u32,
+    /// Its name.
     pub name: String,
+    /// Its type (`game`, `dlc`, ...).
     pub app_type: String,
+    /// Whether it is free.
     pub is_free: bool,
+    /// Whether it is in early access.
     pub is_early_access: bool,
+    /// The store's short description.
     pub short_description: String,
+    /// The store's full description.
     pub full_description: String,
+    /// Its developers.
     pub developers: Vec<String>,
+    /// Its publishers.
     pub publishers: Vec<String>,
+    /// Its franchises.
     pub franchises: Vec<String>,
+    /// Its release date, as the store writes it.
     pub release_date: Option<String>,
+    /// It isn't released yet.
     pub coming_soon: bool,
+    /// The price, formatted.
     pub price: Option<String>,
+    /// The discount in percent.
     pub discount_pct: i32,
+    /// The platforms it runs on.
     pub platforms: Vec<String>,
+    /// The reviews' summary, like `Very Positive`.
     pub review_summary: Option<String>,
     /// Artwork URLs (header/cover/hero/background/logo).
     pub assets: StoreAppAssets,
@@ -321,8 +346,11 @@ pub struct StoreAppInfo {
 #[cfg(feature = "library")]
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StoreTag {
+    /// The tag's ID.
     pub id: u32,
+    /// Its name, when known.
     pub name: Option<String>,
+    /// How strongly it applies to the app.
     pub weight: u32,
 }
 
@@ -330,9 +358,13 @@ pub struct StoreTag {
 #[cfg(feature = "library")]
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StoreRating {
+    /// The rating system (`PEGI`, `ESRB`, ...).
     pub system: String,
+    /// The rating.
     pub rating: String,
+    /// What the rating is for.
     pub descriptors: Vec<String>,
+    /// The age the store asks for.
     pub required_age: i32,
 }
 
@@ -340,7 +372,9 @@ pub struct StoreRating {
 #[cfg(feature = "library")]
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StoreLink {
+    /// What it links to (`youtube`, `discord`, ...).
     pub kind: String,
+    /// The URL.
     pub url: String,
 }
 
@@ -348,9 +382,13 @@ pub struct StoreLink {
 #[cfg(feature = "library")]
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StoreTrailer {
+    /// The trailer's name.
     pub name: String,
+    /// Its movie ID.
     pub movie_id: Option<u64>,
+    /// Its stream or microtrailer URL.
     pub url: Option<String>,
+    /// Its thumbnail.
     pub thumbnail: Option<String>,
 }
 
@@ -360,15 +398,23 @@ pub struct StoreTrailer {
 pub struct StorePurchaseOption {
     /// `package` or `bundle`.
     pub kind: String,
+    /// The package's or bundle's ID.
     pub id: u32,
+    /// Its name.
     pub name: String,
+    /// Its price, formatted.
     pub price: Option<String>,
+    /// Its price in cents.
     pub price_cents: Option<i64>,
+    /// Its price before the discount, formatted.
     pub original_price: Option<String>,
+    /// The discount in percent.
     pub discount_pct: i32,
     /// Extra saving from bundling, if a bundle.
     pub bundle_discount_pct: i32,
+    /// The games it includes.
     pub included_games: u32,
+    /// When the discount ends (Unix seconds).
     pub discount_end: Option<u64>,
 }
 
@@ -422,14 +468,21 @@ pub struct StoreAppAssets {
     pub logo: Option<String>,
 }
 
+/// A depot of an app, from its PICS info.
 #[cfg(feature = "library")]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DepotInfo {
+    /// The depot's ID.
     pub id: u64,
+    /// Its name.
     pub name: String,
+    /// Its size on the public branch.
     pub size: u64,
+    /// Always 0: PICS doesn't give the file count.
     pub file_count: u64,
+    /// Its OS and language, like `os: windows, lang: english`.
     pub config: String,
+    /// Always `None`: ownership isn't looked up here.
     pub is_owned: Option<bool>,
 }
 
@@ -440,10 +493,15 @@ pub struct DepotInfo {
 #[cfg(feature = "library")]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DepotManifestInfo {
+    /// The depot.
     pub depot_id: u32,
+    /// Its name, when known.
     pub depot_name: Option<String>,
+    /// The branch.
     pub branch: String,
+    /// The manifest current on that branch.
     pub manifest_id: u64,
+    /// The depot's size.
     pub size: u64,
 }
 
@@ -453,8 +511,11 @@ pub struct DepotManifestInfo {
 #[cfg(feature = "library")]
 #[derive(Debug, Clone, Default)]
 pub struct InstallSizeEstimate {
+    /// The bytes to download.
     pub download_size: u64,
+    /// The bytes on disk once installed.
     pub disk_size: u64,
+    /// The depots counted.
     pub depot_count: u64,
 }
 
@@ -492,9 +553,13 @@ pub struct GameAchievement {
 pub struct LaunchOptionInfo {
     /// The launch entry's key (`"0"`, `"1"`, …); `"0"` is the default.
     pub id: String,
+    /// Its description in Steam's launch menu.
     pub description: String,
+    /// The executable, relative to the install directory.
     pub executable: String,
+    /// Its arguments.
     pub arguments: String,
+    /// The working directory, relative to the install directory.
     pub working_dir: String,
     /// Target OS (`windows`/`linux`/`macos`), or empty for any.
     pub oslist: String,
@@ -504,24 +569,37 @@ pub struct LaunchOptionInfo {
     pub launch_type: String,
 }
 
+/// What Steam Guard asks for to finish a sign-in.
 #[derive(Debug, Clone)]
 pub struct ConfirmationPrompt {
+    /// What it asks for.
     pub requirement: SteamGuardReq,
+    /// Steam's details, like the email address's domain.
     pub details: String,
 }
 
+/// The signed-in account's details.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct AccountData {
+    /// The Steam ID.
     pub steam_id: u64,
+    /// The account name.
     pub account_name: String,
-    /// Public persona
+    /// The public (persona) name.
     pub persona_name: Option<String>,
-    pub country: String,      // GeoIP Country
-    pub authed_machines: u32, // Steam Guard count
-    pub flags: u32,           // Account Flags
+    /// The country Steam places the account in (from its IP).
+    pub country: String,
+    /// How many machines Steam Guard has authorised.
+    pub authed_machines: u32,
+    /// Steam's account flags.
+    pub flags: u32,
+    /// The email address.
     pub email: String,
+    /// Whether the email address is confirmed.
     pub email_validated: bool,
-    pub vac_bans: u32, // Num VAC bans
+    /// How many VAC bans the account has.
+    pub vac_bans: u32,
+    /// The games it is VAC-banned in.
     pub vac_banned_apps: Vec<u32>,
 }
 
@@ -538,12 +616,16 @@ pub enum EncryptedTicketOutcome {
 #[cfg(feature = "library")]
 #[derive(Debug, Clone)]
 pub struct SharedApp {
+    /// The app ID.
     pub app_id: u32,
+    /// Its name.
     pub name: String,
     /// SteamID64 of the family member who owns (lends) this app, if reported.
     pub owner_steamid: Option<u64>,
 }
 
+/// The connection to Steam: signing in, the library, installs, the store, and the
+/// rest of what gaki asks Steam for.
 #[derive(Clone)]
 pub struct SteamClient {
     connection: Option<Connection>,
@@ -617,6 +699,9 @@ mod profile;
 pub use chat::{ChatMessage, SentMessage};
 #[cfg(feature = "social")]
 pub use friends::{AddedFriend, Friend, Roster};
+/// The chat connection and its events, so callers need not name the protocol crate.
+#[cfg(feature = "social")]
+pub use gaki_steam_vent::chat::{ChatClient, ChatEvent};
 #[cfg(feature = "social")]
 pub use profile::UserProfile;
 
@@ -705,6 +790,8 @@ fn process_tree_pids(root: i32) -> Vec<i32> {
     tree
 }
 
+/// `name` as a directory name: characters Windows forbids become `_`, and a name that
+/// would escape its parent (empty, `.`, `..`) becomes `_`.
 pub fn sanitize_install_dir(name: &str) -> String {
     let sanitized: String = name
         .chars()
@@ -1374,6 +1461,8 @@ pub(crate) fn platform_depot_rows<'a, 'text>(
     rows
 }
 
+/// Whether a depot listed for `oslist` belongs in an install for `target`: one for
+/// another OS is left out, one for any OS kept.
 pub fn should_keep_depot(oslist: Option<&str>, target: DepotPlatform) -> bool {
     match target {
         DepotPlatform::Windows => match oslist {
@@ -1526,6 +1615,7 @@ fn pics_buffer_is_text(buffer: &[u8]) -> bool {
         .unwrap_or(false)
 }
 
+/// The VDF in a PICS product-info buffer, text or binary.
 pub fn find_vdf_in_pics(buffer: &[u8]) -> Result<steam_vdf_parser::Vdf<'static>> {
     let is_text = pics_buffer_is_text(buffer);
 
@@ -1909,6 +1999,7 @@ pub(crate) fn dlc_ids_from_section(section: &steam_vdf_parser::Value) -> Vec<u32
     dlcs
 }
 
+/// The public branch's manifest of each depot in a PICS product-info buffer, by depot ID.
 pub fn parse_pics_product_info(buffer: &[u8]) -> Result<HashMap<u64, u64>> {
     let is_text = pics_buffer_is_text(buffer);
 

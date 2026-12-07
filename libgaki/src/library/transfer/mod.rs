@@ -18,6 +18,7 @@ const HEADER: &str = "# gaki library: `gaki-cli library import <file>` installs 
 /// A library file.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LibraryFile {
+    /// The games.
     #[serde(default, rename = "game")]
     pub games: Vec<LibraryEntry>,
 }
@@ -25,6 +26,7 @@ pub struct LibraryFile {
 /// One game.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LibraryEntry {
+    /// The app ID.
     pub app_id: u32,
     /// For people reading the file; import doesn't need it.
     #[serde(default, skip_serializing_if = "String::is_empty")]

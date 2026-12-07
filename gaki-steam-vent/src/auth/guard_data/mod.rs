@@ -9,6 +9,7 @@ use thiserror::Error;
 
 /// Trait for storing steam guard machine tokens
 pub trait GuardDataStore {
+    /// The error storing or reading a token gives.
     type Err: Error;
 
     /// Store a machine token for an account
@@ -50,19 +51,36 @@ impl<Store: GuardDataStore> GuardDataStore for &mut Store {
 pub enum FileStoreError {
     /// Error while reading the json file
     #[error("error while reading tokens from {}: {:#}", path.display(), err)]
-    Read { err: std::io::Error, path: PathBuf },
+    Read {
+        /// The error.
+        err: std::io::Error,
+        /// The file that couldn't be read.
+        path: PathBuf,
+    },
     /// Error while writing the json file
     #[error("error while writing tokens to {}: {:#}", path.display(), err)]
-    Write { err: std::io::Error, path: PathBuf },
+    Write {
+        /// The error.
+        err: std::io::Error,
+        /// The file that couldn't be written.
+        path: PathBuf,
+    },
     /// Error when encoding or decoding the tokens
     #[error("error while parsing tokens from {}: {:#}", path.display(), err)]
     Json {
+        /// The error.
         err: serde_json::error::Error,
+        /// The file.
         path: PathBuf,
     },
     /// Error while creating the parent directory of the file
-    #[error("error while directory {} for tokens: {:#}", path.display(), err)]
-    DirCreation { err: std::io::Error, path: PathBuf },
+    #[error("error while creating directory {} for tokens: {:#}", path.display(), err)]
+    DirCreation {
+        /// The error.
+        err: std::io::Error,
+        /// The directory that couldn't be created.
+        path: PathBuf,
+    },
 }
 
 /// Store the steam guard data in a json file

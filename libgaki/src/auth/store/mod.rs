@@ -12,6 +12,7 @@ pub const SERVICE: &str = "gaki";
 pub trait SecretStore: Send + Sync {
     /// The secret for `key`; `None` when there is none.
     fn get(&self, key: &str) -> Result<Option<String>>;
+    /// Store `secret` under `key`, replacing any there.
     fn set(&self, key: &str, secret: &str) -> Result<()>;
     /// Remove `key`; no error when it was not there.
     fn delete(&self, key: &str) -> Result<()>;

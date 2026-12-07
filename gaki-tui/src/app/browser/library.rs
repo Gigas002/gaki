@@ -1,21 +1,23 @@
 //! The library list: tab filters, the fuzzy query, sorting, the selection,
-//! and the per-game badges and tab counts.
+//! and the tab counts.
 
 use fuzzy_matcher::FuzzyMatcher;
 use fuzzy_matcher::skim::SkimMatcherV2;
-use ratatui::style::Style;
 
 use super::Browser;
 use crate::app::game::Game;
 use crate::config::Config;
-use crate::ui::theme;
 
 /// The quick-filter tabs along the top of the library.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Filter {
+    /// Every game.
     All,
+    /// The installed games.
     Installed,
+    /// The games with an update.
     Updates,
+    /// The favourites.
     Favourites,
 }
 
@@ -28,6 +30,7 @@ impl Filter {
         Filter::Favourites,
     ];
 
+    /// The tab's title.
     pub fn label(self) -> &'static str {
         match self {
             Filter::All => "All",
@@ -37,6 +40,7 @@ impl Filter {
         }
     }
 
+    /// The tab's place in [`Filter::TABS`].
     pub fn index(self) -> usize {
         Filter::TABS.iter().position(|f| *f == self).unwrap_or(0)
     }
@@ -49,7 +53,9 @@ impl Filter {
 /// occupy slots `0..TABS.len()` and Friends occupies the slot after them.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum View {
+    /// The game list, under a filter.
     Library,
+    /// Friends & Chat.
     #[cfg(feature = "social")]
     Friends,
 }
@@ -57,7 +63,9 @@ pub enum View {
 /// Sort order for the visible list.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Sort {
+    /// By name.
     Name,
+    /// Installed first.
     Installed,
     /// Most total playtime first.
     Playtime,
@@ -66,6 +74,7 @@ pub enum Sort {
 }
 
 impl Sort {
+    /// The order's name, as the status bar shows it.
     pub fn label(self) -> &'static str {
         match self {
             Sort::Name => "name",
@@ -75,6 +84,7 @@ impl Sort {
         }
     }
 
+    /// The next order, wrapping around.
     pub fn next(self) -> Sort {
         match self {
             Sort::Name => Sort::Installed,
@@ -88,82 +98,18 @@ impl Sort {
 /// Live tallies shown in the status bar (computed over the browsable universe,
 /// i.e. after hidden/allowed-type filtering but independent of the active tab).
 pub struct Counts {
+    /// Games in all.
     pub total: usize,
+    /// Games the tab and query show.
     pub visible: usize,
+    /// Installed games.
     pub installed: usize,
+    /// Games with an update.
     pub updates: usize,
+    /// Games downloading.
     pub downloading: usize,
     /// A background update check is running.
     pub checking_updates: bool,
-}
-
-/// What a game's status badge should look like.
-pub struct Badge {
-    pub glyph: &'static str,
-    pub style: Style,
-    /// Short trailing note (e.g. a download percentage or "update").
-    pub note: Option<String>,
-}
-
-/// Classify a game into a status badge (glyph + colour + optional note).
-pub fn badge(game: &Game) -> Badge {
-    let status = game.get_status();
-    let state = status.as_ref().map(|s| s.state.as_str()).unwrap_or("");
-
-    if state.starts_with("paused") {
-        // A paused download: freeze the last-seen percent next to a pause glyph.
-        let note = state
-            .split_whitespace()
-            .find(|t| t.ends_with('%'))
-            .map(|p| p.to_string());
-        Badge {
-            glyph: "⏸",
-            style: theme::warning(),
-            note,
-        }
-    } else if state.contains("downloading")
-        || state.contains("processing")
-        || state.contains("verifying")
-    {
-        // Pull a percentage out of e.g. "downloading 42.0%" if present.
-        let note = state
-            .split_whitespace()
-            .find(|t| t.ends_with('%'))
-            .map(|p| p.to_string());
-        Badge {
-            glyph: "⬇",
-            style: theme::link(),
-            note,
-        }
-    } else if state.contains("Failed") {
-        Badge {
-            glyph: "✖",
-            style: theme::item_failed(),
-            note: Some("failed".to_string()),
-        }
-    } else if state.contains("update") || game.update_available {
-        Badge {
-            glyph: "▲",
-            style: theme::warning(),
-            note: Some("update".to_string()),
-        }
-    } else if game.installed
-        || state == "installed"
-        || state.contains("Installed")
-        || state.contains("ran")
-    {
-        Badge {
-            glyph: "●",
-            style: theme::good(),
-            note: None,
-        }
-    } else {
-        Badge {
-            glyph: "○",
-            style: theme::dim(),
-            note: None,
-        }
-    }
 }
 
 impl Browser {
@@ -179,6 +125,7 @@ impl Browser {
         self.clamp_selection();
     }
 
+    /// Whether the library has no games.
     pub fn is_empty(&self) -> bool {
         self.items.is_empty()
     }
@@ -301,6 +248,7 @@ impl Browser {
         }
     }
 
+    /// The highlighted game.
     pub fn selected(&self) -> Option<Game> {
         let visible = self.visible();
         self.state
@@ -309,10 +257,12 @@ impl Browser {
             .map(|g| (*g).clone())
     }
 
+    /// The highlight's row.
     pub fn selected_index(&self) -> Option<usize> {
         self.state.selected()
     }
 
+    /// How many games the list shows.
     pub fn visible_len(&self) -> usize {
         self.visible().len()
     }
@@ -369,6 +319,7 @@ impl Browser {
         }
     }
 
+    /// Highlight the next game, wrapping around.
     pub fn next(&mut self) {
         let len = self.visible_len();
         if len == 0 {
@@ -383,6 +334,7 @@ impl Browser {
         self.state.select(Some(i));
     }
 
+    /// Highlight the previous game, wrapping around.
     pub fn previous(&mut self) {
         let len = self.visible_len();
         if len == 0 {
@@ -396,6 +348,7 @@ impl Browser {
         self.state.select(Some(i));
     }
 
+    /// Move the highlight down `page` rows, stopping at the last.
     pub fn page_down(&mut self, page: usize) {
         let len = self.visible_len();
         if len == 0 {
@@ -405,6 +358,7 @@ impl Browser {
         self.state.select(Some((i + page).min(len - 1)));
     }
 
+    /// Move the highlight up `page` rows, stopping at the first.
     pub fn page_up(&mut self, page: usize) {
         let len = self.visible_len();
         if len == 0 {
@@ -414,12 +368,14 @@ impl Browser {
         self.state.select(Some(i.saturating_sub(page)));
     }
 
+    /// Highlight the first game.
     pub fn home(&mut self) {
         if self.visible_len() > 0 {
             self.state.select(Some(0));
         }
     }
 
+    /// Highlight the last game.
     pub fn end(&mut self) {
         let len = self.visible_len();
         if len > 0 {
@@ -442,6 +398,7 @@ impl Browser {
 
     // --- Filter / sort / query mutations (all re-clamp the selection) ---
 
+    /// Show the games `filter` passes, in the library view.
     pub fn set_filter(&mut self, filter: Filter) {
         // Selecting a library filter always returns to the Library view (so the
         // "All → Friends" transition reverses cleanly when a filter is picked).
@@ -483,21 +440,25 @@ impl Browser {
         self.set_filter(Filter::TABS[next]);
     }
 
+    /// Sort by the next order.
     pub fn cycle_sort(&mut self) {
         self.sort = self.sort.next();
         self.clamp_selection();
     }
 
+    /// Add `c` to the search.
     pub fn push_query(&mut self, c: char) {
         self.query.push(c);
         self.reset_selection();
     }
 
+    /// Delete the search's last character.
     pub fn pop_query(&mut self) {
         self.query.pop();
         self.reset_selection();
     }
 
+    /// Clear the search.
     pub fn clear_query(&mut self) {
         self.query.clear();
         self.reset_selection();

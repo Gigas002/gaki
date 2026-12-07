@@ -22,6 +22,7 @@ pub mod file;
 const PROTOBUF_PAYLOAD_MAGIC: u32 = 0x71F617D0;
 const PROTOBUF_METADATA_MAGIC: u32 = 0x1F4812BE;
 
+/// A depot manifest: the files of one depot version and their chunks.
 #[derive(Debug)]
 pub struct DepotManifest {
     app_id: u32,
@@ -35,38 +36,48 @@ pub struct DepotManifest {
 }
 
 impl DepotManifest {
+    /// The app the depot belongs to.
     pub fn app_id(&self) -> u32 {
         self.app_id
     }
 
+    /// The depot.
     pub fn depot_id(&self) -> u32 {
         self.depot_id
     }
 
+    /// The manifest's ID (its version of the depot).
     pub fn manifest_gid(&self) -> u64 {
         self.manifest_gid
     }
 
+    /// When the manifest was created, as a Unix time.
     pub fn creatime_time(&self) -> u32 {
         self.creatime_time
     }
 
+    /// Whether the file names are still encrypted.
     pub fn filenames_encrypted(&self) -> bool {
         self.filenames_encrypted
     }
 
+    /// The depot's size, uncompressed.
     pub fn original_size(&self) -> u64 {
         self.original_size
     }
 
+    /// The depot's size as downloaded.
     pub fn compressed_size(&self) -> u64 {
         self.compressed_size
     }
 
+    /// The files.
     pub fn files(&self) -> &Vec<ManifestFile> {
         &self.files
     }
 
+    /// Decrypt the file names and link targets with the depot's `key`, if they are
+    /// encrypted.
     pub fn decrypt_filenames(&mut self, key: [u8; 32]) -> Result<(), ManifestError> {
         if self.filenames_encrypted {
             for file in &mut self.files {

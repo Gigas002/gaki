@@ -8,14 +8,23 @@ use gaki_steam_vent_proto::steammessages_marketingmessages_steamclient::{
 /// One active store event or sale.
 #[derive(Debug, Clone, Default, serde::Serialize)]
 pub struct StoreEvent {
+    /// The event's ID.
     pub gid: u64,
+    /// Its title.
     pub title: String,
+    /// Its kind, as Steam names it.
     pub kind: String,
+    /// When it starts (Unix seconds).
     pub start: u64,
+    /// When it ends (Unix seconds).
     pub end: u64,
+    /// The app or publisher it is for.
     pub associated_id: u32,
+    /// That app's or publisher's name.
     pub associated_name: String,
+    /// The countries it runs in; empty for all.
     pub countries_allowed: String,
+    /// The countries it doesn't run in.
     pub countries_denied: String,
 }
 

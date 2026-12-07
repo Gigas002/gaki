@@ -1,3 +1,5 @@
+//! The launch validators' warnings about graphics layers that conflict.
+
 use libgaki::core::models::UserAppConfig;
 use libgaki::launch::pipeline::PipelineContext;
 use libgaki::launch::validators::LaunchValidator;

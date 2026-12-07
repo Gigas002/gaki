@@ -1,8 +1,12 @@
+//! Steam's content delivery network: discover the CDN servers, read an app's depots,
+//! fetch and decrypt depot manifests, and download a depot's files chunk by chunk.
+
 // Based on steam-cdn (Apache-2.0), modified by Aurelia and gaki; see README.md.
 mod cdn;
 mod crypto;
 mod error;
 mod utils;
+/// Steam Web API calls the CDN client needs.
 pub mod web_api;
 
 pub use cdn::CDNClient;

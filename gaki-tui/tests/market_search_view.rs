@@ -6,7 +6,6 @@
 
 use gaki_tui::app::browser::Browser;
 use gaki_tui::app::steam::{MarketPrice, MarketSearchResult};
-use gaki_tui::ui;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
@@ -123,10 +122,8 @@ fn overlay_renders_query_and_results() {
     let mut terminal = Terminal::new(backend).unwrap();
     terminal
         .draw(|f| {
-            f.render_widget(
-                ui::market_search::market_search(&browser, 18),
-                Rect::new(0, 0, 70, 20),
-            );
+            let vm = gaki_tui::screens::market_search::view_model::build(&browser, 18);
+            gaki_tui::screens::market_search::view::draw(f, Rect::new(0, 0, 70, 20), &vm);
         })
         .unwrap();
 

@@ -23,15 +23,20 @@ use tracing::debug;
 
 type Result<T, E = ConnectionError> = std::result::Result<T, E>;
 
+/// Why a connection couldn't be made or kept.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum ConnectionError {
+    /// The network failed.
     #[error("Network error: {0:#}")]
     Network(#[from] NetworkError),
+    /// Signing in failed.
     #[error("Login failed: {0:#}")]
     LoginError(#[from] LoginError),
+    /// The sign-in was given up.
     #[error("Aborted")]
     Aborted,
+    /// Steam asked for confirmations none of which the handler supports.
     #[error("Unsupported confirmation action")]
     UnsupportedConfirmationAction(Vec<ConfirmationMethod>),
 }
@@ -51,25 +56,35 @@ impl From<RefreshTokenError> for ConnectionError {
     }
 }
 
+/// Why signing in failed.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum LoginError {
+    /// The refresh token can't be used.
     #[error("Access token error: {0:#}")]
     AccessToken(#[from] RefreshTokenError),
+    /// The account name or password is wrong.
     #[error("invalid credentials")]
     InvalidCredentials,
+    /// Steam answered with an unexpected result.
     #[error("unknown error {0:?}")]
     Unknown(EResult),
+    /// A Steam Guard code is needed.
     #[error("steam guard required")]
     SteamGuardRequired,
+    /// Steam's public key for the password couldn't be used.
     #[error("steam returned an invalid public key: {0:#}")]
     InvalidPubKey(CryptoError),
+    /// The account can't sign in now.
     #[error("account not available")]
     UnavailableAccount,
+    /// Too many attempts; Steam asks to wait.
     #[error("rate limited")]
     RateLimited,
+    /// The Steam ID isn't valid.
     #[error("invalid steam id")]
     InvalidSteamId,
+    /// Steam gave no refresh token.
     #[error("steam didn't return a refresh token")]
     NoToken,
 }

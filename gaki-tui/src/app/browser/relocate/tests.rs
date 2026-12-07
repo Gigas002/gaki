@@ -1,6 +1,5 @@
 use super::*;
 use std::sync::mpsc;
-use std::time::{Duration, Instant};
 
 #[test]
 fn one_disk_job_at_a_time() {
@@ -16,15 +15,7 @@ fn one_disk_job_at_a_time() {
     assert!(b.notice.is_some());
     release.send(()).unwrap();
     let slot = &b.disk_job.as_ref().unwrap().slot;
-    let deadline = Instant::now() + Duration::from_secs(5);
-    let result = loop {
-        if let Some(result) = job::take(slot) {
-            break result;
-        }
-        assert!(Instant::now() < deadline, "the job never finished");
-        std::thread::sleep(Duration::from_millis(5));
-    };
-    assert_eq!(result, Ok(()));
+    assert_eq!(job::wait(slot), Ok(()));
 }
 
 #[test]

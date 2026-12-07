@@ -40,7 +40,8 @@ fn infobox_is_themed() {
     let mut terminal = Terminal::new(backend).unwrap();
     terminal
         .draw(|f| {
-            f.render_widget(gaki_tui::ui::login::loading(), f.area());
+            let loading = gaki_tui::screens::login::view_model::loading();
+            f.render_widget(gaki_tui::screens::login::view::infobox(&loading), f.area());
         })
         .unwrap();
 

@@ -4,7 +4,7 @@ use crate::cli::{DepotManifestArgs, DepotsCommand};
 use crate::commands::common::*;
 
 use anyhow::Result;
-use libgaki::ops::depot::{self, EntryKind, FileDownload, ManifestRef};
+use gaki_app::depot::{self, EntryKind, FileDownload, ManifestRef};
 
 fn manifest_ref(args: &DepotManifestArgs) -> ManifestRef {
     ManifestRef::from_options(args.manifest, args.branch.as_deref())

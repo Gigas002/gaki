@@ -5,18 +5,26 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
+/// What a runner needs to prepare and start a game.
 #[derive(Debug, Clone)]
 pub struct LaunchContext {
+    /// The game.
     pub app: LibraryGame,
+    /// The launch entry chosen.
     pub launch_info: LaunchInfo,
+    /// gaki's global settings.
     pub launcher_config: LauncherConfig,
+    /// The game's launch settings.
     pub user_config: Option<UserAppConfig>,
+    /// The Proton build to run under.
     pub proton_path: Option<String>,
     /// The resolved configuration; `None` only in tests that build a context by hand.
     pub settings: Option<crate::settings::LaunchSettings>,
     /// Run with real Steam integration
     pub steam_enabled: bool,
+    /// The executable's architecture.
     pub target_architecture: crate::core::models::ExecutableArchitecture,
+    /// Where each translated DLL comes from.
     pub dll_resolutions: Vec<crate::launch::dll_provider_resolver::DllResolution>,
     /// Auto-resolved per-game fixups (env + DLL overrides) merged into the launch
     /// environment. Explicit user/per-game settings win over these on conflict.
@@ -110,29 +118,41 @@ pub fn insert_fake_steam_trap(
     Ok(fake_env)
 }
 
+/// A command to run: program, arguments, working directory and environment.
 #[derive(Debug, Clone, Default)]
 pub struct CommandSpec {
+    /// The program.
     pub program: PathBuf,
+    /// Its arguments.
     pub args: Vec<String>,
+    /// Its working directory.
     pub cwd: Option<PathBuf>,
+    /// The variables set for it.
     pub env: HashMap<String, String>,
 }
 
+/// Runs games under a compatibility layer (Proton, Wine): prepares the prefix and
+/// builds and starts the command.
 #[async_trait::async_trait]
 pub trait Runner: Send + Sync {
+    /// The runner's name, for the logs.
     fn name(&self) -> &str;
+    /// Create or update the Wine prefix for the launch.
     async fn prepare_prefix(
         &self,
         ctx: &LaunchContext,
     ) -> std::result::Result<(), crate::launch::pipeline::LaunchError>;
+    /// The environment the game runs in.
     async fn build_env(
         &self,
         ctx: &LaunchContext,
     ) -> std::result::Result<HashMap<String, String>, crate::launch::pipeline::LaunchError>;
+    /// The command that starts the game.
     async fn build_command(
         &self,
         ctx: &LaunchContext,
     ) -> std::result::Result<CommandSpec, crate::launch::pipeline::LaunchError>;
+    /// Start `spec`.
     fn launch(
         &self,
         spec: &CommandSpec,

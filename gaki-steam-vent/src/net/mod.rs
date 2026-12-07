@@ -16,27 +16,38 @@ use tracing::{debug, trace};
 
 pub const PROTO_MASK: u32 = 0x80000000;
 
+/// What can go wrong on a Steam connection.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum NetworkError {
+    /// Reading or writing the socket failed.
     #[error("{0}")]
     IO(#[from] IoError),
+    /// The WebSocket failed.
     #[error("{0}")]
     Ws(#[from] tokio_tungstenite::tungstenite::Error),
+    /// A message's header couldn't be read.
     #[error("Invalid message header")]
     InvalidHeader,
+    /// A message's kind isn't one this client knows.
     #[error("Invalid message kind {0}")]
     InvalidMessageKind(i32),
+    /// A message of another kind came: the one expected, then the one received.
     #[error("Different message expected, expected {0:?}, got {1:?}")]
     DifferentMessage(MsgKind, MsgKind),
+    /// A response to another service method came: the one expected, then the one received.
     #[error("Different service method expected, expected {0:?}, got {1:?}")]
     DifferentServiceMethod(&'static str, String),
+    /// A message's body couldn't be read.
     #[error("{0}")]
     MalformedBody(#[from] MalformedBody),
+    /// The connection ended.
     #[error("Unexpected end of stream")]
     EOF,
+    /// No response came in time.
     #[error("Response timed out")]
     Timeout,
+    /// Steam answered with an error code.
     #[error("Remote returned an error code: {0:?}")]
     ApiError(EResult),
 }
@@ -195,11 +206,16 @@ pub(crate) fn header_encode_size(header: &NetMessageHeader, kind: MsgKind, proto
     }
 }
 
+/// A message as it travels: its kind, header and still-encoded body.
 #[derive(Debug, Clone)]
 pub struct RawNetMessage {
+    /// The message's kind.
     pub kind: MsgKind,
+    /// Whether the body is protobuf.
     pub is_protobuf: bool,
+    /// The header.
     pub header: NetMessageHeader,
+    /// The encoded body.
     pub data: BytesMut,
     pub(crate) header_buffer: BytesMut,
 }
@@ -211,6 +227,7 @@ pub(crate) fn decode_kind(kind: u32) -> (MsgKind, bool) {
 }
 
 impl RawNetMessage {
+    /// Split a received packet into kind, header and body.
     pub fn read<Body: Into<Bytes>>(body: Body) -> Result<Self> {
         let mut value = BytesMut::from(body.into());
         let mut reader = Cursor::new(&value);
@@ -238,12 +255,14 @@ impl RawNetMessage {
         })
     }
 
+    /// Encode `message` under `header`.
     pub fn from_message<T: SendableMessage>(header: NetMessageHeader, message: T) -> Result<Self> {
         let kind = message.kind();
         let is_protobuf = message.is_protobuf();
         Self::from_message_with_kind(header, message, kind, is_protobuf)
     }
 
+    /// Encode `message` under `header` as kind `kind`, as protobuf when `is_protobuf`.
     pub fn from_message_with_kind<T: EncodableMessage, K: MsgKindEnum>(
         mut header: NetMessageHeader,
         message: T,
@@ -288,6 +307,8 @@ impl RawNetMessage {
 }
 
 impl RawNetMessage {
+    /// Decode the body as a `T`, with the header; fails on an error result or a message of
+    /// another kind.
     pub fn into_header_and_message<T: ReceivableMessage>(self) -> Result<(NetMessageHeader, T)> {
         if let Some(result) = self.header.result {
             EResult::from_result(result)?;
@@ -306,6 +327,7 @@ impl RawNetMessage {
         }
     }
 
+    /// Decode the body as a `T`; fails on an error result or a message of another kind.
     pub fn into_message<T: ReceivableMessage>(self) -> Result<T> {
         self.into_header_and_message().map(|(_, msg)| msg)
     }

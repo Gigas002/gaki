@@ -5,23 +5,31 @@ members = [
     "gaki-steam-vent",
     "gaki-steam-cdn",
     "libgaki",
+    "gaki-app",
     "gaki-cli",
+    "gaki-tui-ui",
     "gaki-tui",
 ]
 resolver = "3"
 
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "deny"
+
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "GPL-3.0-only"
 repository = "https://github.com/Gigas002/gaki"
 
 [workspace.dependencies]
-gaki-steam-vent-proto = { path = "gaki-steam-vent-proto", version = "0.1.0" }
-gaki-steam-vent-crypto = { path = "gaki-steam-vent-crypto", version = "0.1.0" }
-gaki-steam-vent = { path = "gaki-steam-vent", version = "0.1.0" }
-gaki-steam-cdn = { path = "gaki-steam-cdn", version = "0.1.0" }
-libgaki = { path = "libgaki", version = "0.1.0", default-features = false }
+gaki-steam-vent-proto = { path = "gaki-steam-vent-proto", version = "0.2.0" }
+gaki-steam-vent-crypto = { path = "gaki-steam-vent-crypto", version = "0.2.0" }
+gaki-steam-vent = { path = "gaki-steam-vent", version = "0.2.0" }
+gaki-steam-cdn = { path = "gaki-steam-cdn", version = "0.2.0" }
+libgaki = { path = "libgaki", version = "0.2.0", default-features = false }
+gaki-app = { path = "gaki-app", version = "0.2.0", default-features = false }
+gaki-tui-ui = { path = "gaki-tui-ui", version = "0.2.0" }
 # The profile format and its shared checks (D9), shared with lootrs and sruman
 libgameprofiles = "0.1"
 
@@ -93,20 +101,14 @@ reqwest = { version = "0.13", default-features = false, features = [
     "json",
     "query",
     "form",
-    # TLS on ring, installed by gaki_steam_vent::install_crypto_provider: the
-    # default ("rustls") compiles AWS-LC, a whole C crypto library
-    "rustls-no-provider",
+    # TLS on rustls's default aws-lc-rs provider (with post-quantum key exchange)
+    "rustls",
     "socks",
 ] }
 rpassword = "7"
-# gaki-steam-vent: the CM websocket's TLS config, and the ring crypto
-# provider every TLS connection uses (not the default AWS-LC; see reqwest)
-rustls = { version = "0.23", default-features = false, features = [
-    "ring",
-    "std",
-    "tls12",
-    "logging",
-] }
+# gaki-steam-vent: the CM websocket's TLS config (default features: aws_lc_rs,
+# prefer-post-quantum)
+rustls = "0.23"
 # gaki-steam-vent-crypto: the login password's RSA key. >= 0.10 for
 # RUSTSEC-2023-0071 (Marvin); PKCS#1 v1.5 is opt-in there and Steam requires it
 # (encryption only; no private key is ever used).
@@ -161,3 +163,6 @@ webpki-roots = "1"
 zip = { version = "9", default-features = false, features = [
     "deflate-flate2-zlib-rs",
 ] }
+
+[profile.release]
+strip = true

@@ -2,7 +2,8 @@
 //! process, so the global theme doesn't leak into other tests) and check the
 //! cells.
 
-use gaki_tui::ui::theme::{self, Theme};
+use gaki_tui::settings::theme::parse;
+use gaki_tui::ui::theme;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::style::Color;
@@ -10,7 +11,7 @@ use ratatui::widgets::Paragraph;
 
 #[test]
 fn an_installed_theme_paints_the_panels() {
-    let theme = Theme::parse(
+    let theme = parse(
         "[palette]\nbg = \"ff000010\"\naccent = \"#ff0000\"\n\
          [styles]\nborder = { fg = \"ff00ff00\" }\n\
          [widgets]\nborder_type = \"double\"\n",

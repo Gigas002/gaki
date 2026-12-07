@@ -9,6 +9,8 @@ use tracing::level_filters::LevelFilter;
 
 use crate::cli::{CliOptions, LogLevel};
 
+pub mod theme;
+
 #[cfg(test)]
 mod tests;
 
@@ -22,15 +24,24 @@ pub enum Start {
     Library,
     /// A full-screen chat with one friend.
     #[cfg(feature = "social")]
-    Chat { steamid: u64, name: String },
+    Chat {
+        /// The friend's Steam ID.
+        steamid: u64,
+        /// Their name.
+        name: String,
+    },
 }
 
 /// The TUI's fully resolved settings.
 #[derive(Debug, Clone)]
 pub struct Settings {
+    /// What it opens on.
     pub start: Start,
+    /// How much to log.
     pub log_level: LevelFilter,
+    /// The log file.
     pub log_file: PathBuf,
+    /// The proxy for web requests.
     pub proxy: ProxyConfig,
     /// The theme file asked for with `--theme`; without it, the default
     /// path, which may be missing.

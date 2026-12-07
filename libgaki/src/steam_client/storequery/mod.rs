@@ -59,8 +59,11 @@ impl RpcMethod for CStoreQuery_MoreLikeThis_Request {
 /// Query result page: app ids plus totals.
 #[derive(Debug, Clone, Default)]
 pub struct QueryPage {
+    /// The apps on the page.
     pub app_ids: Vec<u32>,
+    /// Matches in total.
     pub total: i32,
+    /// Spelling suggestions.
     pub suggestions: Vec<String>,
 }
 

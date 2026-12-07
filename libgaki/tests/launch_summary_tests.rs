@@ -1,3 +1,5 @@
+//! The launch summary a pipeline run writes.
+
 use async_trait::async_trait;
 use libgaki::infra::logging::{LaunchResult, LaunchSession, load_launch_summary};
 use libgaki::launch::pipeline::{LaunchError, LaunchErrorKind, LaunchPipeline, PipelineContext};
@@ -26,7 +28,8 @@ impl libgaki::launch::pipeline::PipelineStage for MockFailStage {
     }
 }
 
-#[tokio::test]
+/// On a paused clock the stage's sleep takes exactly 10 ms of virtual time.
+#[tokio::test(start_paused = true)]
 async fn test_summary_written_on_success() {
     let tmp = tempdir().unwrap();
     let session = LaunchSession::new(tmp.path());
@@ -41,9 +44,9 @@ async fn test_summary_written_on_success() {
     let summary = load_launch_summary(&ctx.session.as_ref().unwrap().log_dir).unwrap();
     assert_eq!(summary.result, LaunchResult::Success);
     assert!(summary.failing_stage.is_none());
-    assert!(summary.total_duration_ms > 0);
+    assert!(summary.total_duration_ms >= 10);
     assert!(summary.stage_durations_ms.contains_key("stage1"));
-    assert!(*summary.stage_durations_ms.get("stage1").unwrap() >= 10);
+    assert_eq!(summary.stage_durations_ms["stage1"], 10);
 }
 
 #[tokio::test]

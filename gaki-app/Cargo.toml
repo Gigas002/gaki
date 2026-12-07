@@ -1,0 +1,43 @@
+[package]
+name = "gaki-app"
+description = "gaki's use cases, shared by gaki-cli and gaki-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# The same capabilities as libgaki's (docs/PLAN.md "Feature matrix"), each forwarding to
+# libgaki's of that name.
+[features]
+default = ["authentication", "library", "install", "cloud", "collections"]
+authentication = ["libgaki/authentication", "dep:secrecy"]
+library = ["authentication", "libgaki/library"]
+install = ["library", "libgaki/install"]
+cloud = ["library", "libgaki/cloud"]
+collections = ["library", "libgaki/collections"]
+versioning = ["install", "libgaki/versioning"]
+depot = ["install", "libgaki/depot"]
+workshop = ["install", "libgaki/workshop"]
+social = ["authentication", "libgaki/social"]
+inventory = ["authentication", "libgaki/inventory"]
+market = ["inventory", "libgaki/market"]
+store = ["library", "libgaki/store"]
+
+[dependencies]
+anyhow.workspace = true
+libgaki.workspace = true
+rustix.workspace = true
+secrecy = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+sysinfo.workspace = true
+tokio.workspace = true
+toml.workspace = true
+toml_edit.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

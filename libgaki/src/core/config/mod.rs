@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use tokio::fs;
 
+/// The proxy settings in `config.toml`.
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct ProxyConfig {
     /// Proxy URL for all HTTP(S) requests, e.g. `http://host:8080`,
@@ -17,12 +18,14 @@ pub struct ProxyConfig {
     pub no_proxy: Option<String>,
 }
 
-/// Steam presence the session daemon
+/// The Steam presence while gaki is signed in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum ChatPresence {
+    /// Offline.
     #[default]
     Offline,
+    /// Online.
     Online,
 }
 
@@ -38,14 +41,17 @@ impl ChatPresence {
 
 /// The `config.toml` settings the Steam session, installs and launches read,
 /// with defaults filled in and paths expanded. Built by
-/// [`load_launcher_config`]; changed through [`crate::ops::config::set_global`].
+/// [`load_launcher_config`]; changed through gaki-app's `config::set_global`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LauncherConfig {
+    /// Where games install (`steam_library`).
     pub steam_library_path: String,
     /// The Proton build for a Windows launch whose profile names none
     /// (`default_proton`).
     pub proton_version: String,
+    /// The presence while signed in (`presence`).
     pub chat_presence: ChatPresence,
+    /// Sync Steam Cloud saves around a launch (`cloud_sync`).
     pub enable_cloud_sync: bool,
     /// Network proxy for all HTTP(S) communication. Applied process-wide at
     /// startup; see `core::net` (`authentication` feature).
@@ -65,6 +71,7 @@ pub struct LauncherConfig {
 pub const DEFAULT_PROTON: &str = "experimental";
 
 impl LauncherConfig {
+    /// Read the settings from `config.toml`.
     pub async fn load() -> Result<Self> {
         load_launcher_config().await
     }
@@ -118,6 +125,8 @@ pub async fn experimental_enabled() -> bool {
         .unwrap_or(false)
 }
 
+/// The Steam directory under `HOME`: `.steam/steam`, `.local/share/Steam` or
+/// `.steam/root`, the first that exists.
 pub fn detect_steam_path() -> Option<PathBuf> {
     let home = std::env::var("HOME").ok()?;
     let candidates = [
@@ -169,6 +178,7 @@ pub fn config_dir() -> Result<PathBuf> {
     xdg_dir(std::env::var_os("XDG_CONFIG_HOME"), home_dir, ".config")
 }
 
+/// Create the config directory and the image cache.
 pub async fn ensure_config_dirs() -> Result<()> {
     let config = config_dir()?;
     fs::create_dir_all(&config).await?;
@@ -177,6 +187,7 @@ pub async fn ensure_config_dirs() -> Result<()> {
     Ok(())
 }
 
+/// Where game images are cached.
 pub fn image_cache_dir() -> Result<PathBuf> {
     Ok(data_dir()?.join("images"))
 }
@@ -310,9 +321,13 @@ pub fn load_proxy_config_blocking() -> ProxyConfig {
 /// missing or unreadable `config.toml` yields the defaults.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuntimeSettings {
+    /// How long a cached `info` record lives, in seconds; `0` turns the cache off.
     pub info_cache_ttl: Option<u64>,
+    /// How long the daemon idles before it exits, in seconds; `0` never.
     pub daemon_idle_timeout: Option<u64>,
+    /// Ask for a fresh sign-in before showing the inventory, wallet or market listings.
     pub reauth_sensitive: bool,
+    /// Start the Steam client on sruman's runtimes.
     pub sruman_steam: bool,
 }
 
@@ -436,6 +451,7 @@ pub async fn game_pin_state(app_id: u32) -> (bool, HashMap<u32, u64>) {
     }
 }
 
+/// The cached library's file.
 pub fn library_cache_path() -> Result<PathBuf> {
     Ok(data_dir()?.join("library_cache.toml"))
 }
@@ -473,6 +489,7 @@ pub async fn load_library_cache_for(steam_id: u64) -> Option<Vec<OwnedGame>> {
     (cache.steam_id == Some(steam_id)).then_some(cache.games)
 }
 
+/// The cached library, empty when there is none.
 pub async fn load_library_cache() -> Result<Vec<OwnedGame>> {
     Ok(
         crate::core::store::read::<LibraryCache>(&library_cache_path()?)?
@@ -517,8 +534,11 @@ pub fn daemon_idle_timeout() -> Option<std::time::Duration> {
 #[cfg(feature = "library")]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CachedAppInfo {
+    /// When it was fetched (Unix seconds).
     pub fetched_at: u64,
+    /// The store's metadata.
     pub details: crate::steam_client::StoreAppInfo,
+    /// The DLC, as `(app ID, name)`.
     #[serde(with = "dlc_names")]
     pub dlc: Vec<(u32, Option<String>)>,
 }

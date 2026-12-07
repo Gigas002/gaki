@@ -26,18 +26,21 @@ pub const MANIFEST_VERSION: usize = 5;
 /// Chunk requests in flight per depot download.
 pub const CONCURRENCY: usize = 16;
 
+/// A client for Steam's CDN, over a signed-in Steam connection.
 #[derive(Debug)]
 pub struct CDNClient {
     inner: Arc<InnerClient>,
 }
 
 impl CDNClient {
+    /// A client over `connection`, without CDN servers yet.
     pub fn new(connection: Arc<Connection>) -> Self {
         Self {
             inner: Arc::new(InnerClient::new(connection)),
         }
     }
 
+    /// A client that downloads from `servers`.
     pub fn with_servers(connection: Arc<Connection>, servers: Vec<CDNServer>) -> Self {
         let mut inner = InnerClient::new(connection);
         inner.set_servers(servers);
@@ -46,10 +49,13 @@ impl CDNClient {
         }
     }
 
+    /// A client that downloads from `server` only.
     pub fn with_server(connection: Arc<Connection>, server: CDNServer) -> Self {
         Self::with_servers(connection, vec![server])
     }
 
+    /// A client that downloads from the servers for the connection's cell, least loaded
+    /// first.
     pub async fn discover(connection: Arc<Connection>) -> Result<Self, Error> {
         let mut inner = InnerClient::new(connection);
         let mut servers =
@@ -61,6 +67,7 @@ impl CDNClient {
         })
     }
 
+    /// The depots of each app in `app_ids`, from their product info.
     pub async fn get_depots(&self, app_ids: Vec<u32>) -> Result<Vec<AppDepots>, Error> {
         let product_info = self.inner.get_product_info(app_ids).await?;
         let mut apps_depots: Vec<AppDepots> = Vec::new();
@@ -74,6 +81,8 @@ impl CDNClient {
         Ok(apps_depots)
     }
 
+    /// The key that decrypts `depot_id`'s manifests and chunks, if Steam gives one to this
+    /// account.
     pub async fn get_depot_decryption_key(
         &self,
         app_id: u32,
@@ -96,6 +105,7 @@ impl CDNClient {
         }
     }
 
+    /// The request code the CDN wants for downloading manifest `manifest_id`.
     pub async fn get_manifest_request_code(
         &self,
         app_id: u32,
@@ -121,6 +131,7 @@ impl CDNClient {
         clippy::too_many_arguments,
         reason = "libgaki's install path passes each of these; an options struct is a later API change"
     )]
+    /// Download every file of a depot's manifest into a directory.
     pub async fn download_depot(
         &self,
         app_id: u32,
@@ -240,6 +251,8 @@ impl CDNClient {
         Ok(())
     }
 
+    /// Fetch, decompress and parse manifest `manifest_id` of `depot_id`; with
+    /// `depot_key`, its file names are decrypted.
     pub async fn get_manifest(
         &self,
         app_id: u32,

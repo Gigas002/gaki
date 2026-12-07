@@ -49,17 +49,14 @@ async fn answer(cm: &mut FakeCm, responses: Vec<CMsgClientPICSProductInfoRespons
     job
 }
 
-async fn eventually_unprocessed(connection: &RawConnection, count: usize) {
-    for _ in 0..50 {
-        if connection.filter.unprocessed().len() == count {
-            return;
-        }
-        tokio::time::sleep(Duration::from_millis(10)).await;
-    }
-    panic!("expected {count} unclaimed message(s)");
+/// Let every task run until none can make progress. The tests that call this run on a
+/// paused clock (`start_paused`): a sleep returns only once the runtime is idle, so no
+/// real time passes and nothing depends on the machine's speed.
+async fn settle() {
+    tokio::time::sleep(Duration::from_millis(1)).await;
 }
 
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn job_multi_streams_until_complete_then_unregisters() {
     let (connection, mut cm) = test_support::connect().await;
     let stream = connection.job_multi::<_, CMsgClientPICSProductInfoResponse>(
@@ -81,10 +78,11 @@ async fn job_multi_streams_until_complete_then_unregisters() {
         },
         product_info(false),
     );
-    eventually_unprocessed(&connection, 1).await;
+    settle().await;
+    assert_eq!(connection.filter.unprocessed().len(), 1);
 }
 
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn dropping_a_job_multi_stream_unregisters_it() {
     let (connection, mut cm) = test_support::connect().await;
     let mut stream = Box::pin(
@@ -103,7 +101,8 @@ async fn dropping_a_job_multi_stream_unregisters_it() {
         },
         product_info(false),
     );
-    eventually_unprocessed(&connection, 1).await;
+    settle().await;
+    assert_eq!(connection.filter.unprocessed().len(), 1);
 }
 
 #[tokio::test]

@@ -1,4 +1,5 @@
 pub mod backlog;
+/// Steam Cloud saves: list, download, upload and sync.
 #[cfg(feature = "cloud")]
 pub mod cloud_sync;
 #[cfg(feature = "collections")]
@@ -56,10 +57,14 @@ pub fn is_ignored_steam_app(app_id: u32, name: &str) -> bool {
         .any(|prefix| name.starts_with(prefix))
 }
 
+/// What an appmanifest says about an installed app.
 #[derive(Debug, Clone)]
 pub struct InstalledAppInfo {
+    /// The game's directory.
     pub install_path: PathBuf,
+    /// The branch installed.
     pub active_branch: String,
+    /// The game's name, when the manifest has one.
     pub name: Option<String>,
     /// SteamID64 of the account that owns this local install (`LastOwner` in the
     /// appmanifest). Differs from the logged-in user for Family-Shared games.
@@ -76,6 +81,7 @@ pub struct InstalledAppInfo {
     pub size_on_disk: Option<u64>,
 }
 
+/// Every app installed in the Steam libraries on this machine, by app ID.
 pub async fn scan_installed_app_info() -> Result<HashMap<u32, InstalledAppInfo>> {
     // Scan *every* standard Steam data root, not just the first that exists: a
     // machine can carry a leftover native `~/.steam` next to the Flatpak install
@@ -93,8 +99,11 @@ pub async fn scan_installed_app_info() -> Result<HashMap<u32, InstalledAppInfo>>
 /// redundant ones that can be deleted.
 #[derive(Debug, Clone)]
 pub struct DuplicateInstall {
+    /// The app.
     pub app_id: u32,
+    /// Its name, when known.
     pub name: Option<String>,
+    /// The copy gaki uses.
     pub live: InstalledAppInfo,
     /// Every other copy, newest first. Deleting these is what reconciles the app.
     pub stale: Vec<InstalledAppInfo>,
@@ -548,6 +557,7 @@ fn is_app_manifest(path: &Path) -> bool {
     name.starts_with("appmanifest_") && name.ends_with(".acf")
 }
 
+/// The library folders a `libraryfolders.vdf` lists; none when the file is missing.
 pub async fn parse_library_folders(path: PathBuf) -> Result<Vec<PathBuf>> {
     if !path.exists() {
         return Ok(Vec::new());
@@ -735,6 +745,8 @@ async fn parse_app_manifest_info(path: &Path) -> Result<Option<(u32, InstalledAp
     )))
 }
 
+/// The library: the owned games, with what is installed of them, then the games
+/// installed but not owned.
 pub fn build_game_library(
     owned: Vec<OwnedGame>,
     installed_info: HashMap<u32, InstalledAppInfo>,
@@ -779,7 +791,7 @@ pub fn build_game_library(
     // Anything installed but absent from the owned list is not licensed to this
     // account: another account's install (Steam's libraries hold every account's
     // games), or one shared through Steam Family, which only Steam's Family
-    // Groups list can say (`ops::library::merge_family_shared`). A different
+    // Groups list can say (gaki-app's `library::merge_family_shared`). A different
     // `LastOwner` in the appmanifest only means another account installed it.
     for (app_id, info) in installed_info {
         if owned_app_ids.contains(&app_id) {

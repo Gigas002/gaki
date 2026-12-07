@@ -1,6 +1,7 @@
 use crate::launch::pipeline::{LaunchError, PipelineContext, PipelineStage};
 use async_trait::async_trait;
 
+/// The stage that has the runner build the command.
 pub struct BuildCommandStage;
 
 #[async_trait]

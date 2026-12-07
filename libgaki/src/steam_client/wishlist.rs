@@ -65,8 +65,11 @@ impl RpcMethod for CWishlist_RemoveFromWishlist_Request {
 /// One wishlist entry, lowest `priority` first.
 #[derive(Debug, Clone, Default, serde::Serialize)]
 pub struct WishlistEntry {
+    /// The app.
     pub app_id: u32,
+    /// Its place in the list.
     pub priority: u32,
+    /// When it was added (Unix seconds).
     pub date_added: u64,
 }
 

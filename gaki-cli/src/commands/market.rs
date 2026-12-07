@@ -4,7 +4,7 @@ use crate::commands::auth::sensitive_access;
 use crate::commands::common::*;
 
 use anyhow::Result;
-use libgaki::ops::market;
+use gaki_app::market;
 
 /// `gaki-cli inventory <appid>`: list the logged-in account's inventory for a game.
 pub(crate) async fn cmd_inventory(app_id: u32, context: u32) -> Result<()> {

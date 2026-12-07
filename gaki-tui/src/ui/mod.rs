@@ -1,77 +1,12 @@
-//! Everything drawn on screen. [`draw`] renders one frame of the library
-//! window, and `chat::window` one of the stand-alone chat window. The other
-//! submodules are one element each: pure builders that render from the app
-//! state plus the shared [`crate::ui::theme`].
+//! The frame: [`draw`] renders one frame of the library window, the library screen
+//! once signed in and the sign-in screens before. [`theme`] keeps the theme in
+//! effect, and the helpers below draw the design system's pieces in it. The screens
+//! themselves are in [`crate::screens`].
 
-pub mod account;
-pub mod achievements;
-pub mod actions;
-#[cfg(feature = "art")]
-pub mod artwork;
-#[cfg(feature = "versioning")]
-pub mod branches;
-#[cfg(feature = "social")]
-pub mod chat;
-#[cfg(feature = "cloud")]
-pub mod cloud;
-#[cfg(feature = "collections")]
-pub mod collections;
-pub mod config;
-#[cfg(any(feature = "install", feature = "social"))]
-pub mod confirm;
-pub mod depots;
-pub mod detail;
-pub mod dlc;
-#[cfg(feature = "social")]
-pub mod friend_add;
-#[cfg(feature = "social")]
-pub mod friends;
-pub mod game_config;
-pub mod game_info;
-pub mod help;
-#[cfg(feature = "install")]
-pub mod import;
-#[cfg(feature = "install")]
-pub mod install_picker;
-#[cfg(feature = "install")]
-pub mod installs;
-#[cfg(feature = "inventory")]
-pub mod inventory;
-pub mod launch;
-pub mod launch_targets;
-pub mod library;
-pub mod list;
-pub mod login;
-#[cfg(feature = "market")]
-pub mod market;
-#[cfg(feature = "market")]
-pub mod market_search;
-#[cfg(feature = "install")]
-pub mod move_game;
-pub mod overlays;
-pub mod proton;
-#[cfg(feature = "install")]
-pub mod relink;
-pub mod running;
-#[cfg(feature = "store")]
-pub mod shop;
-pub mod status;
-#[cfg(feature = "store")]
-pub mod store;
-pub mod tabs;
 pub mod theme;
-#[cfg(feature = "social")]
-pub mod user_profile;
-#[cfg(feature = "versioning")]
-pub mod versions;
-#[cfg(feature = "inventory")]
-pub mod wallet;
-#[cfg(feature = "workshop")]
-pub mod workshop;
 
 use ratatui::Frame;
-use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
-use ratatui::text::{Line, Span, Text};
+use ratatui::text::Text;
 use ratatui::widgets::{Block, ListItem, Paragraph};
 
 use crate::app::browser::Browser;
@@ -82,7 +17,9 @@ use crate::utils::image::ImgBuf;
 /// The art loaded for the highlighted game, if any.
 #[derive(Clone, Copy, Default)]
 pub struct Art<'a> {
+    /// The background (the wide header).
     pub background: Option<&'a ImgBuf>,
+    /// The cover.
     pub cover: Option<&'a ImgBuf>,
 }
 
@@ -99,99 +36,36 @@ pub fn draw(
     frame.render_widget(Block::default().style(theme::canvas()), frame.area());
     if app.mode == Mode::Browse {
         let account = client.get_account();
-        library::draw(
-            frame,
-            browser,
-            account.as_deref(),
-            art.background,
-            art.cover,
-            marquee_tick,
-        );
+        crate::screens::library::draw(frame, browser, account.as_deref(), art, marquee_tick);
     } else {
-        login::draw(frame, app, client);
+        crate::screens::login::view::draw(
+            frame,
+            &crate::screens::login::view_model::build(app, client),
+        );
     }
 }
 
-/// A [`Paragraph`] framed by the standard [`theme::panel`] (titled, soft-blue
-/// border) over a [`theme::base`] fill — the common scaffolding behind the
-/// scrollable list overlays (achievements, depots, inventory, market, launch …).
-///
-/// `content` is anything convertible into a [`Text`] — a `Vec<Line>` of rows, a
-/// single styled `Span`, or a plain `&str` empty-state line — so each builder
-/// hands over the body it assembled and shares the block/style wiring.
+/// A [`Paragraph`] in a standard panel over the panel fill, in the theme in effect
+/// (`gaki_tui_ui::molecules::text_panel::paneled_paragraph`): the frame of the scrollable list
+/// overlays.
 pub fn paneled_paragraph(content: impl Into<Text<'static>>, title: String) -> Paragraph<'static> {
-    Paragraph::new(content)
-        .block(theme::panel(title))
-        .style(theme::base())
+    gaki_tui_ui::molecules::text_panel::paneled_paragraph(theme::get(), content, title)
 }
 
-/// A shared single-line text-entry overlay: a `label`, the typed `value` (with a
-/// trailing caret), an optional `status` line, all framed by `title`.
-///
-/// This is the common builder behind the move/relink/import path prompts and the
-/// friend search/add prompt — a pure builder from its arguments (no `Browser`
-/// coupling) so each caller passes the fields it stores.
+/// The one-line text entry overlay in the theme in effect
+/// (`gaki_tui_ui::molecules::prompt::prompt_overlay`): the move/relink/import path prompts and
+/// the friend search.
 pub fn prompt_overlay(label: &str, value: &str, status: &str, title: &str) -> Paragraph<'static> {
-    let mut lines: Vec<Line<'static>> = vec![
-        Line::from(Span::styled(label.to_string(), theme::value())),
-        Line::from(vec![
-            Span::styled(value.to_string(), theme::accent()),
-            Span::styled("_".to_string(), theme::cursor()),
-        ]),
-    ];
-
-    if !status.is_empty() {
-        lines.push(Line::from(""));
-        lines.push(Line::from(Span::styled(
-            status.to_string(),
-            theme::status(),
-        )));
-    }
-
-    Paragraph::new(Text::from(lines))
-        .block(theme::panel(title.to_string()))
-        .style(theme::base())
-        .alignment(Alignment::Left)
+    gaki_tui_ui::molecules::prompt::prompt_overlay(theme::get(), label, value, status, title)
 }
 
-/// The leading marker for a row in a selectable list overlay: the `▶ ` selection
-/// glyph for the highlighted row, or two spaces of padding otherwise so every
-/// row stays column-aligned. Centralizes the marker glyph shared by the
-/// branches/dlc/proton/running/friends/market-search lists; callers still own the
-/// per-list name styling, since that varies (online/installed/focus-aware).
-pub fn selection_marker(selected: bool) -> &'static str {
-    if selected { "▶ " } else { "  " }
-}
+pub use gaki_tui_ui::atoms::area::centered_rect;
+pub use gaki_tui_ui::atoms::marker::selection_marker;
 
-/// The single dimmed placeholder row a list overlay shows when it has no
-/// entries (e.g. "No DLC.", "No branches."). Returns a one-element `Vec` so it
-/// drops straight into the `items` a [`ratatui::widgets::List`] is built from.
+/// The single dimmed row a list overlay shows when it has no entries, in the theme
+/// in effect (`gaki_tui_ui::atoms::empty_row::empty_list_rows`).
 pub fn empty_list_rows(message: impl Into<String>) -> Vec<ListItem<'static>> {
-    vec![ListItem::new(Line::from(Span::styled(
-        message.into(),
-        theme::dim(),
-    )))]
-}
-
-/// A rectangle centered within `area`, sized as a percentage of it. Used to
-/// place modal overlays (e.g. the help popup).
-pub fn centered_rect(percent_x: u16, percent_y: u16, area: Rect) -> Rect {
-    let vertical = Layout::default()
-        .direction(Direction::Vertical)
-        .constraints([
-            Constraint::Percentage((100 - percent_y) / 2),
-            Constraint::Percentage(percent_y),
-            Constraint::Percentage((100 - percent_y) / 2),
-        ])
-        .split(area);
-    Layout::default()
-        .direction(Direction::Horizontal)
-        .constraints([
-            Constraint::Percentage((100 - percent_x) / 2),
-            Constraint::Percentage(percent_x),
-            Constraint::Percentage((100 - percent_x) / 2),
-        ])
-        .split(vertical[1])[1]
+    gaki_tui_ui::atoms::empty_row::empty_list_rows(theme::get(), message)
 }
 
 /// `secs` as `YYYY-MM-DD HH:MM` (UTC).

@@ -447,7 +447,7 @@ pub async fn shared_roster() -> Vec<Friend> {
         let roster = state.roster.read().unwrap();
         roster
             .values()
-            .filter(|f| libgaki::ops::social::is_friend(f))
+            .filter(|f| gaki_app::social::is_friend(f))
             .cloned()
             .collect()
     };
@@ -462,10 +462,10 @@ pub async fn shared_roster() -> Vec<Friend> {
     friends
 }
 
-pub use libgaki::ops::auth::SessionStatus;
+pub use gaki_app::auth::SessionStatus;
 
 async fn status_from_slot(slot: &Slot) -> SessionStatus {
-    libgaki::ops::auth::session_status(slot.client.as_ref()).await
+    gaki_app::auth::session_status(slot.client.as_ref()).await
 }
 
 /// Report the shared session's health, (re)establishing it from the stored token if

@@ -4,8 +4,8 @@ use crate::cli::*;
 use crate::commands::common::*;
 
 use anyhow::{Context, Result};
+use gaki_app::install::{self, InstallRequest, Signalled};
 use libgaki::core::error::{ErrorKind, TypedError, classify};
-use libgaki::ops::install::{self, InstallRequest, Signalled};
 use libgaki::steam_client::SteamClient;
 use std::path::PathBuf;
 

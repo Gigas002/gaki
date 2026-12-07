@@ -6,7 +6,6 @@ use gaki_tui::app::browser::{Action, Browser};
 use gaki_tui::app::game::Game;
 use gaki_tui::app::steam::LibraryGame;
 use gaki_tui::keymap::{self, Keymap, LibraryAction};
-use gaki_tui::ui;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 
@@ -22,14 +21,29 @@ fn render<F: FnOnce(&mut ratatui::Frame)>(w: u16, h: u16, draw: F) -> String {
         .collect()
 }
 
+/// Point the config and caches at a directory of this test process's own, under
+/// `CARGO_TARGET_TMPDIR`: parallel runs of this binary (`scripts/stress.sh`) must not
+/// share files. Made once per process, cleared of anything an earlier process with the
+/// same PID left; the other tests wait for it.
+fn isolate_config() {
+    static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+    DIR.get_or_init(|| {
+        let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
+            "{}-{}",
+            module_path!(),
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("create the test config dir");
+        // The TUI's cache follows it (`utils::paths::cache_directory`).
+        libgaki::core::config::set_config_dir(dir.clone());
+        dir
+    });
+}
+
 #[test]
 fn a_custom_keymap_shows_everywhere() {
-    let dir = std::env::temp_dir().join("gaki-tui-keymap-live");
-    libgaki::core::config::set_config_dir(dir.clone());
-    // SAFETY: set before anything reads it, in this single-test process.
-    unsafe {
-        std::env::set_var("XDG_CACHE_HOME", &dir);
-    }
+    isolate_config();
     keymap::install(
         Keymap::parse(
             "[library]\nfilter = \"ctrl+f\"\nfavourite = \"*\"\nhide = []\nsteam_page = [\"e\", \"F5\"]\nachievements = \"alt+a\"\n[installs]\npause = \"z\"\n[overlay]\ndown = [\"j\", \"ctrl+n\"]\n[friends]\nprofile = \"alt+v\"\n[dlc]\nenable = \"+\"\n",
@@ -39,7 +53,8 @@ fn a_custom_keymap_shows_everywhere() {
     assert_eq!(keymap::get().label(LibraryAction::SteamPage), "e / F5");
 
     let help = render(100, 120, |f| {
-        f.render_widget(ui::help::help(0, f.area().width), f.area())
+        let vm = gaki_tui::screens::help::view_model::build(0);
+        gaki_tui::screens::help::view::draw(f, f.area(), &vm)
     });
     assert!(help.contains("ctrl+f"), "{help}");
     assert!(help.contains("e / F5"), "{help}");
@@ -49,7 +64,8 @@ fn a_custom_keymap_shows_everywhere() {
 
     let dlc = render(80, 10, |f| {
         let browser = Browser::new(Vec::new());
-        f.render_widget(ui::dlc::dlc(&browser), f.area())
+        let vm = gaki_tui::screens::dlc::view_model::build(&browser);
+        gaki_tui::screens::dlc::view::draw(f, f.area(), &vm)
     });
     assert!(dlc.contains("[+] enable"), "{dlc}");
 
@@ -71,15 +87,23 @@ fn a_custom_keymap_shows_everywhere() {
         size_on_disk: None,
     })]);
     let footer = render(160, 2, |f| {
-        f.render_widget(ui::status::status_bar(&browser, None), f.area())
+        f.render_widget(
+            gaki_tui::screens::library::widgets::status_bar::render(
+                &gaki_tui::screens::library::widgets::status_bar::props(&browser, None),
+            ),
+            f.area(),
+        )
     });
     assert!(footer.contains("[ctrl+f] filter"), "{footer}");
     assert!(footer.contains("[*] fav"), "{footer}");
 
     #[cfg(feature = "install")]
     {
-        let view = gaki_tui::app::browser::installs::InstallsView::with_rows(Vec::new());
-        let installs = render(160, 10, |f| ui::installs::draw(f, f.area(), &view));
+        let view = gaki_tui::screens::installs::InstallsView::with_rows(Vec::new());
+        let installs = render(160, 10, |f| {
+            let vm = gaki_tui::screens::installs::view_model::build(&view);
+            gaki_tui::screens::installs::view::draw(f, f.area(), &vm)
+        });
         assert!(installs.contains("[z] pause"), "{installs}");
         assert!(!installs.contains("[p] pause"), "{installs}");
     }

@@ -114,6 +114,7 @@ pub fn in_daemon() -> bool {
 /// Write `s` to the given stream — to the captured channel if inside a daemon
 /// `scoped` context, otherwise to the real process stream.
 pub fn write(stream: Stream, s: &str) {
+    let s = &*style::terminal_safe(s);
     #[cfg(feature = "authentication")]
     let routed = CTX
         .try_with(|ctx| {

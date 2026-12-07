@@ -60,7 +60,7 @@ fn idle_expired(busy: bool, idle_for: Duration, timeout: Option<Duration>) -> bo
 
 fn busy() -> bool {
     #[cfg(feature = "install")]
-    let installing = !libgaki::ops::install::active_installs()
+    let installing = !gaki_app::install::active_installs()
         .lock()
         .unwrap()
         .is_empty();

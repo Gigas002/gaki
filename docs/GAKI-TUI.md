@@ -355,7 +355,7 @@ layout, so it can be edited by hand:
 
 | Key             | Meaning                                                                                                                                   |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `allowed_games` | the app types listed: any of `Game`, `DLC`, `Driver`, `Application`, `Config`, `Demo`, `Tool`, `Unknown`. The default is `Game` and `DLC` |
+| `allowed_games` | the app types listed: any of `Game`, `DLC`, `Driver`, `Application`, `Config`, `Demo`, `Tool`, `Unknown`. The default is `Game` and `DLC`. The library listing doesn't say an app's type, so every entry counts as `Game` for now: only leaving `Game` out changes the list (it empties it) |
 | `check_updates` | check the installed games for updates after the library loads (`true`)                                                                    |
 | `store_regions` | the regions the Store overlay compares prices in, e.g. `["US", "DE", "JP"]`; empty (the default) means your account's country             |
 

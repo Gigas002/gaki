@@ -1,16 +1,18 @@
 //! Renders the Installs overlay (`X`) into an off-screen `TestBackend`.
 #![cfg(feature = "install")]
 
-use gaki_tui::app::browser::installs::{ForgetConfirm, InstallsView};
-use gaki_tui::ui;
-use libgaki::ops::install::{InstallRow, RUNNING_ELSEWHERE};
+use gaki_app::install::{InstallRow, RUNNING_ELSEWHERE};
+use gaki_tui::screens::installs::{ForgetConfirm, InstallsView};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 
 fn render(view: &InstallsView, width: u16, height: u16) -> String {
     let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
     terminal
-        .draw(|frame| ui::installs::draw(frame, frame.area(), view))
+        .draw(|frame| {
+            let vm = gaki_tui::screens::installs::view_model::build(view);
+            gaki_tui::screens::installs::view::draw(frame, frame.area(), &vm)
+        })
         .unwrap();
     let buffer = terminal.backend().buffer();
     (0..height)
@@ -78,8 +80,8 @@ fn forget_with_files_warns() {
 
 #[test]
 fn the_duplicates_tab_lists_keep_and_stale_copies() {
-    use gaki_tui::app::browser::installs::{DuplicatesTab, InstallsTab};
     use gaki_tui::app::steam::{DuplicateRow, StaleCopy};
+    use gaki_tui::screens::installs::{DuplicatesTab, InstallsTab};
     let gib = 1024 * 1024 * 1024;
     let mut view = InstallsView::with_rows(Vec::new());
     view.tab = InstallsTab::Duplicates;
@@ -112,7 +114,7 @@ fn the_duplicates_tab_lists_keep_and_stale_copies() {
 
 #[test]
 fn the_duplicates_tab_says_when_there_are_none() {
-    use gaki_tui::app::browser::installs::{DuplicatesTab, InstallsTab};
+    use gaki_tui::screens::installs::{DuplicatesTab, InstallsTab};
     let mut view = InstallsView::with_rows(Vec::new());
     view.tab = InstallsTab::Duplicates;
     view.duplicates = Some(DuplicatesTab::with(Vec::new()));
@@ -125,7 +127,7 @@ fn the_duplicates_tab_says_when_there_are_none() {
 
 #[test]
 fn the_transfer_tab_shows_the_file_scope_and_keys() {
-    use gaki_tui::app::browser::installs::InstallsTab;
+    use gaki_tui::screens::installs::InstallsTab;
     let mut view = InstallsView::with_rows(Vec::new());
     view.tab = InstallsTab::Transfer;
     let screen = render(&view, 130, 14);
@@ -138,8 +140,8 @@ fn the_transfer_tab_shows_the_file_scope_and_keys() {
 
 #[test]
 fn the_transfer_tab_lists_an_import_plan_and_asks() {
-    use gaki_tui::app::browser::installs::InstallsTab;
     use gaki_tui::app::browser::job::Load;
+    use gaki_tui::screens::installs::InstallsTab;
     use libgaki::library::transfer::{ImportPlan, LibraryEntry};
     let entry = |app_id: u32, name: &str, branch: Option<&str>| LibraryEntry {
         app_id,

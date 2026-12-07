@@ -1,6 +1,7 @@
 use crate::launch::pipeline::{LaunchError, LaunchErrorKind, PipelineContext, PipelineStage};
 use async_trait::async_trait;
 
+/// The stage that finds the game's install directory and executable.
 pub struct ResolveGameStage;
 
 #[async_trait]

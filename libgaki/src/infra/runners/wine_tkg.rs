@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+/// Runs Windows games under a Proton or Wine build.
 pub struct WineTkgRunner;
 
 /// Steam integration facts, derived per phase.

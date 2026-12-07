@@ -2,16 +2,18 @@
 //! `TestBackend` and checks what it paints.
 
 use gaki_tui::app::browser::Browser;
-use gaki_tui::app::browser::depots::Load;
 use gaki_tui::app::steam::Depot;
-use gaki_tui::ui;
+use gaki_tui::screens::depots::Load;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 
 fn render(browser: &Browser, width: u16, height: u16) -> String {
     let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
     terminal
-        .draw(|frame| ui::depots::draw(frame, frame.area(), browser))
+        .draw(|frame| {
+            let vm = gaki_tui::screens::depots::view_model::build(&browser.depots);
+            gaki_tui::screens::depots::view::draw(frame, frame.area(), &vm)
+        })
         .unwrap();
     let buffer = terminal.backend().buffer();
     (0..height)
@@ -59,8 +61,8 @@ fn a_failed_depot_list_says_why() {
 #[cfg(feature = "depot")]
 #[test]
 fn the_file_view_scrolls_to_the_highlight_and_shows_the_prompt() {
-    use gaki_tui::app::browser::depots::files::{FilesInput, FilesView};
-    use libgaki::ops::depot::{DepotFiles, EntryKind, ManifestFileEntry};
+    use gaki_app::depot::{DepotFiles, EntryKind, ManifestFileEntry};
+    use gaki_tui::screens::depots::files::{FilesInput, FilesView};
 
     let files = (0..50)
         .map(|i| ManifestFileEntry {
