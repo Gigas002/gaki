@@ -7,8 +7,8 @@
 #   scripts/gates.sh STEP [LEVEL]    one gate, e.g. `clippy full` or `test minimal`
 #
 # Steps:  fmt typos crates deny clippy test doc
-# Levels: minimal (--no-default-features), default, full (--all-features); clippy and
-#         test run all three when LEVEL is omitted.
+# Levels: minimal (--no-default-features), default, full (--all-features); clippy,
+#         test and doc run all three when LEVEL is omitted.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -62,7 +62,12 @@ step() {
                 # shellcheck disable=SC2086
                 run "test $level" cargo test "${LOCKED[@]}" --workspace $flag
             done ;;
-        doc) RUSTDOCFLAGS="${RUSTDOCFLAGS:--D warnings}" run doc cargo doc "${LOCKED[@]}" --workspace --no-deps --all-features ;;
+        doc)
+            for level in "${levels[@]}"; do
+                local flag; flag=$(level_flag "$level") || exit 2
+                # shellcheck disable=SC2086
+                RUSTDOCFLAGS="${RUSTDOCFLAGS:--D warnings}" run "doc $level" cargo doc "${LOCKED[@]}" --workspace --no-deps $flag
+            done ;;
         *) echo "unknown step '$step' (fmt typos crates deny clippy test doc)" >&2; exit 2 ;;
     esac
 }

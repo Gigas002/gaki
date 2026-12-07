@@ -17,7 +17,7 @@
 //! * An explicit filter (the CLI's `--log`): full manual control, overriding
 //!   the verbosity.
 //!
-//! The daemon uses [`init_daemon_logging`] instead, which also relays each forwarded
+//! The daemon uses `init_daemon_logging` instead, which also relays each forwarded
 //! command's events to its client at that client's `-v` level.
 
 use libgaki::infra::logging::relay;
