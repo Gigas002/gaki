@@ -567,7 +567,6 @@ impl CloudClient {
     /// A client over a signed-in `connection`.
     pub fn new(connection: Connection) -> Self {
         let steam_id = u64::from(connection.steam_id());
-        gaki_steam_vent::install_crypto_provider();
         Self {
             connection,
             steam_id,

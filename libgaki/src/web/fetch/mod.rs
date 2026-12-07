@@ -93,7 +93,6 @@ impl Fetcher {
 /// client (no user agent of gaki's, no timeout); `Ok(None)` when none does. A body that
 /// fails to read is an error.
 pub async fn first_found(urls: impl IntoIterator<Item = String>) -> Result<Option<Vec<u8>>> {
-    gaki_steam_vent::install_crypto_provider();
     for url in urls {
         match reqwest::get(&url).await {
             Ok(resp) if resp.status().is_success() => {

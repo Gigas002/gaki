@@ -28,17 +28,6 @@ mod transport;
 #[cfg(test)]
 mod test_support;
 
-/// Make ring the process's TLS crypto provider. Every HTTPS client and the
-/// CM websocket need one, so call this before building either; calling it
-/// again does nothing.
-pub fn install_crypto_provider() {
-    // Fails only when a provider is already installed, which is the goal.
-    // rustls 0.23.48 deprecates ring's provider (no post-quantum key
-    // exchange); gaki keeps it (docs/DECISIONS.md, 2026-12-06).
-    #[allow(deprecated)]
-    let _ = rustls::crypto::ring::default_provider().install_default();
-}
-
 pub use base::{
     ConnectionTrait, NetMessageHeader, ReadonlyConnection, ReceivableMessage, SendableMessage,
     ServiceMethodRequest,

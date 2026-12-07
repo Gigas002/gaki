@@ -114,9 +114,10 @@ cargo build -p gaki-cli --release --features store,market
 cargo build -p gaki-tui --release --no-default-features
 ```
 
-TLS everywhere (the CM websocket and every HTTPS request) runs on rustls with
-the `ring` crypto provider, not rustls's default AWS-LC, which builds a whole
-C crypto library and is the slowest crate to compile.
+TLS everywhere (the CM websocket and every HTTPS request) runs on rustls's
+default `aws-lc-rs` crypto provider with post-quantum key exchange
+(`prefer-post-quantum`). Clean builds compile `aws-lc-sys` (C toolchain and
+`cmake`).
 
 ## The three-level matrix
 

@@ -81,7 +81,8 @@ avoided on purpose (the comments on `reqwest` and `rustls` in `Cargo.toml`).
 audited). **Cost**: the connections use classical X25519 key exchange. Unlike a download
 tool, gaki sends Steam refresh tokens, which last months, so recorded traffic decrypted by
 a future quantum computer would expose a token that may still be valid. Revisit when ring
-gains ML-KEM or rustls 0.24 ships, or sooner if the user prefers AWS-LC.
+gains ML-KEM or rustls 0.24 ships, or sooner if the user prefers AWS-LC. Reversed on
+2026-12-07 ("TLS switches from ring to AWS-LC").
 
 ## 2026-12-06 Logging set-up in gaki-cli, the relay in libgaki
 
@@ -194,3 +195,24 @@ libgaki's two).
 to gaki-app). No tag and no release: that waits for the owner.
 **Why**: the unreleased changes are breaking for libgaki's users, and before 1.0 a breaking
 change bumps the minor version (RELEASE.md).
+
+## 2026-12-07 TLS switches from ring to AWS-LC
+
+**Decision** (the user): TLS moves off `ring` to rustls's default `aws-lc-rs` provider
+(`reqwest` feature `rustls`, `rustls = "0.23"` with default features including
+`prefer-post-quantum`), reversing the 2026-12-06 entry. `install_crypto_provider` and its
+call sites are removed because `reqwest` and `rustls` now select `aws-lc-rs` automatically.
+**Why**: `rustls` 0.23.48 deprecates `ring` because it lacks post-quantum key exchange,
+and gaki transmits long-lived Steam refresh tokens; using rustls's default provider avoids
+carrying a deprecated provider and the manual provider-installation plumbing.
+**Alternatives**: keeping `ring` (`#[allow(deprecated)]`, classical X25519 only); keeping
+`reqwest`'s `rustls-no-provider` with an explicit `aws_lc_rs` install (keeps `quinn`'s
+uncompiled optional entries out of `Cargo.lock`, at the cost of keeping
+`install_crypto_provider` across every HTTP/TLS call site).
+**Cost**: clean builds compile `aws-lc-sys` (C library, needs cmake and a C toolchain) and
+take longer; `.cargo/config.toml` sets `AWS_LC_SYS_USE_SYSTEM = "0"` (overridable) so
+`aws-lc-sys` builds its bundled static copy instead of auto-detecting a cohabiting system
+`/usr/lib/aws-lc/libcrypto.so` that collides with OpenSSL's `/usr/lib/libcrypto.so` when
+`libdbus-sys` puts `-L/usr/lib` ahead of it. `reqwest`'s `rustls` feature also leaves
+uncompiled optional `quinn`/`ring` entries in `Cargo.lock` via `quinn?/rustls-aws-lc-rs`
+(never built unless `http3` is enabled).

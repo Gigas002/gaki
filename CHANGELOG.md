@@ -10,8 +10,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - Dependencies updated to their latest compatible versions; dependabot groups its updates
-  into one weekly pull request. TLS keeps ring's
-  provider, which rustls now deprecates (DECISIONS.md).
+  into one weekly pull request.
+- TLS uses rustls's default `aws-lc-rs` crypto provider (with post-quantum key exchange)
+  instead of `ring`, and `install_crypto_provider` is removed from `gaki-steam-vent` and
+  `libgaki` (DECISIONS.md).
 - `libgaki`: the use cases (`ops`) are a crate of their own, `gaki-app` (`libgaki::ops::x`
   is `gaki_app::x`); the logging set-up (`infra::logging::cli`) moved into gaki-cli;
   `web::fetch` and `web::protondb` are new.
