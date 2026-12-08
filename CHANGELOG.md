@@ -7,6 +7,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
 ### Changed
 
 - Dependencies updated to their latest compatible versions; dependabot groups its updates
