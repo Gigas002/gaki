@@ -108,16 +108,31 @@ where
     })?
 }
 
-/// Best-effort: open `url` in the user's default browser. Returns whether a
-/// launcher process could be spawned (the URL is always also printed).
+/// Best-effort: open `url` in the user's default browser via the XDG desktop
+/// portal (`org.freedesktop.portal.OpenURI`). Returns whether the portal
+/// accepted the request (the URL is always also printed).
 pub fn open_in_browser(url: &str) -> bool {
     if !crate::core::steam_urls::is_web_url(url) {
         return false;
     }
-    std::process::Command::new("xdg-open")
-        .arg(url)
-        .spawn()
-        .is_ok()
+    let Ok(uri) = ashpd::Uri::parse(url) else {
+        return false;
+    };
+    let open = async move {
+        ashpd::desktop::open_uri::OpenFileRequest::default()
+            .send_uri(&uri)
+            .await?
+            .response()
+    };
+    let result = match tokio::runtime::Handle::try_current() {
+        Ok(handle) => tokio::task::block_in_place(|| handle.block_on(open)),
+        Err(_) => tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .map_err(ashpd::Error::from)
+            .and_then(|rt| rt.block_on(open)),
+    };
+    result.is_ok()
 }
 
 /// Build the `checkid_setup` URL the browser is sent to on `steamcommunity.com`.

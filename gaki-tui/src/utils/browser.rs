@@ -1,23 +1,24 @@
-//! Open a URL in the default browser (`xdg-open`). Call from a worker: the
-//! launcher can block while locating or starting the browser.
+//! Open a URL in the default browser via the XDG desktop portal
+//! (`org.freedesktop.portal.OpenURI`). Call from a worker: the portal call
+//! waits for the desktop response.
 use crate::utils::error::TuiError;
-use std::process::{Command, Stdio};
 
 /// Open `url` in the default browser; refuses anything but a web address.
 pub fn open(url: &str) -> Result<(), TuiError> {
     if !libgaki::core::steam_urls::is_web_url(url) {
         return Err(TuiError::Problem(format!("not a web address: {url}")));
     }
-    let status = Command::new("xdg-open")
-        .arg(url)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()?;
-    if !status.success() {
-        return Err(TuiError::Problem(format!(
-            "Browser launcher exited with {status}"
-        )));
-    }
+    let uri =
+        ashpd::Uri::parse(url).map_err(|e| TuiError::Problem(format!("invalid URL {url}: {e}")))?;
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    rt.block_on(async {
+        ashpd::desktop::open_uri::OpenFileRequest::default()
+            .send_uri(&uri)
+            .await?
+            .response()
+    })
+    .map_err(|e| TuiError::Problem(format!("XDG portal OpenURI failed: {e}")))?;
     Ok(())
 }

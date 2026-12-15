@@ -38,7 +38,7 @@ fn install_store() -> Result<()> {
     static INSTALLED: OnceLock<std::result::Result<(), String>> = OnceLock::new();
     INSTALLED
         .get_or_init(|| {
-            dbus_secret_service_keyring_store::Store::new()
+            zbus_secret_service_keyring_store::Store::new()
                 .map(|store| keyring_core::set_default_store(store))
                 .map_err(|e| unavailable(&e).to_string())
         })
