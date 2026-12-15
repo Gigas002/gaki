@@ -36,6 +36,10 @@ libgameprofiles = "0.1"
 # gaki-steam-cdn: AES-256 for depot chunks and encrypted manifest file names
 aes = "0.9"
 anyhow = "1"
+ashpd = { version = "0.14", default-features = false, features = [
+    "tokio",
+    "open_uri",
+] }
 async-trait = "0.1"
 # gaki-steam-cdn: encrypted manifest file names
 base64 = "0.23"
@@ -61,8 +65,8 @@ image = { version = "0.25", default-features = false, features = [
     "webp",
 ] }
 itertools = "0.15"
-# The Secret Service backend keyring 3's `sync-secret-service` used (libdbus)
-dbus-secret-service-keyring-store = { version = "1", features = [
+# Pure-Rust Secret Service backend (zbus 6 fork until upstream merges)
+zbus-secret-service-keyring-store = { git = "https://github.com/7schmiede/zbus-secret-service-keyring-store", branch = "zbus-6", features = [
     "crypto-rust",
 ] }
 # The keyring `Entry` API; the store above backs it

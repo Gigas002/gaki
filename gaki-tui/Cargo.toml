@@ -35,6 +35,7 @@ gaki-app = { workspace = true, default-features = false, features = ["library"] 
 gaki-tui-ui.workspace = true
 libgaki = { workspace = true, default-features = false, features = ["library"] }
 anyhow.workspace = true
+ashpd.workspace = true
 clap.workspace = true
 fuzzy-matcher.workspace = true
 image = { workspace = true, optional = true }
