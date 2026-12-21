@@ -23,13 +23,13 @@ license = "GPL-3.0-only"
 repository = "https://github.com/Gigas002/gaki"
 
 [workspace.dependencies]
-gaki-steam-vent-proto = { path = "crates/gaki-steam-vent-proto", version = "0.2.1" }
-gaki-steam-vent-crypto = { path = "crates/gaki-steam-vent-crypto", version = "0.2.1" }
-gaki-steam-vent = { path = "crates/gaki-steam-vent", version = "0.2.1" }
-gaki-steam-cdn = { path = "crates/gaki-steam-cdn", version = "0.2.1" }
-gaki-core = { path = "crates/gaki-core", version = "0.2.1", default-features = false }
-gaki-app = { path = "crates/gaki-app", version = "0.2.1", default-features = false }
-gaki-tui-ui = { path = "crates/gaki-tui-ui", version = "0.2.1" }
+gaki-steam-vent-proto = { path = "crates/gaki-steam-vent-proto", version = "0.2" }
+gaki-steam-vent-crypto = { path = "crates/gaki-steam-vent-crypto", version = "0.2" }
+gaki-steam-vent = { path = "crates/gaki-steam-vent", version = "0.2" }
+gaki-steam-cdn = { path = "crates/gaki-steam-cdn", version = "0.2" }
+gaki-core = { path = "crates/gaki-core", version = "0.2", default-features = false }
+gaki-app = { path = "crates/gaki-app", version = "0.2", default-features = false }
+gaki-tui-ui = { path = "crates/gaki-tui-ui", version = "0.2" }
 # The profile format and its shared checks (D9), shared with lootrs and sruman
 libgameprofiles = "0.1"
 
@@ -84,11 +84,11 @@ lzma-rust2 = { version = "0.26", default-features = false, features = [
 num_enum = "0.7"
 # rust-protobuf runtime. >=3.7.2 for RUSTSEC-2024-0437 (unbounded recursion on
 # nested messages); every binding is generated in-tree against it.
-protobuf = "3.7.2"
+protobuf = "3"
 # Pure-Rust codegen (no protoc); tracks the `protobuf` runtime
-protobuf-codegen = "3.7.2"
+protobuf-codegen = "3"
 # gaki-steam-vent-proto's build.rs: parses the protos to map EMsg kinds
-protobuf-parse = "3.7.2"
+protobuf-parse = "3"
 # Terminal QR rendering for `login --qr`
 qrcode = { version = "0.15", default-features = false }
 # Crossterm comes re-exported as `ratatui::crossterm`, which keeps the two in step.
