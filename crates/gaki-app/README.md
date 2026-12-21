@@ -6,7 +6,7 @@ prints, prompts or parses flags, so the two frontends share the behaviour and di
 in how they present it.
 
 May depend on: `gaki-core`; restricted libraries: `serde_json`, `toml`
-([docs/CRATES.md](../../docs/CRATES.md)).
+([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

@@ -4,7 +4,7 @@ gaki-tui's design system: the look, from plain values. It knows no game, account
 Steam type, so a screen hands it text and numbers and it draws them.
 
 May depend on: no workspace crate; restricted libraries: `ratatui`
-([docs/CRATES.md](../../docs/CRATES.md)).
+([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

@@ -6,7 +6,7 @@ signed-in Steam connection for the commands that follow. The commands are in the
 [README](../../README.md) and `gaki-cli --help`.
 
 May depend on: `gaki-app`, `gaki-core`; restricted libraries: `clap`, `serde_json`,
-`tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
+`tracing-subscriber` ([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

@@ -5,7 +5,7 @@ reads keys, runs the use cases in `gaki-app` on a worker thread, and draws with 
 design system in `gaki-tui-ui`.
 
 May depend on: `gaki-app`, `gaki-tui-ui`, `gaki-core`; restricted libraries: `clap`,
-`image`, `ratatui`, `toml`, `tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
+`image`, `ratatui`, `toml`, `tracing-subscriber` ([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |

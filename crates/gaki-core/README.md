@@ -6,7 +6,7 @@ configuration model. It prints nothing and parses no command line; `gaki-app` bu
 use cases on it.
 
 May depend on: `gaki-steam-cdn`, `gaki-steam-vent`, `gaki-steam-vent-proto`; restricted
-libraries: `reqwest`, `serde_json`, `toml` ([docs/CRATES.md](../../docs/CRATES.md)).
+libraries: `reqwest`, `serde_json`, `toml` ([crates/README.md](../README.md)).
 
 | Module | What |
 | ------ | ---- |
