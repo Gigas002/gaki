@@ -1,14 +1,14 @@
 [workspace]
 members = [
-    "gaki-steam-vent-proto",
-    "gaki-steam-vent-crypto",
-    "gaki-steam-vent",
-    "gaki-steam-cdn",
-    "libgaki",
-    "gaki-app",
-    "gaki-cli",
-    "gaki-tui-ui",
-    "gaki-tui",
+    "crates/gaki-steam-vent-proto",
+    "crates/gaki-steam-vent-crypto",
+    "crates/gaki-steam-vent",
+    "crates/gaki-steam-cdn",
+    "crates/libgaki",
+    "crates/gaki-app",
+    "crates/gaki-cli",
+    "crates/gaki-tui-ui",
+    "crates/gaki-tui",
 ]
 resolver = "3"
 
@@ -23,13 +23,13 @@ license = "GPL-3.0-only"
 repository = "https://github.com/Gigas002/gaki"
 
 [workspace.dependencies]
-gaki-steam-vent-proto = { path = "gaki-steam-vent-proto", version = "0.2.1" }
-gaki-steam-vent-crypto = { path = "gaki-steam-vent-crypto", version = "0.2.1" }
-gaki-steam-vent = { path = "gaki-steam-vent", version = "0.2.1" }
-gaki-steam-cdn = { path = "gaki-steam-cdn", version = "0.2.1" }
-libgaki = { path = "libgaki", version = "0.2.1", default-features = false }
-gaki-app = { path = "gaki-app", version = "0.2.1", default-features = false }
-gaki-tui-ui = { path = "gaki-tui-ui", version = "0.2.1" }
+gaki-steam-vent-proto = { path = "crates/gaki-steam-vent-proto", version = "0.2.1" }
+gaki-steam-vent-crypto = { path = "crates/gaki-steam-vent-crypto", version = "0.2.1" }
+gaki-steam-vent = { path = "crates/gaki-steam-vent", version = "0.2.1" }
+gaki-steam-cdn = { path = "crates/gaki-steam-cdn", version = "0.2.1" }
+libgaki = { path = "crates/libgaki", version = "0.2.1", default-features = false }
+gaki-app = { path = "crates/gaki-app", version = "0.2.1", default-features = false }
+gaki-tui-ui = { path = "crates/gaki-tui-ui", version = "0.2.1" }
 # The profile format and its shared checks (D9), shared with lootrs and sruman
 libgameprofiles = "0.1"
 

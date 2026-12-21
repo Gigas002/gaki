@@ -5,7 +5,7 @@ fetches and decrypts depot manifests, and downloads a depot's files chunk by chu
 the download engine behind libgaki's installs, updates and verification.
 
 May depend on: `gaki-steam-vent`, `gaki-steam-vent-proto`; restricted libraries: `reqwest`
-([docs/CRATES.md](../docs/CRATES.md)).
+([docs/CRATES.md](../../docs/CRATES.md)).
 
 | Module | What |
 | ------ | ---- |

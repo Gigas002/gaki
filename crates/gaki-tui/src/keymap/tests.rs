@@ -192,7 +192,7 @@ fn example_section<A: Actions>(table: &toml::Table) {
 /// default keys, commented out; as shipped it is exactly the defaults.
 #[test]
 fn the_example_file_lists_every_default() {
-    let text = include_str!("../../../examples/keybinds.toml");
+    let text = include_str!("../../../../examples/keybinds.toml");
     assert_eq!(Keymap::parse(text).unwrap(), Keymap::defaults());
     let uncommented: String = text
         .lines()

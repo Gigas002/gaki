@@ -148,7 +148,7 @@ done
 
 ## Adding or gating a feature
 
-- Define it in `libgaki/Cargo.toml`, with what it requires and the
+- Define it in `crates/libgaki/Cargo.toml`, with what it requires and the
   `dep:` dependencies only it needs. Forward it from `gaki-app` (to libgaki's), from
   `gaki-cli` (to both) and, unless
   it's `authentication` or `library`, from `gaki-tui`.

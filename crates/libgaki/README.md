@@ -6,7 +6,7 @@ configuration model. It prints nothing and parses no command line; `gaki-app` bu
 use cases on it.
 
 May depend on: `gaki-steam-cdn`, `gaki-steam-vent`, `gaki-steam-vent-proto`; restricted
-libraries: `reqwest`, `serde_json`, `toml` ([docs/CRATES.md](../docs/CRATES.md)).
+libraries: `reqwest`, `serde_json`, `toml` ([docs/CRATES.md](../../docs/CRATES.md)).
 
 | Module | What |
 | ------ | ---- |
@@ -21,7 +21,7 @@ libraries: `reqwest`, `serde_json`, `toml` ([docs/CRATES.md](../docs/CRATES.md))
 | `steam_client` | The CM connection and the Steam calls: library, PICS, content, store, social, market |
 | `web` | Steam's web endpoints: the store, reviews, news, sign-in, the CM list |
 
-Features (each listed in [docs/FEATURES.md](../docs/FEATURES.md)): `authentication`,
+Features (each listed in [docs/FEATURES.md](../../docs/FEATURES.md)): `authentication`,
 `library`, `install`, `cloud`, `collections` (the default), `versioning`, `depot`,
 `workshop`, `social`, `inventory`, `market`, `store`. Without any, the crate still covers
 the configuration, profiles, Proton discovery, the local library scan and the launch

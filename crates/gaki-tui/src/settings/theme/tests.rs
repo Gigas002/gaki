@@ -88,13 +88,13 @@ fn a_broken_file_names_the_path() {
 
 #[test]
 fn the_example_theme_is_the_default() {
-    let text = include_str!("../../../../examples/theme.toml");
+    let text = include_str!("../../../../../examples/theme.toml");
     assert_eq!(parse(text).unwrap(), Theme::default());
 }
 
 #[test]
 fn the_example_theme_lists_every_name() {
-    let text = include_str!("../../../../examples/theme.toml");
+    let text = include_str!("../../../../../examples/theme.toml");
     let table: toml::Table = toml::from_str(text).unwrap();
     for (section, names) in [("palette", Palette::NAMES), ("styles", Styles::NAMES)] {
         let listed = table[section].as_table().unwrap();

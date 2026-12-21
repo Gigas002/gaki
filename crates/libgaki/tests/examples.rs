@@ -6,7 +6,7 @@ use libgaki::config::{Catalog, Platform, Runner, Severity, ValidationContext};
 
 #[test]
 fn examples_load_and_validate() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples");
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
     let home = Path::new("/home/user");
     let catalog = Catalog::load(&dir, home);
     assert!(
@@ -34,7 +34,7 @@ fn examples_load_and_validate() {
 fn examples_resolve() {
     use libgaki::settings::{Overrides, ProtonBuild, resolve};
 
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples");
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
     let home = Path::new("/home/user");
     let catalog = Catalog::load(&dir, home);
 
@@ -63,7 +63,7 @@ fn the_library_example_parses() {
     use libgaki::config::Platform;
     use libgaki::library::transfer;
 
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/library.toml");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/library.toml");
     let file = transfer::read(&path).unwrap();
     let ids: Vec<u32> = file.games.iter().map(|g| g.app_id).collect();
     assert_eq!(ids, [1245620, 570, 620]);

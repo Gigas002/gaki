@@ -18,5 +18,5 @@ flate = "flate"
 extend-exclude = [
     "target/",
     # Valve's protos, vendored as-is: their typos are field and enum names
-    "gaki-steam-vent-proto/protos/",
+    "crates/gaki-steam-vent-proto/protos/",
 ]

@@ -256,7 +256,7 @@ To rerun it:
    updated" date. For any that changed, read it again and update the quoted
    clauses. Check the robots.txt of any new host gaki contacts.
 2. **The features (§2).** List what gaki sends and where: the endpoints in
-   `libgaki/src/web/` and `steam_client/`, `gaki-app/src/`, the TUI's own lookups,
+   `crates/libgaki/src/web/` and `steam_client/`, `crates/gaki-app/src/`, the TUI's own lookups,
    and anything written into Steam's or a game's files. Give each new or
    changed feature a row, with a rating and the clause.
 3. **Decide (§3).** For each new gray area or broken rule, propose a way to

@@ -156,7 +156,7 @@ None is on crates.io yet, and `libgaki`'s API may change before 1.0.
 `gaki-steam-cdn` is gaki's own copy of
 [`aurelia-steam-cdn`](https://github.com/Drackrath/aurelia-steam-cdn), Aurelia's
 fork of [steam-cdn](https://github.com/OccamyLab/steam-cdn); its
-[README](gaki-steam-cdn/README.md) lists what changed. The Steam protocol and
+[README](crates/gaki-steam-cdn/README.md) lists what changed. The Steam protocol and
 friend chat live in `gaki-steam-vent` and `gaki-steam-vent-proto`, gaki's own
 copies of [`aurelia-steam-vent`](https://codeberg.org/Drackrath/aurelia-steam-vent),
 [`aurelia-steam-vent-chat`](https://codeberg.org/Drackrath/aurelia-steam-vent-chat)
@@ -165,8 +165,8 @@ copies of [`aurelia-steam-vent`](https://codeberg.org/Drackrath/aurelia-steam-ve
 [steam-vent-proto](https://codeberg.org/steam-vent/proto), with the login
 cryptography in `gaki-steam-vent-crypto` (from steam-vent-crypto,
 another-steam-totp and steam-machine-id); their READMEs
-([vent](gaki-steam-vent/README.md), [proto](gaki-steam-vent-proto/README.md),
-[crypto](gaki-steam-vent-crypto/README.md)) list what changed.
+([vent](crates/gaki-steam-vent/README.md), [proto](crates/gaki-steam-vent-proto/README.md),
+[crypto](crates/gaki-steam-vent-crypto/README.md)) list what changed.
 
 ---
 

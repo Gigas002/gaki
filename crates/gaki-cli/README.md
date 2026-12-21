@@ -3,10 +3,10 @@
 The command-line frontend: parses the arguments, runs the use cases in `gaki-app`, and
 formats their results as text. It also runs the session daemon, which keeps one
 signed-in Steam connection for the commands that follow. The commands are in the
-[README](../README.md) and `gaki-cli --help`.
+[README](../../README.md) and `gaki-cli --help`.
 
 May depend on: `gaki-app`, `libgaki`; restricted libraries: `clap`, `serde_json`,
-`tracing-subscriber` ([docs/CRATES.md](../docs/CRATES.md)).
+`tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
 
 | Module | What |
 | ------ | ---- |
