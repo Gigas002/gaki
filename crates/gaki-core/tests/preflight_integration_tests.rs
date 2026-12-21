@@ -1,8 +1,8 @@
 //! The preflight checks before a game starts.
 
-use libgaki::infra::runners::CommandSpec;
-use libgaki::launch::pipeline::{LaunchPipeline, PipelineContext};
-use libgaki::launch::stages::preflight::PreflightStage;
+use gaki_core::infra::runners::CommandSpec;
+use gaki_core::launch::pipeline::{LaunchPipeline, PipelineContext};
+use gaki_core::launch::stages::preflight::PreflightStage;
 use std::path::Path;
 
 #[tokio::test]
@@ -12,14 +12,14 @@ async fn test_pipeline_preflight_prevents_spawn() {
     // We add a dummy success stage that should NOT be reached if preflight fails
     struct SpawnShouldNotBeReached;
     #[async_trait::async_trait]
-    impl libgaki::launch::pipeline::PipelineStage for SpawnShouldNotBeReached {
+    impl gaki_core::launch::pipeline::PipelineStage for SpawnShouldNotBeReached {
         fn name(&self) -> &str {
             "SpawnProcess"
         }
         async fn execute(
             &self,
             _ctx: &mut PipelineContext,
-        ) -> Result<(), libgaki::launch::pipeline::LaunchError> {
+        ) -> Result<(), gaki_core::launch::pipeline::LaunchError> {
             panic!("SpawnProcess stage reached but should have been prevented by Preflight!");
         }
     }
@@ -41,9 +41,9 @@ async fn test_pipeline_preflight_prevents_spawn() {
 
 #[tokio::test]
 async fn test_spawn_process_failure_diagnostics() {
-    use libgaki::infra::runners::CommandSpec;
-    use libgaki::launch::pipeline::{LaunchErrorKind, LaunchPipeline, PipelineContext};
-    use libgaki::launch::stages::spawn_process::SpawnProcessStage;
+    use gaki_core::infra::runners::CommandSpec;
+    use gaki_core::launch::pipeline::{LaunchErrorKind, LaunchPipeline, PipelineContext};
+    use gaki_core::launch::stages::spawn_process::SpawnProcessStage;
 
     let mut pipeline = LaunchPipeline::new();
     pipeline.add_stage(Box::new(SpawnProcessStage));
@@ -58,37 +58,39 @@ async fn test_spawn_process_failure_diagnostics() {
     // We need a dummy runner that will actually try to launch
     struct FailingRunner;
     #[async_trait::async_trait]
-    impl libgaki::infra::runners::Runner for FailingRunner {
+    impl gaki_core::infra::runners::Runner for FailingRunner {
         fn name(&self) -> &str {
             "FailingRunner"
         }
         async fn prepare_prefix(
             &self,
-            _: &libgaki::infra::runners::LaunchContext,
-        ) -> Result<(), libgaki::launch::pipeline::LaunchError> {
+            _: &gaki_core::infra::runners::LaunchContext,
+        ) -> Result<(), gaki_core::launch::pipeline::LaunchError> {
             Ok(())
         }
         async fn build_env(
             &self,
-            _: &libgaki::infra::runners::LaunchContext,
-        ) -> Result<std::collections::HashMap<String, String>, libgaki::launch::pipeline::LaunchError>
-        {
+            _: &gaki_core::infra::runners::LaunchContext,
+        ) -> Result<
+            std::collections::HashMap<String, String>,
+            gaki_core::launch::pipeline::LaunchError,
+        > {
             Ok(std::collections::HashMap::new())
         }
         async fn build_command(
             &self,
-            _: &libgaki::infra::runners::LaunchContext,
-        ) -> Result<CommandSpec, libgaki::launch::pipeline::LaunchError> {
+            _: &gaki_core::infra::runners::LaunchContext,
+        ) -> Result<CommandSpec, gaki_core::launch::pipeline::LaunchError> {
             Ok(CommandSpec::default())
         }
         fn launch(
             &self,
             spec: &CommandSpec,
-        ) -> Result<std::process::Child, libgaki::launch::pipeline::LaunchError> {
+        ) -> Result<std::process::Child, gaki_core::launch::pipeline::LaunchError> {
             let res = std::process::Command::new(&spec.program).spawn();
             match res {
                 Ok(child) => Ok(child),
-                Err(e) => Err(libgaki::launch::pipeline::LaunchError::new(
+                Err(e) => Err(gaki_core::launch::pipeline::LaunchError::new(
                     LaunchErrorKind::Process,
                     "spawn failed",
                 )
@@ -112,9 +114,9 @@ async fn test_spawn_process_failure_diagnostics() {
 
 #[tokio::test]
 async fn test_spawn_failure_with_synthetic_lock_shows_hint() {
-    use libgaki::infra::runners::CommandSpec;
-    use libgaki::launch::pipeline::{LaunchErrorKind, LaunchPipeline, PipelineContext};
-    use libgaki::launch::stages::spawn_process::SpawnProcessStage;
+    use gaki_core::infra::runners::CommandSpec;
+    use gaki_core::launch::pipeline::{LaunchErrorKind, LaunchPipeline, PipelineContext};
+    use gaki_core::launch::stages::spawn_process::SpawnProcessStage;
 
     let tmp = tempfile::tempdir().unwrap();
     let lockfile = tmp.path().join(".gaki_launch.lock");
@@ -133,35 +135,37 @@ async fn test_spawn_failure_with_synthetic_lock_shows_hint() {
 
     struct FailingRunner;
     #[async_trait::async_trait]
-    impl libgaki::infra::runners::Runner for FailingRunner {
+    impl gaki_core::infra::runners::Runner for FailingRunner {
         fn name(&self) -> &str {
             "FailingRunner"
         }
         async fn prepare_prefix(
             &self,
-            _: &libgaki::infra::runners::LaunchContext,
-        ) -> Result<(), libgaki::launch::pipeline::LaunchError> {
+            _: &gaki_core::infra::runners::LaunchContext,
+        ) -> Result<(), gaki_core::launch::pipeline::LaunchError> {
             Ok(())
         }
         async fn build_env(
             &self,
-            _: &libgaki::infra::runners::LaunchContext,
-        ) -> Result<std::collections::HashMap<String, String>, libgaki::launch::pipeline::LaunchError>
-        {
+            _: &gaki_core::infra::runners::LaunchContext,
+        ) -> Result<
+            std::collections::HashMap<String, String>,
+            gaki_core::launch::pipeline::LaunchError,
+        > {
             Ok(std::collections::HashMap::new())
         }
         async fn build_command(
             &self,
-            _: &libgaki::infra::runners::LaunchContext,
-        ) -> Result<CommandSpec, libgaki::launch::pipeline::LaunchError> {
+            _: &gaki_core::infra::runners::LaunchContext,
+        ) -> Result<CommandSpec, gaki_core::launch::pipeline::LaunchError> {
             Ok(CommandSpec::default())
         }
         fn launch(
             &self,
             _: &CommandSpec,
-        ) -> Result<std::process::Child, libgaki::launch::pipeline::LaunchError> {
+        ) -> Result<std::process::Child, gaki_core::launch::pipeline::LaunchError> {
             // Force a generic spawn failure
-            Err(libgaki::launch::pipeline::LaunchError::new(
+            Err(gaki_core::launch::pipeline::LaunchError::new(
                 LaunchErrorKind::Process,
                 "generic spawn failure",
             )
@@ -199,10 +203,10 @@ async fn test_spawn_failure_with_synthetic_lock_shows_hint() {
 
 #[tokio::test]
 async fn test_launch_artifacts_generation() {
-    use libgaki::infra::logging::LaunchSession;
-    use libgaki::infra::runners::CommandSpec;
-    use libgaki::launch::pipeline::{LaunchPipeline, PipelineContext};
-    use libgaki::launch::stages::preflight::PreflightStage;
+    use gaki_core::infra::logging::LaunchSession;
+    use gaki_core::infra::runners::CommandSpec;
+    use gaki_core::launch::pipeline::{LaunchPipeline, PipelineContext};
+    use gaki_core::launch::stages::preflight::PreflightStage;
     use tempfile::tempdir;
 
     let tmp_logs = tempdir().unwrap();

@@ -2,9 +2,9 @@
 //! `gaki-cli user`'s order (or how the lookup goes), and the lookup prompt or the keys.
 
 use gaki_app::social::{persona_state_label, visibility_label};
+use gaki_core::steam_client::{UserProfile, unix_to_ymd};
 use gaki_tui_ui::atoms::text::Seg;
 use gaki_tui_ui::tokens::Tone;
-use libgaki::steam_client::{UserProfile, unix_to_ymd};
 
 use super::ProfileView;
 use crate::app::browser::job::Load;
@@ -116,7 +116,7 @@ pub fn profile_lines(profile: &UserProfile) -> Vec<Vec<Seg>> {
     }
     if let Some(summary) = &profile.summary {
         lines.push(Vec::new());
-        for line in libgaki::web::store::strip_html(summary).lines() {
+        for line in gaki_core::web::store::strip_html(summary).lines() {
             lines.push(vec![Seg::new(line, Tone::Value)]);
         }
     }

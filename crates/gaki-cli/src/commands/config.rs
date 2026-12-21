@@ -5,12 +5,12 @@ use crate::commands::common::*;
 
 use anyhow::Result;
 use gaki_app::config::{Change, EnvChange, GameEntryChange, ProxyChange};
-use libgaki::config::Config;
+use gaki_core::config::Config;
 
 /// `config show`: the `config.toml` settings, defaults filled in.
 pub(crate) async fn cmd_config_show() -> Result<()> {
     let config = gaki_app::config::global()?;
-    let path = libgaki::core::config::config_dir()?.join(libgaki::config::CONFIG_FILE);
+    let path = gaki_core::core::config::config_dir()?.join(gaki_core::config::CONFIG_FILE);
     cli_println!("# {}", path.display());
     cli_print!("{}", config.to_toml());
     Ok(())
@@ -70,7 +70,7 @@ fn daemon_reads(key: &str) -> bool {
 /// announces for friends/chat. `offline` is an invisible presence — you appear
 /// offline to friends but still sync your friends list and receive chat.
 pub(crate) async fn cmd_config_presence(mode: Option<ChatPresenceArg>) -> Result<()> {
-    use libgaki::core::config::ChatPresence;
+    use gaki_core::core::config::ChatPresence;
     let changed = mode.is_some();
     let config = match mode {
         Some(mode) => gaki_app::config::set_presence(mode.into())?,
@@ -163,7 +163,7 @@ pub(crate) async fn cmd_config_proxy(
 
 /// `config install-resume [manual|auto]`.
 pub(crate) async fn cmd_config_install_resume(mode: Option<InstallResumeArg>) -> Result<()> {
-    use libgaki::library::backlog::InstallResume;
+    use gaki_core::library::backlog::InstallResume;
     let value = mode.map(|m| match InstallResume::from(m) {
         InstallResume::Manual => "manual".to_owned(),
         InstallResume::Auto => "auto".to_owned(),
@@ -187,7 +187,7 @@ pub(crate) async fn cmd_config_info_cache_ttl(change: Change<u64>) -> Result<()>
     let (config, changed) = set_optional("info_cache_ttl", change.map(|s| s.to_string()))?;
     let effective = config
         .info_cache_ttl
-        .unwrap_or(libgaki::core::config::INFO_CACHE_DEFAULT_TTL_SECS);
+        .unwrap_or(gaki_core::core::config::INFO_CACHE_DEFAULT_TTL_SECS);
     let suffix = if config.info_cache_ttl.is_none() {
         " (default)"
     } else {
@@ -299,7 +299,7 @@ pub(crate) async fn cmd_config_game(args: GameConfigArgs) -> Result<()> {
         platform: change(
             no_platform,
             platform.map(|p| {
-                libgaki::config::Platform::from(libgaki::core::models::DepotPlatform::from(p))
+                gaki_core::config::Platform::from(gaki_core::core::models::DepotPlatform::from(p))
             }),
         ),
         wrappers: change(no_wrappers, (!wrappers.is_empty()).then_some(wrappers)),
@@ -312,7 +312,7 @@ pub(crate) async fn cmd_config_game(args: GameConfigArgs) -> Result<()> {
         },
         shader_cache: change(
             no_shader_cache,
-            shader_cache.map(|text| libgaki::config::ShaderCache::parse(&text)),
+            shader_cache.map(|text| gaki_core::config::ShaderCache::parse(&text)),
         ),
     };
     let (game, changed) = gaki_app::config::update_game_entry(app_id, change).await?;

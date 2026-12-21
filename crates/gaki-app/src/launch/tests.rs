@@ -26,15 +26,15 @@ fn an_uninstalled_game_is_refused() {
     assert!(require_installed(&game(true)).is_ok());
     let err = require_installed(&game(false)).unwrap_err();
     assert_eq!(
-        libgaki::core::error::classify(&err).kind,
+        gaki_core::core::error::classify(&err).kind,
         ErrorKind::InvalidInput
     );
 }
 
 mod choose_proton {
     use super::super::choose_proton;
-    use libgaki::config::Platform;
-    use libgaki::settings::{LaunchSettings, ProtonBuild, ProtonSettings};
+    use gaki_core::config::Platform;
+    use gaki_core::settings::{LaunchSettings, ProtonBuild, ProtonSettings};
 
     fn settings(platform: Option<Platform>, build: Option<ProtonBuild>) -> LaunchSettings {
         LaunchSettings {

@@ -25,9 +25,9 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 
-use libgaki::core::error::{ErrorKind, TypedError};
-use libgaki::library::depot_browser::EntryKind;
-use libgaki::steam_client::SteamClient;
+use gaki_core::core::error::{ErrorKind, TypedError};
+use gaki_core::library::depot_browser::EntryKind;
+use gaki_core::steam_client::SteamClient;
 
 /// The file in a game's shader cache that records the fetched buckets.
 pub const STATE_FILE: &str = "gaki-precache.toml";
@@ -154,7 +154,10 @@ impl Report {
                     BucketStatus::Skipped => "not needed".to_owned(),
                     BucketStatus::Current => "up to date".to_owned(),
                     BucketStatus::Downloaded { bytes, .. } => {
-                        format!("downloaded ({})", libgaki::core::utils::human_bytes(*bytes))
+                        format!(
+                            "downloaded ({})",
+                            gaki_core::core::utils::human_bytes(*bytes)
+                        )
                     }
                     BucketStatus::Failed { error } => format!("failed: {error}"),
                 };
@@ -275,7 +278,7 @@ pub(crate) fn safe_join(dir: &Path, depot_path: &str) -> Result<PathBuf> {
 /// The `fossilize_replay` to compile with: the official client's, else the
 /// first on `PATH`.
 pub fn find_replayer() -> Option<PathBuf> {
-    let steam = libgaki::core::config::detect_steam_path()
+    let steam = gaki_core::core::config::detect_steam_path()
         .map(|root| root.join(STEAM_REPLAYER))
         .filter(|p| p.is_file());
     steam.or_else(|| {
@@ -296,7 +299,7 @@ pub(crate) fn replay_env(
     user_env: &BTreeMap<String, String>,
 ) -> Vec<(String, OsString)> {
     // Every variable: the replayer compiles for whichever runner runs the game.
-    libgaki::config::ShaderCache::env(dir, libgaki::config::Runner::Proton)
+    gaki_core::config::ShaderCache::env(dir, gaki_core::config::Runner::Proton)
         .into_iter()
         .filter_map(|(key, value)| match user_env.get(key) {
             Some(own) => Some((key.to_owned(), OsString::from(own))),
@@ -444,13 +447,13 @@ async fn fetch(
 /// Whether `app_id` is installed as a native Linux build (no Proton, so no
 /// use for the video bucket).
 async fn is_native_linux(app_id: u32) -> bool {
-    let installed = libgaki::library::scan_installed_app_info()
+    let installed = gaki_core::library::scan_installed_app_info()
         .await
         .unwrap_or_default();
     installed
         .get(&app_id)
         .and_then(|info| {
-            libgaki::library::platform::detect_installed_platform(
+            gaki_core::library::platform::detect_installed_platform(
                 &info.install_path.to_string_lossy(),
             )
         })
@@ -461,7 +464,7 @@ async fn is_native_linux(app_id: u32) -> bool {
 /// compile the pipelines. Needs a connection. Fails `InvalidInput` when
 /// `shader_cache` is `off` for the game.
 pub async fn precache(client: &SteamClient, app_id: u32, options: Options) -> Result<Report> {
-    let settings = libgaki::settings::resolve_user(app_id, &Default::default())?;
+    let settings = gaki_core::settings::resolve_user(app_id, &Default::default())?;
     let dir = settings.shader_cache_dir().ok_or_else(|| {
         TypedError::new(
             ErrorKind::InvalidInput,
@@ -518,7 +521,7 @@ pub async fn precache(client: &SteamClient, app_id: u32, options: Options) -> Re
         Replay::UpToDate
     } else if let Some(replayer) = find_replayer() {
         if let Err(e) =
-            libgaki::config::ShaderCache::create_dirs(&dir, libgaki::config::Runner::Proton)
+            gaki_core::config::ShaderCache::create_dirs(&dir, gaki_core::config::Runner::Proton)
         {
             tracing::warn!(dir = %dir.display(), "can't create the shader cache: {e}");
         }
@@ -551,7 +554,7 @@ pub fn wanted_after_install(app_id: u32) -> bool {
         .map(|c| c.shader_precache)
         .unwrap_or(true);
     enabled
-        && libgaki::settings::resolve_user(app_id, &Default::default())
+        && gaki_core::settings::resolve_user(app_id, &Default::default())
             .is_ok_and(|s| s.shader_cache_dir().is_some())
 }
 

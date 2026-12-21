@@ -1,5 +1,5 @@
 [package]
-name = "libgaki"
+name = "gaki-core"
 description = "Steam client library behind gaki-cli and gaki-tui"
 version.workspace = true
 edition.workspace = true

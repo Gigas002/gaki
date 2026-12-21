@@ -1,12 +1,12 @@
 //! The Steam store: prices, search, deals, wishlists, news and reviews.
 
 use anyhow::Result;
-use libgaki::core::error::{ErrorKind, TypedError};
-use libgaki::steam_client::{
+use gaki_core::core::error::{ErrorKind, TypedError};
+use gaki_core::steam_client::{
     DealsScope, SteamClient, StoreAppInfo, StoreEvent, StorePurchaseOption, WishlistEntry,
     unix_to_ymd,
 };
-pub use libgaki::steam_client::{OwnReview, ReviewDraft};
+pub use gaki_core::steam_client::{OwnReview, ReviewDraft};
 use std::time::Duration;
 
 pub use crate::info::{DEFAULT_COUNTRY, resolve_country};
@@ -19,7 +19,7 @@ pub fn parse_regions(lists: &[String]) -> Result<Vec<String>> {
         if raw.trim().is_empty() {
             continue;
         }
-        let cc = libgaki::core::utils::normalize_country(raw).ok_or_else(|| {
+        let cc = gaki_core::core::utils::normalize_country(raw).ok_or_else(|| {
             TypedError::new(
                 ErrorKind::InvalidInput,
                 format!("invalid country code `{raw}` — use two-letter ISO codes like US,DE,JP"),
@@ -180,7 +180,7 @@ pub struct Listing {
 
 async fn listing(
     client: &SteamClient,
-    page: libgaki::steam_client::QueryPage,
+    page: gaki_core::steam_client::QueryPage,
     country: &str,
 ) -> Result<Listing> {
     let records = records(client, &page.app_ids, country).await?;
@@ -255,18 +255,18 @@ pub async fn news(
     app_id: u32,
     count: u32,
     max_length: u32,
-) -> Result<Vec<libgaki::web::discovery::NewsItem>> {
-    let http = libgaki::core::net::steam_web_client()?;
-    libgaki::web::discovery::fetch_news(&http, app_id, count, max_length).await
+) -> Result<Vec<gaki_core::web::discovery::NewsItem>> {
+    let http = gaki_core::core::net::steam_web_client()?;
+    gaki_core::web::discovery::fetch_news(&http, app_id, count, max_length).await
 }
 
 /// One page of user reviews.
 pub async fn reviews(
     app_id: u32,
-    query: &libgaki::web::discovery::ReviewQuery,
-) -> Result<libgaki::web::discovery::ReviewPage> {
-    let http = libgaki::core::net::steam_web_client()?;
-    libgaki::web::discovery::fetch_reviews(&http, app_id, query).await
+    query: &gaki_core::web::discovery::ReviewQuery,
+) -> Result<gaki_core::web::discovery::ReviewPage> {
+    let http = gaki_core::core::net::steam_web_client()?;
+    gaki_core::web::discovery::fetch_reviews(&http, app_id, query).await
 }
 
 /// A page of a wishlist.
@@ -296,7 +296,7 @@ pub async fn wishlist(
         .ok_or_else(|| TypedError::new(ErrorKind::AuthRequired, "not logged in"))?;
     let is_own = own_id == Some(steam_id);
     let entries = client.wishlist(steam_id).await.map_err(|e| {
-        if libgaki::core::error::classify(&e).kind == ErrorKind::AccessDenied {
+        if gaki_core::core::error::classify(&e).kind == ErrorKind::AccessDenied {
             TypedError::new(
                 ErrorKind::PrivacyRestricted,
                 format!(
@@ -384,7 +384,7 @@ fn recommend_form(app_id: u32, draft: &ReviewDraft) -> Vec<(&'static str, String
             draft
                 .language
                 .clone()
-                .unwrap_or_else(|| libgaki::core::STEAM_LANGUAGE.to_owned()),
+                .unwrap_or_else(|| gaki_core::core::STEAM_LANGUAGE.to_owned()),
         ),
         ("received_compensation", flag(draft.received_compensation)),
         ("disable_comments", flag(draft.comments_disabled)),

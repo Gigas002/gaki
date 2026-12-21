@@ -754,7 +754,7 @@ impl Browser {
             return;
         };
         let report = steam::clean_delete(items);
-        let freed = libgaki::core::utils::human_bytes(report.freed_bytes);
+        let freed = gaki_core::core::utils::human_bytes(report.freed_bytes);
         view.status = match report.failed.as_slice() {
             [] => format!("Freed {freed}."),
             [(path, e), ..] => format!(

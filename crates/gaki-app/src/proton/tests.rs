@@ -4,7 +4,7 @@ use super::*;
 fn unknown_build_is_not_found_and_explains_custom_builds() {
     let err = find("GE-Proton9-20").unwrap_err();
     assert_eq!(
-        libgaki::core::error::classify(&err).kind,
+        gaki_core::core::error::classify(&err).kind,
         ErrorKind::NotFound
     );
     assert!(err.to_string().contains("compatibilitytools.d"));

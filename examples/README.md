@@ -36,6 +36,6 @@ bridges to the host Steam client when it is running, `host` always does
 Profiles use the same format as lootrs, so `profiles_dir` in `config.toml` can
 point both tools at one directory.
 
-`crates/libgaki/tests/examples.rs` parses and validates every file here, and
+`crates/gaki-core/tests/examples.rs` parses and validates every file here, and
 gaki-tui's keymap and theme tests check `keybinds.toml` and `theme.toml`
 against the built-in defaults.

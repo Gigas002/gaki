@@ -1,4 +1,4 @@
-# libgaki
+# gaki-core
 
 gaki's domain and its IO: the Steam session and what gaki asks Steam for, the local
 library, installs, Steam Cloud saves, the launch pipeline, Proton discovery and the

@@ -2,7 +2,7 @@
 
 Steam's content delivery network: finds the content servers, reads an app's depots,
 fetches and decrypts depot manifests, and downloads a depot's files chunk by chunk. It is
-the download engine behind libgaki's installs, updates and verification.
+the download engine behind gaki-core's installs, updates and verification.
 
 May depend on: `gaki-steam-vent`, `gaki-steam-vent-proto`; restricted libraries: `reqwest`
 ([docs/CRATES.md](../../docs/CRATES.md)).

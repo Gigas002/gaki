@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 
 use anyhow::Result;
-use libgaki::core::config::ProxyConfig;
+use gaki_core::core::config::ProxyConfig;
 use tracing::level_filters::LevelFilter;
 
 use crate::cli::{CliOptions, LogLevel};
@@ -51,8 +51,8 @@ pub struct Settings {
 impl Settings {
     /// Resolve against the real environment: gaki's state dir and config.
     pub fn resolve(cli: CliOptions) -> Result<Self> {
-        let log_file = libgaki::core::config::state_dir()?.join(LOG_FILE_NAME);
-        let proxy = libgaki::core::config::load_proxy_config_blocking();
+        let log_file = gaki_core::core::config::state_dir()?.join(LOG_FILE_NAME);
+        let proxy = gaki_core::core::config::load_proxy_config_blocking();
         Ok(Self::merge(cli, log_file, proxy))
     }
 

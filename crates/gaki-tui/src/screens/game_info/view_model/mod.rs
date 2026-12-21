@@ -314,7 +314,7 @@ fn checks_lines(view: &GameInfoView) -> Vec<Vec<Seg>> {
                 lines.push(match &files.shader_cache {
                     Some((path, bytes)) => field(
                         "  Shader cache",
-                        format!("{} in {path}", libgaki::core::utils::human_bytes(*bytes)),
+                        format!("{} in {path}", gaki_core::core::utils::human_bytes(*bytes)),
                     ),
                     None => field("  Shader cache", "none".to_string()),
                 });

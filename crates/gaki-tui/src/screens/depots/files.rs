@@ -224,7 +224,8 @@ impl Browser {
                 let Some(manifest_id) = view.listing.ready().map(|l| l.manifest_id) else {
                     return;
                 };
-                let home = libgaki::core::config::home_dir().unwrap_or_else(|_| PathBuf::from("/"));
+                let home =
+                    gaki_core::core::config::home_dir().unwrap_or_else(|_| PathBuf::from("/"));
                 let out_dir = xdg::expand_dir(&dir, &home);
                 if out_dir.as_os_str().is_empty() {
                     view.status = "Type a directory to save into.".to_string();

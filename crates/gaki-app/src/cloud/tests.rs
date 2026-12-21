@@ -1,5 +1,5 @@
 use super::*;
-use libgaki::library::cloud_sync::{SyncFailure, SyncSkip};
+use gaki_core::library::cloud_sync::{SyncFailure, SyncSkip};
 
 #[test]
 fn a_clean_sync_is_ok() {

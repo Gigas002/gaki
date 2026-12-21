@@ -6,11 +6,13 @@
 //! whether the operation reported completion.
 
 use anyhow::{Context, Result, bail};
-use libgaki::core::config::{clear_game_pin, game_pin_state, load_launcher_config, set_game_pin};
-use libgaki::core::error::{ErrorKind, TypedError, classify};
-use libgaki::core::models::{DepotPlatform, DownloadProgress, DownloadState, LibraryGame};
-use libgaki::library::backlog::{self, BacklogEntry, BacklogState};
-use libgaki::steam_client::{DepotManifestInfo, InstallOptions, InstallSizeEstimate, SteamClient};
+use gaki_core::core::config::{clear_game_pin, game_pin_state, load_launcher_config, set_game_pin};
+use gaki_core::core::error::{ErrorKind, TypedError, classify};
+use gaki_core::core::models::{DepotPlatform, DownloadProgress, DownloadState, LibraryGame};
+use gaki_core::library::backlog::{self, BacklogEntry, BacklogState};
+use gaki_core::steam_client::{
+    DepotManifestInfo, InstallOptions, InstallSizeEstimate, SteamClient,
+};
 use std::collections::HashMap;
 use std::future::Future;
 use std::path::{Path, PathBuf};
@@ -127,7 +129,7 @@ async fn choose_platform(
         .context("failed to detect available platforms")?;
     // The configured platform (`games.toml`, the profile, `default_platform`)
     // when the game ships it; a config problem only costs the preference.
-    let configured = match libgaki::settings::resolve_user(app_id, &Default::default()) {
+    let configured = match gaki_core::settings::resolve_user(app_id, &Default::default()) {
         Ok(settings) => settings.platform.map(DepotPlatform::from),
         Err(e) => {
             tracing::warn!(appid = app_id, "ignoring the configured platform: {e:#}");
@@ -218,7 +220,7 @@ pub async fn prepare(client: &mut SteamClient, request: InstallRequest) -> Resul
             .estimate_install_size(app_id, choice.platform)
             .await
             .with_context(|| format!("failed to estimate install size for app {app_id}"))?;
-        if let Some(free) = libgaki::core::utils::available_space_for(Path::new(&library_root)) {
+        if let Some(free) = gaki_core::core::utils::available_space_for(Path::new(&library_root)) {
             // A resume's partial files already count.
             check_space(
                 &library_root,
@@ -245,8 +247,8 @@ fn check_space(library: &str, needed: u64, free: u64) -> Result<()> {
         ErrorKind::DiskFull,
         format!(
             "not enough space on {library}: needs {} but only {} free",
-            libgaki::core::utils::human_bytes(needed),
-            libgaki::core::utils::human_bytes(free)
+            gaki_core::core::utils::human_bytes(needed),
+            gaki_core::core::utils::human_bytes(free)
         ),
     )
     .into())
@@ -609,7 +611,7 @@ pub fn resume_request(app_id: u32, auto: bool) -> Result<Option<(InstallRequest,
 /// the Steam library to install into, `None` for the configured one. Returns
 /// the app ids in file order.
 pub async fn queue_import(
-    entries: &[libgaki::library::transfer::LibraryEntry],
+    entries: &[gaki_core::library::transfer::LibraryEntry],
     library: Option<String>,
 ) -> Result<Vec<u32>> {
     let library = match library {
@@ -625,7 +627,7 @@ pub async fn queue_import(
 /// state and partial files.
 pub(crate) fn queue_in(
     list: &mut Vec<BacklogEntry>,
-    entries: &[libgaki::library::transfer::LibraryEntry],
+    entries: &[gaki_core::library::transfer::LibraryEntry],
     library: &str,
     now: u64,
 ) {
@@ -727,9 +729,9 @@ pub struct ShaderCacheUsage {
 
 /// The game's shader cache, when `shader_cache` gives it one and it exists.
 pub fn shader_cache(app_id: u32) -> Option<ShaderCacheUsage> {
-    let settings = libgaki::settings::resolve_user(app_id, &Default::default()).ok()?;
+    let settings = gaki_core::settings::resolve_user(app_id, &Default::default()).ok()?;
     let path = settings.shader_cache_dir().filter(|dir| dir.is_dir())?;
-    let bytes = libgaki::library::relocate::dir_size(&path);
+    let bytes = gaki_core::library::relocate::dir_size(&path);
     Some(ShaderCacheUsage { path, bytes })
 }
 
@@ -874,7 +876,7 @@ pub async fn check_updates(client: &mut SteamClient) -> Result<UpdateCheck> {
     tracing::info!("Checking {} installed game(s) for updates ...", games.len());
     client.check_for_updates(&mut games).await?;
 
-    let pins = libgaki::core::config::load_pins()?;
+    let pins = gaki_core::core::config::load_pins()?;
     let is_pinned = |app_id: u32| pins.contains_key(&app_id);
     let installed = games.len();
     let (mut pinned, rest): (Vec<LibraryGame>, Vec<LibraryGame>) =

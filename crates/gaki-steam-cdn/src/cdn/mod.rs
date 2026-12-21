@@ -129,7 +129,7 @@ impl CDNClient {
 
     #[allow(
         clippy::too_many_arguments,
-        reason = "libgaki's install path passes each of these; an options struct is a later API change"
+        reason = "gaki-core's install path passes each of these; an options struct is a later API change"
     )]
     /// Download every file of a depot's manifest into a directory.
     pub async fn download_depot(

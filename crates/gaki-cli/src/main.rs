@@ -1,5 +1,5 @@
 //! `gaki-cli`: gaki's command line. It parses the arguments, reads the settings and
-//! runs each command through `gaki-app` and `libgaki`, printing the result.
+//! runs each command through `gaki-app` and `gaki-core`, printing the result.
 
 use anyhow::Result;
 #[cfg(feature = "authentication")]
@@ -28,12 +28,12 @@ fn print_long_help() {
 fn main() {
     // Before parsing: a game alias in the arguments is looked up in this dir.
     if let Some(dir) = config_dir_arg(std::env::args().skip(1)) {
-        libgaki::core::config::set_config_dir(dir);
+        gaki_core::core::config::set_config_dir(dir);
     }
     let cli = parse_cli();
     // Global options that must hold before anything reads the config or the socket.
     if let Some(dir) = &cli.config_dir {
-        libgaki::core::config::set_config_dir(dir.clone());
+        gaki_core::core::config::set_config_dir(dir.clone());
     }
     #[cfg(feature = "authentication")]
     if let Some(socket) = &cli.socket {
@@ -46,7 +46,7 @@ fn main() {
     // Doing this while the process is still single-threaded keeps the env mutation
     // sound. A spawned `daemon` subprocess re-runs this through its own `main`.
     #[cfg(feature = "authentication")]
-    libgaki::core::net::install_proxy_env(&libgaki::core::config::load_proxy_config_blocking());
+    gaki_core::core::net::install_proxy_env(&gaki_core::core::config::load_proxy_config_blocking());
 
     // The CLI's top-level async future is large (every command arm) and the Steam
     // connect/auth path is deeply nested; in debug builds this can overflow the OS
@@ -230,7 +230,7 @@ fn serves_config_dir(requested: Option<&std::path::Path>) -> bool {
     };
     let canonical =
         |p: &std::path::Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
-    libgaki::core::config::config_dir()
+    gaki_core::core::config::config_dir()
         .is_ok_and(|served| canonical(&served) == canonical(requested))
 }
 
@@ -241,7 +241,7 @@ fn serves_config_dir(requested: Option<&std::path::Path>) -> bool {
 pub(crate) async fn run_argv(argv: Vec<String>) -> i32 {
     match Cli::try_parse_from(&argv) {
         Ok(cli) if !serves_config_dir(cli.config_dir.as_deref()) => {
-            let served = libgaki::core::config::config_dir()
+            let served = gaki_core::core::config::config_dir()
                 .map(|d| d.display().to_string())
                 .unwrap_or_default();
             cli_eprintln!(
@@ -277,13 +277,13 @@ async fn run_and_report(cli: Cli) -> i32 {
         Ok(()) => 0,
         Err(err) => {
             cli_eprintln!("Error: {err:#}");
-            libgaki::core::error::classify(&err).kind.exit_code()
+            gaki_core::core::error::classify(&err).kind.exit_code()
         }
     }
 }
 
 async fn run(cli: Cli) -> Result<()> {
-    libgaki::core::config::ensure_config_dirs().await?;
+    gaki_core::core::config::ensure_config_dirs().await?;
 
     match cli.command {
         #[cfg(feature = "authentication")]

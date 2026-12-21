@@ -140,9 +140,9 @@ fn the_transfer_tab_shows_the_file_scope_and_keys() {
 
 #[test]
 fn the_transfer_tab_lists_an_import_plan_and_asks() {
+    use gaki_core::library::transfer::{ImportPlan, LibraryEntry};
     use gaki_tui::app::browser::job::Load;
     use gaki_tui::screens::installs::InstallsTab;
-    use libgaki::library::transfer::{ImportPlan, LibraryEntry};
     let entry = |app_id: u32, name: &str, branch: Option<&str>| LibraryEntry {
         app_id,
         name: name.into(),

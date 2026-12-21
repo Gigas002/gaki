@@ -4,13 +4,13 @@
 #[cfg(feature = "install")]
 use crate::install::InstallGuard;
 use anyhow::{Context, Result};
-use libgaki::compat::running::RunningGame;
-use libgaki::config::{Platform, SteamIntegration};
-use libgaki::core::config::load_launcher_config;
-use libgaki::core::error::{ErrorKind, TypedError};
-use libgaki::core::models::{DepotPlatform, DownloadProgress, LibraryGame};
-use libgaki::settings::{LaunchSettings, Overrides};
-use libgaki::steam_client::{LaunchTargetChoice, SteamClient};
+use gaki_core::compat::running::RunningGame;
+use gaki_core::config::{Platform, SteamIntegration};
+use gaki_core::core::config::load_launcher_config;
+use gaki_core::core::error::{ErrorKind, TypedError};
+use gaki_core::core::models::{DepotPlatform, DownloadProgress, LibraryGame};
+use gaki_core::settings::{LaunchSettings, Overrides};
+use gaki_core::steam_client::{LaunchTargetChoice, SteamClient};
 use std::future::Future;
 use std::time::Duration;
 use tokio::sync::mpsc::Receiver;
@@ -78,14 +78,14 @@ pub async fn licence(client: &mut SteamClient, game: &LibraryGame) -> Result<Lic
 /// Whether gaki's cached owned list, if it is the saved session's account's,
 /// has `app_id`.
 async fn cached_owned(app_id: u32) -> bool {
-    let Some(me) = libgaki::auth::session::load_session()
+    let Some(me) = gaki_core::auth::session::load_session()
         .await
         .ok()
         .and_then(|session| session.steam_id)
     else {
         return false;
     };
-    libgaki::core::config::load_library_cache_for(me)
+    gaki_core::core::config::load_library_cache_for(me)
         .await
         .is_some_and(|games| games.iter().any(|g| g.app_id == app_id))
 }
@@ -132,9 +132,9 @@ pub async fn targets(client: &mut SteamClient, app_id: u32, steam: bool) -> Resu
         .await
         .with_context(|| format!("failed to load launch options for app {app_id}"))?;
 
-    let settings = libgaki::settings::resolve_user(app_id, &Overrides::default())?;
+    let settings = gaki_core::settings::resolve_user(app_id, &Overrides::default())?;
     let steam = steam || settings.steam == SteamIntegration::Host;
-    let default_entry = libgaki::steam_client::select_launch_entry(
+    let default_entry = gaki_core::steam_client::select_launch_entry(
         &options,
         &game,
         settings.platform == Some(Platform::Windows),
@@ -142,10 +142,10 @@ pub async fn targets(client: &mut SteamClient, app_id: u32, steam: bool) -> Resu
     )
     .map(|e| e.target);
 
-    let targets = libgaki::steam_client::launch_targets(
+    let targets = gaki_core::steam_client::launch_targets(
         &options,
         &game,
-        libgaki::core::utils::host_steam_client_path().is_some(),
+        gaki_core::core::utils::host_steam_client_path().is_some(),
         steam || !game.is_owned,
         default_entry,
     );
@@ -249,7 +249,7 @@ pub async fn play<Fut: Future<Output = Result<bool>>>(
         ..Default::default()
     };
     // Before the update, so a config mistake fails fast.
-    let settings = libgaki::settings::resolve_user(app_id, &overrides)?;
+    let settings = gaki_core::settings::resolve_user(app_id, &overrides)?;
 
     #[cfg(feature = "install")]
     {
@@ -341,7 +341,7 @@ async fn pre_launch_update<Fut: Future<Output = Result<bool>>>(
 
 /// Games launched by this tool that are still running.
 pub fn running() -> Vec<RunningGame> {
-    libgaki::compat::running::list_active()
+    gaki_core::compat::running::list_active()
 }
 
 /// Stop a running game; `force` kills it outright.

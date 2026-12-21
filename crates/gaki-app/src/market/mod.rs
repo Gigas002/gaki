@@ -13,10 +13,10 @@ use std::sync::LazyLock;
 
 use crate::auth::SensitiveGrant;
 use anyhow::Result;
-use libgaki::steam_client::{
+use gaki_core::steam_client::{
     InventoryItem, MarketPrice, MarketSearchResult, MyMarketState, WalletBalance,
 };
-use libgaki::web::web_session::WebSession;
+use gaki_core::web::web_session::WebSession;
 use pace::{ACCOUNT_TTL, Cache, PUBLIC_TTL, cached};
 
 static INVENTORY: LazyLock<Cache<(u64, u32, u32), Vec<InventoryItem>>> =
@@ -40,7 +40,7 @@ pub async fn inventory(
     cached(
         &INVENTORY,
         key,
-        libgaki::steam_client::inventory_via(web, app_id, context),
+        gaki_core::steam_client::inventory_via(web, app_id, context),
     )
     .await
 }
@@ -50,7 +50,7 @@ pub async fn wallet(web: &WebSession, _grant: SensitiveGrant) -> Result<WalletBa
     cached(
         &WALLET,
         web.steam_id(),
-        libgaki::steam_client::wallet_via(web),
+        gaki_core::steam_client::wallet_via(web),
     )
     .await
 }
@@ -60,7 +60,7 @@ pub async fn listings(web: &WebSession, _grant: SensitiveGrant) -> Result<MyMark
     cached(
         &LISTINGS,
         web.steam_id(),
-        libgaki::steam_client::my_listings_via(web),
+        gaki_core::steam_client::my_listings_via(web),
     )
     .await
 }
@@ -68,7 +68,7 @@ pub async fn listings(web: &WebSession, _grant: SensitiveGrant) -> Result<MyMark
 /// An item's current price, in Steam currency `currency`.
 pub async fn price(app_id: u32, market_hash_name: &str, currency: u32) -> Result<MarketPrice> {
     let key = (app_id, market_hash_name.to_string(), currency);
-    let fetch = libgaki::steam_client::market_price(app_id, market_hash_name, currency);
+    let fetch = gaki_core::steam_client::market_price(app_id, market_hash_name, currency);
     cached(&PRICES, key, fetch).await
 }
 
@@ -82,7 +82,7 @@ pub async fn search(
     cached(
         &SEARCHES,
         key,
-        libgaki::steam_client::market_search(query, app_id, count),
+        gaki_core::steam_client::market_search(query, app_id, count),
     )
     .await
 }

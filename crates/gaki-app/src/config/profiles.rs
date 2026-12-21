@@ -12,12 +12,12 @@ use anyhow::Result;
 use toml_edit::{Item, Table, Value};
 
 use super::{Change, EnvChange, ProfileInfo, list, profile};
-use libgaki::config::edit::{self, TomlFile};
-use libgaki::config::{
+use gaki_core::config::edit::{self, TomlFile};
+use gaki_core::config::{
     Catalog, Profile, Runner, Severity, ShaderCache, SteamIntegration, ValidationContext,
     is_supported, validate_name, validate_profile,
 };
-use libgaki::core::error::{ErrorKind, TypedError};
+use gaki_core::core::error::{ErrorKind, TypedError};
 
 /// A change to a profile. A new profile starts from `name` and `runner`
 /// and gets the rest from here.
@@ -51,10 +51,10 @@ fn invalid(message: impl Into<String>) -> anyhow::Error {
 
 /// The profiles directory and the catalog it was found from.
 fn location() -> Result<(Catalog, PathBuf, PathBuf)> {
-    let config_dir = libgaki::core::config::config_dir()?;
-    let home = libgaki::core::config::home_dir()?;
+    let config_dir = gaki_core::core::config::config_dir()?;
+    let home = gaki_core::core::config::home_dir()?;
     let catalog = Catalog::load(&config_dir, &home);
-    let dir = libgaki::config::profiles_dir(&config_dir, &catalog.config, &home);
+    let dir = gaki_core::config::profiles_dir(&config_dir, &catalog.config, &home);
     Ok((catalog, dir, home))
 }
 

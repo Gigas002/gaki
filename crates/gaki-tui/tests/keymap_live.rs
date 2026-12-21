@@ -36,7 +36,7 @@ fn isolate_config() {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create the test config dir");
         // The TUI's cache follows it (`utils::paths::cache_directory`).
-        libgaki::core::config::set_config_dir(dir.clone());
+        gaki_core::core::config::set_config_dir(dir.clone());
         dir
     });
 }

@@ -75,7 +75,7 @@ pub(crate) fn date_time(secs: u64) -> String {
     let day = secs.rem_euclid(86_400);
     format!(
         "{} {:02}:{:02}",
-        libgaki::steam_client::unix_to_ymd(secs),
+        gaki_core::steam_client::unix_to_ymd(secs),
         day / 3600,
         (day % 3600) / 60
     )

@@ -589,7 +589,7 @@ impl SteamClient {
     /// used to decide whether to add this depot's size to `state.total_bytes`.
     #[expect(
         clippy::too_many_arguments,
-        reason = "per-depot download context; becomes a struct in the libgaki move (2.3)"
+        reason = "per-depot download context; becomes a struct in the gaki-core move (2.3)"
     )]
     pub(crate) async fn download_depot_to_with_hosts(
         &self,

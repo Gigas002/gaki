@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use libgaki::config::{Catalog, Platform, Runner, Severity, ValidationContext};
+use gaki_core::config::{Catalog, Platform, Runner, Severity, ValidationContext};
 
 #[test]
 fn examples_load_and_validate() {
@@ -32,7 +32,7 @@ fn examples_load_and_validate() {
 
 #[test]
 fn examples_resolve() {
-    use libgaki::settings::{Overrides, ProtonBuild, resolve};
+    use gaki_core::settings::{Overrides, ProtonBuild, resolve};
 
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
     let home = Path::new("/home/user");
@@ -60,8 +60,8 @@ fn examples_resolve() {
 
 #[test]
 fn the_library_example_parses() {
-    use libgaki::config::Platform;
-    use libgaki::library::transfer;
+    use gaki_core::config::Platform;
+    use gaki_core::library::transfer;
 
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/library.toml");
     let file = transfer::read(&path).unwrap();

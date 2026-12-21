@@ -1,6 +1,6 @@
 //! Finding a runner's directory from its binary.
 
-use libgaki::core::utils::derive_runner_root;
+use gaki_core::core::utils::derive_runner_root;
 use std::fs;
 use tempfile::tempdir;
 

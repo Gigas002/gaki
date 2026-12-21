@@ -14,7 +14,7 @@ pub(crate) async fn cmd_cloud_sync(
     resolve: Option<CloudResolve>,
 ) -> Result<()> {
     use gaki_app::cloud;
-    use libgaki::library::cloud_sync::{ConflictPolicy, SyncDirection};
+    use gaki_core::library::cloud_sync::{ConflictPolicy, SyncDirection};
 
     let client = authed_client().await?;
     // No flag = full sync (down then up); `--down`/`--up` restrict the direction.

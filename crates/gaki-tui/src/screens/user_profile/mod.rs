@@ -22,7 +22,7 @@
 pub mod view;
 pub mod view_model;
 
-use libgaki::steam_client::UserProfile;
+use gaki_core::steam_client::UserProfile;
 
 use ratatui::crossterm::event::KeyCode;
 

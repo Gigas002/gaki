@@ -1,5 +1,5 @@
-//! Global logging setup for the `gaki-cli` command-line binary, over libgaki's
-//! relay (`libgaki::infra::logging::relay`).
+//! Global logging setup for the `gaki-cli` command-line binary, over gaki-core's
+//! relay (`gaki_core::infra::logging::relay`).
 //!
 //! Previously the binary initialised tracing with a bare
 //! `tracing_subscriber::fmt()...init()`. That fixed the level at `info` for
@@ -20,7 +20,7 @@
 //! The daemon uses `init_daemon_logging` instead, which also relays each forwarded
 //! command's events to its client at that client's `-v` level.
 
-use libgaki::infra::logging::relay;
+use gaki_core::infra::logging::relay;
 use std::io::IsTerminal;
 use tracing_subscriber::EnvFilter;
 

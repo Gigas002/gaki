@@ -10,7 +10,7 @@
 //! these without the password or the phone.
 
 use anyhow::Result;
-use libgaki::core::error::{ErrorKind, TypedError};
+use gaki_core::core::error::{ErrorKind, TypedError};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -29,7 +29,7 @@ pub struct SensitiveGrant(());
 
 /// Whether `reauth_sensitive` is on in `config.toml`.
 pub fn reauth_sensitive() -> bool {
-    libgaki::core::config::load_runtime_settings_blocking().reauth_sensitive
+    gaki_core::core::config::load_runtime_settings_blocking().reauth_sensitive
 }
 
 /// Record a finished password or QR login.

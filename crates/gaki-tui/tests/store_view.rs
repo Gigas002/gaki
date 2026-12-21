@@ -2,9 +2,9 @@
 #![cfg(feature = "store")]
 
 use gaki_app::store::{PriceQuote, Prices};
+use gaki_core::web::discovery::{Review, ReviewPage, ReviewSummary};
 use gaki_tui::app::browser::job::Load;
 use gaki_tui::screens::store::{Section, StoreView};
-use libgaki::web::discovery::{Review, ReviewPage, ReviewSummary};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 

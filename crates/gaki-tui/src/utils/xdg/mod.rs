@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 /// The folder `key` (`DOWNLOAD`, `PICTURES`, ...) from `user-dirs.dirs`,
 /// else `~/<fallback>`, as text for a prompt.
 pub fn user_dir(key: &str, fallback: &str) -> String {
-    let home = libgaki::core::config::home_dir().unwrap_or_else(|_| PathBuf::from("/"));
+    let home = gaki_core::core::config::home_dir().unwrap_or_else(|_| PathBuf::from("/"));
     let config = std::env::var_os("XDG_CONFIG_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)

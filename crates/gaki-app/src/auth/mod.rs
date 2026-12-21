@@ -1,10 +1,10 @@
 //! Logging in and out, and inspecting the stored session.
 
 use anyhow::{Context, Result};
-use libgaki::auth::{load_session, save_session};
-use libgaki::core::error::{ErrorKind, TypedError};
-use libgaki::core::models::{QrEvent, SessionState, SteamGuardReq};
-use libgaki::steam_client::SteamClient;
+use gaki_core::auth::{load_session, save_session};
+use gaki_core::core::error::{ErrorKind, TypedError};
+use gaki_core::core::models::{QrEvent, SessionState, SteamGuardReq};
+use gaki_core::steam_client::SteamClient;
 use std::time::Duration;
 
 mod sensitive;
@@ -211,11 +211,11 @@ async fn revoke(client: &mut SteamClient) -> Revocation {
     }
 }
 
-pub use libgaki::auth::StoredAccount as StoredSession;
+pub use gaki_core::auth::StoredAccount as StoredSession;
 
 /// Who the stored session is for, read without the keyring.
 pub async fn stored_session() -> StoredSession {
-    libgaki::auth::stored_account()
+    gaki_core::auth::stored_account()
 }
 
 /// Who is signed in, and how.
@@ -263,7 +263,7 @@ pub struct OpenIdIdentity {
 /// `on_url` receives the sign-in URL to open. Proves identity only: Steam
 /// issues no session over OpenID, and the stored session is left alone.
 pub async fn verify_openid(on_url: impl FnMut(&str)) -> Result<OpenIdIdentity> {
-    let steam_id = libgaki::web::openid::verify_identity_via_browser(on_url)
+    let steam_id = gaki_core::web::openid::verify_identity_via_browser(on_url)
         .await
         .context("browser (OpenID) sign-in failed")?;
     let matches_stored_session = load_session()
@@ -294,7 +294,7 @@ pub struct SavedWebToken {
 /// or a bare token). Rejects expired tokens and tokens for a different account
 /// than the stored session.
 pub async fn store_web_token(raw: &str) -> Result<SavedWebToken> {
-    use libgaki::web::web_token::{now_unix, parse_web_token};
+    use gaki_core::web::web_token::{now_unix, parse_web_token};
     // The stored SteamID doubles as the identity of a bare opaque token.
     let mut session = load_session().await.unwrap_or_default();
     let info = parse_web_token(raw, session.steam_id)?;

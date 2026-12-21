@@ -34,15 +34,15 @@ fn libgaki_dir(dir: anyhow::Result<PathBuf>) -> Result<PathBuf, TuiError> {
 }
 
 /// `gaki/tui/` under the cache dir: the cached library and cover art. Under a config
-/// directory set with `set_config_dir` (tests), it is there instead, as libgaki's caches
-/// are ([`libgaki::core::config::data_dir`]).
+/// directory set with `set_config_dir` (tests), it is there instead, as gaki-core's caches
+/// are ([`gaki_core::core::config::data_dir`]).
 pub fn cache_directory() -> Result<PathBuf, TuiError> {
-    mkdir(libgaki_dir(libgaki::core::config::data_dir())?.join(SUBDIR))
+    mkdir(libgaki_dir(gaki_core::core::config::data_dir())?.join(SUBDIR))
 }
 
 /// `gaki/tui/` under the config dir.
 pub fn config_directory() -> Result<PathBuf, TuiError> {
-    mkdir(libgaki_dir(libgaki::core::config::config_dir())?.join(SUBDIR))
+    mkdir(libgaki_dir(gaki_core::core::config::config_dir())?.join(SUBDIR))
 }
 
 /// `keybinds.toml` in [`config_directory`]; it may not exist.
@@ -52,7 +52,7 @@ pub fn keybinds_file() -> Result<PathBuf, TuiError> {
 
 /// `theme.toml` in gaki's config dir (not `tui/`); it may not exist.
 pub fn theme_file() -> Result<PathBuf, TuiError> {
-    Ok(libgaki_dir(libgaki::core::config::config_dir())?.join("theme.toml"))
+    Ok(libgaki_dir(gaki_core::core::config::config_dir())?.join("theme.toml"))
 }
 
 fn icon_directory() -> Result<PathBuf, TuiError> {

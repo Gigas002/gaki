@@ -1,10 +1,10 @@
 //! Steam Workshop: browsing, subscriptions, installs, ratings and comments.
 
 use anyhow::{Context, Result};
-use libgaki::core::models::{
+use gaki_core::core::models::{
     DownloadProgress, DownloadState, WorkshopItem, WorkshopItemKind, WorkshopQueryPage,
 };
-use libgaki::steam_client::SteamClient;
+use gaki_core::steam_client::SteamClient;
 use std::collections::HashMap;
 use std::future::Future;
 use std::sync::{Arc, RwLock};
@@ -224,7 +224,7 @@ pub async fn comments(
     id: u64,
     start: i32,
     count: i32,
-) -> Result<Vec<libgaki::core::models::WorkshopComment>> {
+) -> Result<Vec<gaki_core::core::models::WorkshopComment>> {
     client.workshop_comments(id, start, count).await
 }
 

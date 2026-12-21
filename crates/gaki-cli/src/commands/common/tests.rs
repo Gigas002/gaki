@@ -1,7 +1,7 @@
 use super::*;
 
-use libgaki::core::error::{ErrorKind, classify};
-use libgaki::core::models::DownloadProgress;
+use gaki_core::core::error::{ErrorKind, classify};
+use gaki_core::core::models::DownloadProgress;
 
 async fn drive(messages: Vec<DownloadProgress>) -> Result<()> {
     let (tx, rx) = tokio::sync::mpsc::channel(8);

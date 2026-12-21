@@ -9,9 +9,9 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use gaki_app::auth::{LoginStep, PasswordLogin, StoredSession};
-use libgaki::core::config::experimental_enabled;
-use libgaki::core::models::QrEvent;
-use libgaki::steam_client::SteamClient;
+use gaki_core::core::config::experimental_enabled;
+use gaki_core::core::models::QrEvent;
+use gaki_core::steam_client::SteamClient;
 
 /// Refuse an experimental command unless experimental features are enabled.
 ///
@@ -145,7 +145,7 @@ async fn password_login_interactive(
 /// empty.
 #[cfg(feature = "inventory")]
 pub(crate) async fn sensitive_access() -> Result<(
-    libgaki::web::web_session::WebSession,
+    gaki_core::web::web_session::WebSession,
     gaki_app::auth::SensitiveGrant,
 )> {
     use gaki_app::auth::{reauth_needed, sensitive_grant};
@@ -154,7 +154,7 @@ pub(crate) async fn sensitive_access() -> Result<(
         return Ok((web, sensitive_grant()?));
     }
     cli_eprintln!("reauth_sensitive is on: sign in again to continue.");
-    let stored = libgaki::auth::load_session()
+    let stored = gaki_core::auth::load_session()
         .await
         .ok()
         .and_then(|session| session.account_name);
@@ -208,7 +208,7 @@ pub(crate) async fn cmd_login_qr(timeout: Option<u64>) -> Result<()> {
 pub(crate) async fn cmd_login_openid() -> Result<()> {
     let identity = gaki_app::auth::verify_openid(|url| {
         cli_eprintln!("\nComplete the sign-in on the official Steam page:\n  {url}\n");
-        if libgaki::web::openid::open_in_browser(url) {
+        if gaki_core::web::openid::open_in_browser(url) {
             cli_eprintln!("(opened in your default browser)");
         } else {
             cli_eprintln!("(could not open a browser automatically — open the link yourself)");
@@ -255,7 +255,7 @@ pub(crate) async fn cmd_login_web_token(pasted: Option<String>) -> Result<()> {
         None => {
             cli_eprintln!(
                 "\nIn the browser where you are signed in to Steam, open:\n  {}\n",
-                libgaki::web::web_token::CLIENTJSTOKEN_URL
+                gaki_core::web::web_token::CLIENTJSTOKEN_URL
             );
             prompt_line("Paste the entire JSON line from that page: ")?
         }
@@ -329,7 +329,7 @@ pub(crate) async fn cmd_logout() -> Result<()> {
     let mut client = if daemon::in_daemon() {
         daemon::shared_restored_client().await
     } else {
-        libgaki::steam_client::SteamClient::new()?
+        gaki_core::steam_client::SteamClient::new()?
     };
     let revocation = gaki_app::auth::logout(&mut client).await?;
     match &revocation {

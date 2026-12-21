@@ -5,8 +5,8 @@ use crate::commands::common::*;
 
 use anyhow::{Context, Result};
 use gaki_app::install::{self, InstallRequest, Signalled};
-use libgaki::core::error::{ErrorKind, TypedError, classify};
-use libgaki::steam_client::SteamClient;
+use gaki_core::core::error::{ErrorKind, TypedError, classify};
+use gaki_core::steam_client::SteamClient;
 use std::path::PathBuf;
 
 pub(crate) async fn cmd_install(
@@ -84,10 +84,10 @@ pub(crate) async fn run_install(request: InstallRequest) -> Result<()> {
 
 /// Point a paused install at `install resume`.
 fn resume_hint(app_id: u32, e: anyhow::Error) -> anyhow::Error {
-    let paused = libgaki::library::backlog::get(app_id)
+    let paused = gaki_core::library::backlog::get(app_id)
         .ok()
         .flatten()
-        .is_some_and(|entry| entry.state == libgaki::library::backlog::BacklogState::Paused);
+        .is_some_and(|entry| entry.state == gaki_core::library::backlog::BacklogState::Paused);
     if paused && classify(&e).kind == ErrorKind::Cancelled {
         TypedError::new(
             ErrorKind::Cancelled,
@@ -247,7 +247,7 @@ pub(crate) async fn resume_entries(ids: &[u32], auto: bool) -> Result<()> {
         } else {
             entry.name.clone()
         };
-        if entry.state == libgaki::library::backlog::BacklogState::Queued {
+        if entry.state == gaki_core::library::backlog::BacklogState::Queued {
             cli_println!("Installing {name} ...");
         } else {
             cli_println!("Resuming {name} ({}) ...", entry.state.as_str());
@@ -382,7 +382,7 @@ pub(crate) async fn cmd_available(app_id: u32) -> Result<()> {
         cli_println!(
             "  shader cache: {} ({})",
             cache.path.display(),
-            libgaki::core::utils::human_bytes(cache.bytes)
+            gaki_core::core::utils::human_bytes(cache.bytes)
         );
     }
 
@@ -397,7 +397,7 @@ pub(crate) async fn cmd_verify(app_id: u32) -> Result<()> {
 
 pub(crate) async fn cmd_update(app_id: u32, force: bool) -> Result<()> {
     // A pinned (downgraded) game must not be silently upgraded. `--force` overrides.
-    let (pinned, _) = libgaki::core::config::game_pin_state(app_id).await;
+    let (pinned, _) = gaki_core::core::config::game_pin_state(app_id).await;
     if pinned && !force {
         anyhow::bail!(
             "app {app_id} is pinned — run `gaki-cli unpin {app_id}` first (or pass --force)"
@@ -488,7 +488,7 @@ pub(crate) async fn cmd_manifests(app_id: u32, depot: Option<u32>) -> Result<()>
     cli_println!("\nOnly current manifest ids are shown (Steam does not expose older ones).");
     cli_println!("Find historical manifest ids for a downgrade on SteamDB:");
     for d in depot_ids {
-        cli_println!("  {}", libgaki::core::steam_urls::steamdb_depot_url(d));
+        cli_println!("  {}", gaki_core::core::steam_urls::steamdb_depot_url(d));
     }
     Ok(())
 }
@@ -586,7 +586,7 @@ pub(crate) async fn cmd_unpin(app_id: u32) -> Result<()> {
 /// be unplugged, a slower disk). So this prints the removal commands rather than
 /// running them.
 pub(crate) async fn cmd_duplicates() -> Result<()> {
-    let duplicates = libgaki::library::find_duplicate_installs()
+    let duplicates = gaki_core::library::find_duplicate_installs()
         .await
         .context("could not scan Steam libraries for duplicate installs")?;
 
@@ -616,7 +616,7 @@ pub(crate) async fn cmd_duplicates() -> Result<()> {
             d.live.build_id
         );
         for s in &d.stale {
-            let size = libgaki::library::relocate::dir_size(&s.install_path);
+            let size = gaki_core::library::relocate::dir_size(&s.install_path);
             reclaimable += size;
             cli_println!(
                 "  remove  {}  (updated {}, build {}, {})",

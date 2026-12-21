@@ -49,9 +49,9 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     }
-    // Route libgaki's (and the artwork loader's) HTTP through the configured
+    // Route gaki-core's (and the artwork loader's) HTTP through the configured
     // proxy. This sets env vars, so it must run before any thread starts.
-    libgaki::core::net::install_proxy_env(&settings.proxy);
+    gaki_core::core::net::install_proxy_env(&settings.proxy);
     // Still on a cooked terminal, so a warning here is readable. Running
     // without a log file beats refusing to start.
     if let Err(err) = logger::init(&settings) {

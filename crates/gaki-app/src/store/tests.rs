@@ -10,7 +10,7 @@ fn regions_are_split_normalized_and_deduplicated() {
 fn a_bad_region_is_invalid_input() {
     let err = parse_regions(&["US,xyz".to_string()]).unwrap_err();
     assert_eq!(
-        libgaki::core::error::classify(&err).kind,
+        gaki_core::core::error::classify(&err).kind,
         ErrorKind::InvalidInput
     );
 }

@@ -165,7 +165,7 @@ fn config_dir_is_found_before_parsing() {
     assert_eq!(config_dir_arg(args(&["play", "1"])), None);
 }
 
-/// libgaki's argv rule for spotting the session daemon agrees with this
+/// gaki-core's argv rule for spotting the session daemon agrees with this
 /// CLI's own parse of the same command lines.
 #[cfg(feature = "authentication")]
 #[test]
@@ -209,7 +209,7 @@ fn the_daemon_argv_rule_matches_clap() {
 #[test]
 fn profiles_new_set_delete_parse_into_a_change() {
     use gaki_app::config::Change;
-    use libgaki::config::Runner;
+    use gaki_core::config::Runner;
     let parse = |args: &[&str]| Cli::try_parse_from(args).map(|cli| cli.command);
     let Ok(Command::Profiles {
         command:

@@ -460,7 +460,7 @@ Cloud saves, prefixes or partial downloads (`install forget
 
 gaki-cli is made for people at a terminal, not for scripts: it has no
 machine-readable output. A program that wants gaki's features should build on
-`libgaki` instead, as gaki-tui does. Errors still end with a typed exit code:
+`gaki-core` instead, as gaki-tui does. Errors still end with a typed exit code:
 
 | Exit code | Meaning                                                                               |
 | --------- | ------------------------------------------------------------------------------------- |

@@ -3,7 +3,7 @@
 
 use anyhow::Result;
 use gaki_app::shaders::{self, Options, Replay};
-use libgaki::steam_client::SteamClient;
+use gaki_core::steam_client::SteamClient;
 
 use crate::commands::common::*;
 

@@ -1,9 +1,9 @@
 //! Which provider each DLL is taken from, and the report of the scan.
 
-use libgaki::core::models::D3D12ProviderPolicy;
-use libgaki::core::utils::RunnerComponents;
-use libgaki::launch::dll_provider_resolver::DllProviderResolver;
-use libgaki::launch::dll_provider_resolver::DllResolveRequest;
+use gaki_core::core::models::D3D12ProviderPolicy;
+use gaki_core::core::utils::RunnerComponents;
+use gaki_core::launch::dll_provider_resolver::DllProviderResolver;
+use gaki_core::launch::dll_provider_resolver::DllResolveRequest;
 use std::fs;
 use tempfile::tempdir;
 
@@ -20,9 +20,9 @@ fn test_dll_resolution_report_includes_runner_candidates() {
     fs::write(&proton_script, "dummy").unwrap();
 
     let components = RunnerComponents {
-        dxvk: Some(libgaki::core::utils::ComponentInfo {
+        dxvk: Some(gaki_core::core::utils::ComponentInfo {
             version: "2.3".into(),
-            source: libgaki::core::utils::ComponentSource::BundledWithRunner,
+            source: gaki_core::core::utils::ComponentSource::BundledWithRunner,
             path: None,
         }),
         ..Default::default()
@@ -34,7 +34,7 @@ fn test_dll_resolution_report_includes_runner_candidates() {
         runner_path: &proton_script,
         runner_components: &components,
         d3d12_policy: &D3D12ProviderPolicy::Auto,
-        target_arch: &libgaki::core::models::ExecutableArchitecture::X86_64,
+        target_arch: &gaki_core::core::models::ExecutableArchitecture::X86_64,
         custom_dxvk_path: None,
         custom_vkd3d_path: None,
         custom_vkd3d_proton_path: None,
@@ -42,7 +42,7 @@ fn test_dll_resolution_report_includes_runner_candidates() {
 
     let d3d11 = resolutions.iter().find(|r| r.name == "d3d11").unwrap();
     assert!(d3d11.candidates.iter().any(|c| c.provider
-        == libgaki::launch::dll_provider_resolver::DllProvider::Runner
+        == gaki_core::launch::dll_provider_resolver::DllProvider::Runner
         && c.exists));
 
     assert!(

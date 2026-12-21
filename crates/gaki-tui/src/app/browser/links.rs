@@ -3,7 +3,7 @@
 
 use std::thread;
 
-use libgaki::core::steam_urls;
+use gaki_core::core::steam_urls;
 
 use super::Browser;
 use crate::utils::browser;

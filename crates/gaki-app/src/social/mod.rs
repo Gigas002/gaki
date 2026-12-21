@@ -1,11 +1,11 @@
 //! Friends, profiles and chat.
 
 use anyhow::Result;
-use libgaki::steam_client::{
+use gaki_core::steam_client::{
     AddedFriend, ChatMessage, Friend, SentMessage, SteamClient, UserProfile,
 };
 /// The chat connection and its events, so frontends need not name the protocol crate.
-pub use libgaki::steam_client::{ChatClient, ChatEvent};
+pub use gaki_core::steam_client::{ChatClient, ChatEvent};
 use std::time::Duration;
 
 /// How long a fresh connection gathers friend presence before reporting.

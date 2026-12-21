@@ -238,7 +238,7 @@ fn host_steam_needs_the_client() {
 
 #[test]
 fn config_counts_errors_and_warnings() {
-    use libgaki::config::{Issue, Subject};
+    use gaki_core::config::{Issue, Subject};
     let issue = |severity| Issue {
         severity,
         subject: Subject::Config,
@@ -279,7 +279,7 @@ fn fossilize_only_matters_with_precache() {
 #[cfg(feature = "authentication")]
 #[test]
 fn login_reads_the_stored_account() {
-    use libgaki::auth::StoredAccount;
+    use gaki_core::auth::StoredAccount;
     assert_eq!(login(&StoredAccount::None).level, Level::Warn);
     assert_eq!(login(&StoredAccount::Unknown).level, Level::Ok);
     let named = login(&StoredAccount::Account("me".into()));

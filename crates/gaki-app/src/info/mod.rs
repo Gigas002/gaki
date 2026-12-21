@@ -2,10 +2,10 @@
 //! branches, achievements, launch options, DRM checks and artwork.
 
 use anyhow::{Context, Result, bail};
-use libgaki::core::config::{info_cache_ttl, load_info_cache, save_info_cache};
-use libgaki::core::error::{ErrorKind, TypedError};
-use libgaki::core::models::DlcState;
-use libgaki::steam_client::{EncryptedTicketOutcome, SteamClient, StoreAppInfo};
+use gaki_core::core::config::{info_cache_ttl, load_info_cache, save_info_cache};
+use gaki_core::core::error::{ErrorKind, TypedError};
+use gaki_core::core::models::DlcState;
+use gaki_core::steam_client::{EncryptedTicketOutcome, SteamClient, StoreAppInfo};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -17,7 +17,7 @@ pub fn resolve_country(requested: Option<&str>) -> Result<String> {
     let Some(raw) = requested else {
         return Ok(DEFAULT_COUNTRY.to_string());
     };
-    libgaki::core::utils::normalize_country(raw).ok_or_else(|| {
+    gaki_core::core::utils::normalize_country(raw).ok_or_else(|| {
         TypedError::new(
             ErrorKind::InvalidInput,
             format!("invalid country code `{raw}`; use a two-letter ISO code like US or DE"),
@@ -177,7 +177,7 @@ async fn extended_info(
         tracing::warn!("category names unavailable: {e:#}");
         Default::default()
     });
-    let http = libgaki::core::net::steam_web_client().ok();
+    let http = gaki_core::core::net::steam_web_client().ok();
     let mut out = HashMap::new();
     for &id in app_ids {
         let mut ext = ExtendedInfo::default();
@@ -189,7 +189,7 @@ async fn extended_info(
                 ext.genres = pics
                     .genre_ids
                     .iter()
-                    .filter_map(|&g| libgaki::steam_client::genres_table::genre_name(g))
+                    .filter_map(|&g| gaki_core::steam_client::genres_table::genre_name(g))
                     .map(String::from)
                     .collect();
                 // Some ids share a name (two "DualShock Controller
@@ -205,7 +205,7 @@ async fn extended_info(
             Err(e) => tracing::warn!("appinfo unavailable for app {id}: {e:#}"),
         }
         if let Some(http) = &http {
-            match libgaki::web::store::fetch_requirements(http, id, country).await {
+            match gaki_core::web::store::fetch_requirements(http, id, country).await {
                 Ok(Some(req)) => {
                     ext.requirements_minimum = req.minimum;
                     ext.requirements_recommended = req.recommended;
@@ -342,7 +342,7 @@ pub async fn set_branch(client: &SteamClient, app_id: u32, branch: &str) -> Resu
 pub async fn achievements(
     client: &SteamClient,
     app_id: u32,
-) -> Result<Vec<libgaki::steam_client::GameAchievement>> {
+) -> Result<Vec<gaki_core::steam_client::GameAchievement>> {
     client
         .fetch_achievements(app_id)
         .await
@@ -353,7 +353,7 @@ pub async fn achievements(
 pub async fn depots(
     client: &SteamClient,
     app_id: u32,
-) -> Result<Vec<libgaki::steam_client::DepotInfo>> {
+) -> Result<Vec<gaki_core::steam_client::DepotInfo>> {
     client
         .get_depot_list(app_id)
         .await
@@ -364,7 +364,7 @@ pub async fn depots(
 pub async fn launch_options(
     client: &SteamClient,
     app_id: u32,
-) -> Result<Vec<libgaki::steam_client::LaunchOptionInfo>> {
+) -> Result<Vec<gaki_core::steam_client::LaunchOptionInfo>> {
     client
         .fetch_launch_options(app_id)
         .await
@@ -416,14 +416,14 @@ fn artwork_candidates(app_id: u32) -> [String; 3] {
 /// already there (or `force`). With `output`, the image is copied there too.
 /// Returns the path of the image.
 pub async fn artwork(app_id: u32, output: Option<&Path>, force: bool) -> Result<PathBuf> {
-    let cache_dir = libgaki::core::config::image_cache_dir()?;
+    let cache_dir = gaki_core::core::config::image_cache_dir()?;
     tokio::fs::create_dir_all(&cache_dir)
         .await
         .with_context(|| format!("failed creating {}", cache_dir.display()))?;
     let cache_path = cache_dir.join(format!("{app_id}_library.jpg"));
 
     if force || tokio::fs::metadata(&cache_path).await.is_err() {
-        let Some(bytes) = libgaki::web::fetch::first_found(artwork_candidates(app_id)).await?
+        let Some(bytes) = gaki_core::web::fetch::first_found(artwork_candidates(app_id)).await?
         else {
             bail!("no artwork found on the Steam CDN for app {app_id}");
         };
@@ -448,7 +448,7 @@ pub async fn record_with_media(
     app_id: u32,
     connect: impl AsyncFnOnce() -> Result<SteamClient>,
 ) -> Result<StoreAppInfo> {
-    use libgaki::core::config::{info_cache_ttl, load_info_cache};
+    use gaki_core::core::config::{info_cache_ttl, load_info_cache};
     if let Some(cached) = load_info_cache(app_id, DEFAULT_COUNTRY, info_cache_ttl()).await
         // Older cache entries were written without media.
         && (!cached.details.screenshots.is_empty() || !cached.details.tags.is_empty())
@@ -512,7 +512,8 @@ pub fn assets(info: &StoreAppInfo) -> Vec<Asset> {
 
 /// HEAD each asset URL, eight at a time, filling in `status`.
 pub async fn probe_assets(assets: &mut [Asset]) {
-    let Ok(fetcher) = libgaki::web::fetch::Fetcher::new(std::time::Duration::from_secs(15)) else {
+    let Ok(fetcher) = gaki_core::web::fetch::Fetcher::new(std::time::Duration::from_secs(15))
+    else {
         return;
     };
     let urls: Vec<String> = assets.iter().map(|a| a.url.clone()).collect();
@@ -557,7 +558,7 @@ pub async fn save_artwork(info: &StoreAppInfo, dir: &Path) -> Result<Vec<SavedAr
     tokio::fs::create_dir_all(dir)
         .await
         .with_context(|| format!("failed creating {}", dir.display()))?;
-    let fetcher = libgaki::web::fetch::Fetcher::new(std::time::Duration::from_secs(30))?;
+    let fetcher = gaki_core::web::fetch::Fetcher::new(std::time::Duration::from_secs(30))?;
     let mut saved = Vec::new();
     for asset in assets(info)
         .into_iter()

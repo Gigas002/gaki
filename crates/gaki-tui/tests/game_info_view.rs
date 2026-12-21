@@ -1,9 +1,9 @@
 //! Renders the Game info overlay (`n`) into an off-screen `TestBackend`.
 
+use gaki_core::steam_client::{StoreAppInfo, StoreLink, StoreTag};
 use gaki_tui::app::browser::job::Load;
 use gaki_tui::app::steam::{CheckLine, DrmResult, GameInfo, SavedImage};
 use gaki_tui::screens::game_info::{GameInfoView, InfoTab};
-use libgaki::steam_client::{StoreAppInfo, StoreLink, StoreTag};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 

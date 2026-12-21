@@ -152,7 +152,7 @@ impl AppDepots {
                     depot.vdf_parse(value)?;
                     self.depots.push(depot);
                 }
-                // `branches` isn't parsed: libgaki reads branches from PICS itself.
+                // `branches` isn't parsed: gaki-core reads branches from PICS itself.
             }
         }
 

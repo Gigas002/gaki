@@ -131,10 +131,10 @@ pub fn write(stream: Stream, s: &str) {
         use std::io::Write as _;
         // In the daemon, this is its own output: pass it to any request watching it.
         let relay_stream = match stream {
-            Stream::Stdout => libgaki::infra::logging::relay::RelayStream::Stdout,
-            Stream::Stderr => libgaki::infra::logging::relay::RelayStream::Stderr,
+            Stream::Stdout => gaki_core::infra::logging::relay::RelayStream::Stdout,
+            Stream::Stderr => gaki_core::infra::logging::relay::RelayStream::Stderr,
         };
-        libgaki::infra::logging::relay::broadcast_daemon_output(relay_stream, s.as_bytes());
+        gaki_core::infra::logging::relay::broadcast_daemon_output(relay_stream, s.as_bytes());
         match stream {
             // stdout is line-buffered, so the trailing '\n' from cli_println! flushes.
             Stream::Stdout => {

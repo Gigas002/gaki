@@ -6,26 +6,26 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
-# The same capabilities as libgaki's (docs/PLAN.md "Feature matrix"), each forwarding to
-# libgaki's of that name.
+# The same capabilities as gaki-core's (docs/PLAN.md "Feature matrix"), each forwarding to
+# gaki-core's of that name.
 [features]
 default = ["authentication", "library", "install", "cloud", "collections"]
-authentication = ["libgaki/authentication", "dep:secrecy"]
-library = ["authentication", "libgaki/library"]
-install = ["library", "libgaki/install"]
-cloud = ["library", "libgaki/cloud"]
-collections = ["library", "libgaki/collections"]
-versioning = ["install", "libgaki/versioning"]
-depot = ["install", "libgaki/depot"]
-workshop = ["install", "libgaki/workshop"]
-social = ["authentication", "libgaki/social"]
-inventory = ["authentication", "libgaki/inventory"]
-market = ["inventory", "libgaki/market"]
-store = ["library", "libgaki/store"]
+authentication = ["gaki-core/authentication", "dep:secrecy"]
+library = ["authentication", "gaki-core/library"]
+install = ["library", "gaki-core/install"]
+cloud = ["library", "gaki-core/cloud"]
+collections = ["library", "gaki-core/collections"]
+versioning = ["install", "gaki-core/versioning"]
+depot = ["install", "gaki-core/depot"]
+workshop = ["install", "gaki-core/workshop"]
+social = ["authentication", "gaki-core/social"]
+inventory = ["authentication", "gaki-core/inventory"]
+market = ["inventory", "gaki-core/market"]
+store = ["library", "gaki-core/store"]
 
 [dependencies]
 anyhow.workspace = true
-libgaki.workspace = true
+gaki-core.workspace = true
 rustix.workspace = true
 secrecy = { workspace = true, optional = true }
 serde.workspace = true

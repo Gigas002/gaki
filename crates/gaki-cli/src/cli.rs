@@ -4,12 +4,12 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand, ValueEnum};
 
-use libgaki::core::models::DepotPlatform;
+use gaki_core::core::models::DepotPlatform;
 
 /// Parses a game reference: an app id, or a game's `name` alias from
 /// `games.toml`.
 pub(crate) fn app_ref(reference: &str) -> Result<u32, String> {
-    libgaki::config::resolve_app_ref(reference)
+    gaki_core::config::resolve_app_ref(reference)
 }
 
 /// The `--config-dir` value in `args`, found before clap runs: resolving a
@@ -1442,7 +1442,7 @@ pub(crate) enum InstallResumeArg {
     Auto,
 }
 
-impl From<InstallResumeArg> for libgaki::library::backlog::InstallResume {
+impl From<InstallResumeArg> for gaki_core::library::backlog::InstallResume {
     fn from(value: InstallResumeArg) -> Self {
         match value {
             InstallResumeArg::Manual => Self::Manual,
@@ -1457,11 +1457,11 @@ pub(crate) enum ChatPresenceArg {
     Offline,
 }
 
-impl From<ChatPresenceArg> for libgaki::core::config::ChatPresence {
+impl From<ChatPresenceArg> for gaki_core::core::config::ChatPresence {
     fn from(value: ChatPresenceArg) -> Self {
         match value {
-            ChatPresenceArg::Online => libgaki::core::config::ChatPresence::Online,
-            ChatPresenceArg::Offline => libgaki::core::config::ChatPresence::Offline,
+            ChatPresenceArg::Online => gaki_core::core::config::ChatPresence::Online,
+            ChatPresenceArg::Offline => gaki_core::core::config::ChatPresence::Offline,
         }
     }
 }
@@ -1477,11 +1477,11 @@ pub(crate) enum CloudResolve {
 }
 
 #[cfg(feature = "cloud")]
-impl From<CloudResolve> for libgaki::library::cloud_sync::ConflictPolicy {
+impl From<CloudResolve> for gaki_core::library::cloud_sync::ConflictPolicy {
     fn from(value: CloudResolve) -> Self {
         match value {
-            CloudResolve::Cloud => libgaki::library::cloud_sync::ConflictPolicy::TakeCloud,
-            CloudResolve::Local => libgaki::library::cloud_sync::ConflictPolicy::TakeLocal,
+            CloudResolve::Cloud => gaki_core::library::cloud_sync::ConflictPolicy::TakeCloud,
+            CloudResolve::Local => gaki_core::library::cloud_sync::ConflictPolicy::TakeLocal,
         }
     }
 }
@@ -1584,7 +1584,7 @@ pub(crate) enum RunnerArg {
     Native,
 }
 
-impl From<RunnerArg> for libgaki::config::Runner {
+impl From<RunnerArg> for gaki_core::config::Runner {
     fn from(arg: RunnerArg) -> Self {
         match arg {
             RunnerArg::Proton => Self::Proton,
@@ -1763,7 +1763,7 @@ pub(crate) enum SteamArg {
     None,
 }
 
-impl From<SteamArg> for libgaki::config::SteamIntegration {
+impl From<SteamArg> for gaki_core::config::SteamIntegration {
     fn from(arg: SteamArg) -> Self {
         match arg {
             SteamArg::Auto => Self::Auto,

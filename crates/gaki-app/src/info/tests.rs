@@ -32,7 +32,7 @@ fn artwork_prefers_the_tall_library_capsule() {
 fn single_unknown_app_is_not_found() {
     let err = no_store_info(7);
     assert_eq!(
-        libgaki::core::error::classify(&err).kind,
+        gaki_core::core::error::classify(&err).kind,
         ErrorKind::NotFound
     );
 }
@@ -51,7 +51,7 @@ fn normalizes_a_given_code() {
 fn rejects_garbage_as_invalid_input() {
     let err = resolve_country(Some("usa")).unwrap_err();
     assert_eq!(
-        libgaki::core::error::classify(&err).kind,
+        gaki_core::core::error::classify(&err).kind,
         ErrorKind::InvalidInput
     );
 }

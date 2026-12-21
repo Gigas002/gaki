@@ -2,7 +2,7 @@
 
 use anyhow::Result;
 use gaki_app::config::{EnvChange, ProfileChange, ProfileInfo};
-use libgaki::config::{Runner, Severity};
+use gaki_core::config::{Runner, Severity};
 
 use super::common::confirm_write;
 use super::config::change;
@@ -171,7 +171,7 @@ pub(crate) fn profile_change(runner: Option<Runner>, args: ProfileArgs) -> Resul
         },
         shader_cache: change(
             no_shader_cache,
-            shader_cache.map(|text| libgaki::config::ShaderCache::parse(&text)),
+            shader_cache.map(|text| gaki_core::config::ShaderCache::parse(&text)),
         ),
     })
 }

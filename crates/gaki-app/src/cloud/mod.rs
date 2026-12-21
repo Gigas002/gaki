@@ -1,11 +1,11 @@
 //! Steam Cloud saves: listing and two-way sync.
 
 use anyhow::{Context, Result};
-use libgaki::library::cloud_sync::{
+use gaki_core::library::cloud_sync::{
     CloudFileEntry, CloudPathResolver, ConflictPolicy, SyncDirection, SyncOutcome,
     default_cloud_root,
 };
-use libgaki::steam_client::SteamClient;
+use gaki_core::steam_client::SteamClient;
 use std::path::PathBuf;
 
 /// A cloud sync to run.
@@ -77,8 +77,8 @@ pub async fn sync(client: &SteamClient, request: &SyncRequest) -> Result<SyncRep
             .join("remote"),
     };
     let (_, install_path) = client.is_game_available(app_id).await;
-    let launcher_config = libgaki::core::config::LauncherConfig::load().await?;
-    let wine_prefix = libgaki::core::utils::proton_compat_prefix(&launcher_config, app_id);
+    let launcher_config = gaki_core::core::config::LauncherConfig::load().await?;
+    let wine_prefix = gaki_core::core::utils::proton_compat_prefix(&launcher_config, app_id);
     let resolver = CloudPathResolver::new(remote_root.clone(), install_path.map(PathBuf::from))
         .with_wine_prefix(Some(wine_prefix.clone()));
     let specs = client

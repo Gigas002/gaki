@@ -1,4 +1,4 @@
-//! Application state, the run loops, and the `libgaki` worker ([`worker`]).
+//! Application state, the run loops, and the `gaki-core` worker ([`worker`]).
 
 mod artwork;
 pub mod browser;

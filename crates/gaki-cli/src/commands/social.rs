@@ -82,7 +82,7 @@ pub(crate) async fn cmd_user(user: String) -> Result<()> {
     if let Some(t) = profile.created {
         cli_println!(
             "Created  : {}",
-            libgaki::steam_client::unix_to_ymd(t as i64)
+            gaki_core::steam_client::unix_to_ymd(t as i64)
         );
     }
     cli_println!("Status   : {}", persona_state_label(profile.persona_state));
@@ -94,19 +94,19 @@ pub(crate) async fn cmd_user(user: String) -> Result<()> {
     if let Some(t) = profile.last_logoff {
         cli_println!(
             "Last seen: {}",
-            libgaki::steam_client::unix_to_ymd(t as i64)
+            gaki_core::steam_client::unix_to_ymd(t as i64)
         );
     }
     if let Some(h) = &profile.headline {
         cli_println!("Headline : {h}");
     }
     if let Some(s) = &profile.summary {
-        cli_println!("\n{}", libgaki::web::store::strip_html(s));
+        cli_println!("\n{}", gaki_core::web::store::strip_html(s));
     }
     if let Some(t) = profile.ban_expires {
         cli_println!(
             "\nCommunity ban until {}",
-            libgaki::steam_client::unix_to_ymd(t as i64)
+            gaki_core::steam_client::unix_to_ymd(t as i64)
         );
     }
     Ok(())

@@ -1,13 +1,13 @@
 //! Plain HTTP GETs for artwork and ProtonDB summaries, run on the shared
 //! worker runtime ([`crate::app::worker`]) with one reused fetcher
-//! (`libgaki::web::fetch`).
+//! (`gaki_core::web::fetch`).
 //!
 //! Callers are background threads, so blocking on the worker here never
 //! stalls the UI.
 
 use crate::app::worker;
-use libgaki::web::fetch::Fetcher;
-use libgaki::web::protondb;
+use gaki_core::web::fetch::Fetcher;
+use gaki_core::web::protondb;
 use std::sync::OnceLock;
 use std::time::Duration;
 

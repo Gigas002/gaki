@@ -1,7 +1,7 @@
 use super::super::{ProgressLabel, drive_progress};
 use crate::app::game::status::GameStatus;
-use libgaki::core::error::{ErrorKind, classify};
-use libgaki::core::models::{DownloadProgress, DownloadProgressState as State};
+use gaki_core::core::error::{ErrorKind, classify};
+use gaki_core::core::models::{DownloadProgress, DownloadProgressState as State};
 use std::sync::{Arc, Mutex};
 
 fn step(state: State, done: u64, total: u64) -> DownloadProgress {

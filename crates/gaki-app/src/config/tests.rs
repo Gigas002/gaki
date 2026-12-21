@@ -49,7 +49,7 @@ fn leftover_launch_scripts_are_reported() {
     std::fs::write(scripts.join("notes.txt"), "").unwrap();
     let issues = leftover_scripts(dir.path());
     assert_eq!(issues.len(), 1);
-    assert_eq!(issues[0].severity, libgaki::config::Severity::Warning);
+    assert_eq!(issues[0].severity, gaki_core::config::Severity::Warning);
     assert!(
         issues[0].message.contains("config game 570 --wrapper"),
         "{}",
@@ -138,7 +138,7 @@ fn profile_edits_keep_comments_and_layout() {
     assert!(out.starts_with("# my proton\nname = \"p\""), "{out}");
     assert!(out.contains("prefix = \"~/pfx\" # shared"), "{out}");
     assert!(out.contains("build = \"9.0\""), "{out}");
-    let profile: libgaki::config::Profile = toml::from_str(&out).unwrap();
+    let profile: gaki_core::config::Profile = toml::from_str(&out).unwrap();
     assert_eq!(profile.wrappers, ["gamemoderun"]);
     assert_eq!(profile.env["DXVK_HUD"], "fps");
     assert_eq!(profile.dll_overrides["winhttp"], "n,b");

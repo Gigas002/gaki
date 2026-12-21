@@ -1,4 +1,4 @@
-//! End-to-end checks against real Steam, run in-process through `libgaki`.
+//! End-to-end checks against real Steam, run in-process through `gaki-core`.
 //! Ignored by default because they need network access and, for most, a
 //! logged-in session in the default config dir (`gaki-cli login`). Run
 //! explicitly with:

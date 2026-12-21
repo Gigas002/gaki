@@ -302,3 +302,11 @@ Claude Code needs, and Claude Code's editing tools refuse to write through it).
 template; they were at the repository root. **Why**: the user asked for it: the root keeps
 the workspace, docs and scripts apart from the crates, and the layout matches the
 template's other projects. **Alternatives**: the crates at the root (the old layout).
+
+## 2026-12-21 `libgaki` is `gaki-core`
+
+**Decision**: the domain crate is `gaki-core` (folder `crates/gaki-core`, Rust path
+`gaki_core`), the template's name for it, instead of `libgaki`. **Why**: the user chose
+the template's names for this project. `libgaki` was never on crates.io, so nothing is
+left behind. **Alternatives**: keep `libgaki` (no rename for dependents, but unlike the
+template).

@@ -1740,7 +1740,7 @@ pub(crate) async fn fetch_content_hosts(
 
 #[expect(
     clippy::too_many_arguments,
-    reason = "download loop context; becomes a struct in the libgaki move (2.3)"
+    reason = "download loop context; becomes a struct in the gaki-core move (2.3)"
 )]
 #[cfg(feature = "install")]
 pub(crate) async fn run_depot_loop(

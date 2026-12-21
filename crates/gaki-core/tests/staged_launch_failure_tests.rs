@@ -1,9 +1,9 @@
 //! How a launch reports the stage that failed.
 
-use libgaki::core::models::LibraryGame;
-use libgaki::launch::pipeline::{LaunchErrorKind, LaunchPipeline, PipelineContext};
-use libgaki::launch::stages::resolve_game::ResolveGameStage;
-use libgaki::launch::stages::resolve_profile::ResolveProfileStage;
+use gaki_core::core::models::LibraryGame;
+use gaki_core::launch::pipeline::{LaunchErrorKind, LaunchPipeline, PipelineContext};
+use gaki_core::launch::stages::resolve_game::ResolveGameStage;
+use gaki_core::launch::stages::resolve_profile::ResolveProfileStage;
 use std::collections::HashMap;
 
 #[tokio::test]
@@ -59,7 +59,7 @@ async fn test_stage_validation_failure_launch_info() {
 #[cfg(feature = "library")]
 #[tokio::test]
 async fn test_stage_execution_failure_adhoc() {
-    use libgaki::launch::stages::spawn_process::SpawnProcessStage;
+    use gaki_core::launch::stages::spawn_process::SpawnProcessStage;
 
     let mut pipeline = LaunchPipeline::new();
     pipeline.add_stage(Box::new(SpawnProcessStage));
@@ -83,16 +83,16 @@ async fn test_stage_execution_failure_adhoc() {
         platform: None,
         size_on_disk: None,
     });
-    ctx.launch_info = Some(libgaki::core::models::LaunchInfo {
+    ctx.launch_info = Some(gaki_core::core::models::LaunchInfo {
         app_id: 123,
         id: "0".to_string(),
         description: "Test".to_string(),
         executable: "not_found.sh".to_string(),
         arguments: "".to_string(),
         workingdir: None,
-        target: libgaki::core::models::LaunchTarget::NativeLinux,
+        target: gaki_core::core::models::LaunchTarget::NativeLinux,
     });
-    ctx.launcher_config = Some(libgaki::core::config::LauncherConfig::default());
+    ctx.launcher_config = Some(gaki_core::core::config::LauncherConfig::default());
 
     let result = pipeline.run(&mut ctx).await;
     assert!(result.is_err());

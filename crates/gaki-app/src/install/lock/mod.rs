@@ -19,7 +19,7 @@ fn lock_dir() -> Result<PathBuf> {
     }
     #[cfg(not(test))]
     {
-        Ok(libgaki::core::config::state_dir()?.join("installs"))
+        Ok(gaki_core::core::config::state_dir()?.join("installs"))
     }
 }
 

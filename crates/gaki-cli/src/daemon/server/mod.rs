@@ -68,7 +68,7 @@ fn busy() -> bool {
     let installing = false;
     INFLIGHT.load(Ordering::SeqCst) > 0
         || installing
-        || !libgaki::compat::running::list_active().is_empty()
+        || !gaki_core::compat::running::list_active().is_empty()
 }
 
 /// Exit after `daemon_idle_timeout` with nothing to do, so a logged-in
@@ -79,7 +79,7 @@ async fn watch_for_idle() {
     touch();
     loop {
         tokio::time::sleep(IDLE_CHECK_INTERVAL).await;
-        let timeout = libgaki::core::config::daemon_idle_timeout();
+        let timeout = gaki_core::core::config::daemon_idle_timeout();
         if busy() {
             touch();
         } else if idle_expired(false, idle_for(), timeout) {
@@ -204,8 +204,8 @@ pub async fn run_server() -> Result<()> {
 /// Resume interrupted installs when configured.
 #[cfg(feature = "install")]
 async fn auto_resume_installs() {
-    use libgaki::library::backlog;
-    let auto = libgaki::core::config::load_launcher_config()
+    use gaki_core::library::backlog;
+    let auto = gaki_core::core::config::load_launcher_config()
         .await
         .is_ok_and(|c| c.install_resume == backlog::InstallResume::Auto);
     if !auto {
@@ -334,9 +334,9 @@ fn watches_daemon(argv: &[String]) -> bool {
 fn output_relay(
     argv: &[String],
     out_tx: &mpsc::UnboundedSender<OutChunk>,
-) -> libgaki::infra::logging::relay::Relay {
+) -> gaki_core::infra::logging::relay::Relay {
     use clap::Parser;
-    use libgaki::infra::logging::relay::{Relay, RelayStream};
+    use gaki_core::infra::logging::relay::{Relay, RelayStream};
 
     let verbosity = crate::cli::Cli::try_parse_from(argv).map_or(0, |cli| cli.verbose);
     let weak = out_tx.downgrade();
@@ -383,15 +383,15 @@ where
     // (and thus `writer_task`) alive.
     let relay = output_relay(&argv, &out_tx);
     // Held until this request ends (including the disconnect early return).
-    let _daemon_watch =
-        watches_daemon(&argv).then(|| libgaki::infra::logging::relay::watch_daemon(relay.clone()));
+    let _daemon_watch = watches_daemon(&argv)
+        .then(|| gaki_core::infra::logging::relay::watch_daemon(relay.clone()));
 
     // Run the command with IO routed to this connection. Dropping `ctx` when the
     // scope ends closes `out_tx`, which ends `writer_task`.
     let ctx = OutputCtx::new(out_tx, in_rx, cwd);
     let command = crate::output::scoped(
         ctx,
-        libgaki::infra::logging::relay::scoped(relay, crate::run_argv(argv.clone())),
+        gaki_core::infra::logging::relay::scoped(relay, crate::run_argv(argv.clone())),
     );
     tokio::pin!(command);
 

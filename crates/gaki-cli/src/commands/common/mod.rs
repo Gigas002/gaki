@@ -7,13 +7,13 @@ use anyhow::{Context, Result, bail};
 #[cfg(any(feature = "library", feature = "social"))]
 use gaki_app::session::RestoreFailure;
 #[cfg(any(feature = "install", feature = "inventory"))]
-use libgaki::core::error::classify;
+use gaki_core::core::error::classify;
 #[cfg(any(feature = "library", feature = "social", feature = "inventory"))]
-use libgaki::core::error::{ErrorKind, TypedError};
+use gaki_core::core::error::{ErrorKind, TypedError};
 #[cfg(feature = "library")]
-use libgaki::core::models::{DownloadProgress, DownloadProgressState, LibraryGame};
+use gaki_core::core::models::{DownloadProgress, DownloadProgressState, LibraryGame};
 #[cfg(feature = "authentication")]
-use libgaki::steam_client::SteamClient;
+use gaki_core::steam_client::SteamClient;
 use std::io::Write;
 
 // Library operations used across the command modules.
@@ -63,7 +63,7 @@ pub(crate) async fn authed_client() -> Result<SteamClient> {
 /// listings): minted off the CM session, or built from the stored browser web
 /// token (`login --web-token`).
 #[cfg(feature = "inventory")]
-pub(crate) async fn web_access() -> Result<libgaki::web::web_session::WebSession> {
+pub(crate) async fn web_access() -> Result<gaki_core::web::web_session::WebSession> {
     let client = restored_client().await?;
     gaki_app::session::web_session(&client).await.map_err(|e| {
         if classify(&e).kind == ErrorKind::AuthRequired {
@@ -128,7 +128,7 @@ pub(crate) fn yesno(b: bool) -> &'static str {
 }
 
 #[cfg(feature = "library")]
-pub(crate) use libgaki::core::utils::human_bytes;
+pub(crate) use gaki_core::core::utils::human_bytes;
 
 /// Refuse an edit while Steam runs, or stop it with `--restart-steam`.
 /// Returns whether Steam was stopped (pass it to [`steam_guard_restart`]).
@@ -182,7 +182,7 @@ pub(crate) fn format_unix_timestamp(secs: u64) -> String {
     let (h, m, s) = (tod / 3600, (tod % 3600) / 60, tod % 60);
     format!(
         "{} {:02}:{:02}:{:02}",
-        libgaki::steam_client::unix_to_ymd(secs as i64),
+        gaki_core::steam_client::unix_to_ymd(secs as i64),
         h,
         m,
         s
@@ -233,7 +233,7 @@ pub(crate) async fn drive_progress_until(
                 let message = format!("operation failed: {}", p.current_file);
                 return Err(match p.error_kind {
                     Some(kind) => {
-                        anyhow::anyhow!(libgaki::core::error::TypedError::new(kind, message))
+                        anyhow::anyhow!(gaki_core::core::error::TypedError::new(kind, message))
                     }
                     None => anyhow::anyhow!(message),
                 });

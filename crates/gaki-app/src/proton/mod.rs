@@ -2,15 +2,15 @@
 //! default.
 
 use anyhow::{Context, Result};
-use libgaki::compat::proton::{
+use gaki_core::compat::proton::{
     InstalledProton, ProtonPackage, SYSTEM_COMPAT_TOOLS_DIR, find_official, list_installed,
     official_protons,
 };
-use libgaki::core::error::{ErrorKind, TypedError};
+use gaki_core::core::error::{ErrorKind, TypedError};
 #[cfg(feature = "install")]
-use libgaki::core::models::{DepotPlatform, DownloadProgress, DownloadState};
+use gaki_core::core::models::{DepotPlatform, DownloadProgress, DownloadState};
 #[cfg(feature = "install")]
-use libgaki::steam_client::{InstallOptions, SteamClient};
+use gaki_core::steam_client::{InstallOptions, SteamClient};
 use std::path::Path;
 #[cfg(feature = "install")]
 use std::sync::{Arc, RwLock};
@@ -37,7 +37,7 @@ impl ProtonListing {
 
 /// What's installed, what can be installed, and the current default.
 pub async fn listing() -> Result<ProtonListing> {
-    let config = libgaki::core::config::load_launcher_config().await?;
+    let config = gaki_core::core::config::load_launcher_config().await?;
     Ok(ProtonListing {
         installed: list_installed(Path::new(&config.steam_library_path)),
         available: official_protons(),
@@ -84,7 +84,7 @@ pub async fn start_install(
 pub async fn set_default(name: &str) -> Result<bool> {
     crate::config::set_global("default_proton", Some(name))
         .context("failed saving the default Proton version")?;
-    let config = libgaki::core::config::load_launcher_config().await?;
+    let config = gaki_core::core::config::load_launcher_config().await?;
     Ok(list_installed(Path::new(&config.steam_library_path))
         .iter()
         .any(|i| i.name.eq_ignore_ascii_case(name)))
@@ -98,7 +98,7 @@ pub async fn uninstall(client: &SteamClient, package: &ProtonPackage) -> Result<
         .uninstall_game(package.app_id, false)
         .await
         .with_context(|| format!("failed to uninstall {}", package.name))?;
-    let config = libgaki::core::config::load_launcher_config().await?;
+    let config = gaki_core::core::config::load_launcher_config().await?;
     Ok(find_official(&config.proton_version).is_some_and(|d| d.app_id == package.app_id))
 }
 

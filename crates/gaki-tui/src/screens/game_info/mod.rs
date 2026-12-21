@@ -207,7 +207,7 @@ impl Browser {
         if view.saving.as_ref().is_some_and(Load::is_loading) {
             return;
         }
-        let home = libgaki::core::config::home_dir().unwrap_or_default();
+        let home = gaki_core::core::config::home_dir().unwrap_or_default();
         let dir = xdg::expand_dir(&view.save_dir, &home);
         let id = view.app_id;
         view.saving = Some(Load::start(move || steam::save_artwork(id, dir)));

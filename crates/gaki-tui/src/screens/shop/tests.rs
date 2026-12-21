@@ -1,6 +1,6 @@
 use super::*;
 use gaki_app::store::{Listing, Wishlist};
-use libgaki::steam_client::{StoreAppInfo, StoreEvent, WishlistEntry};
+use gaki_core::steam_client::{StoreAppInfo, StoreEvent, WishlistEntry};
 use std::sync::{Arc, Mutex};
 
 fn record(app_id: u32, name: &str) -> StoreAppInfo {
@@ -112,7 +112,7 @@ fn rows_per_section() {
 
 #[test]
 fn deals_cycle_through_the_three_lists() {
-    use libgaki::steam_client::DealsScope;
+    use gaki_core::steam_client::DealsScope;
     assert_eq!(
         next_scope(DealsScope::DiscountedTopSellers),
         DealsScope::TopSellers

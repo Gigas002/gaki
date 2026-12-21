@@ -4,7 +4,7 @@ use crate::commands::common::*;
 
 use anyhow::Result;
 use gaki_app::store::{self, Listing};
-use libgaki::steam_client::{StoreAppInfo, unix_to_ymd};
+use gaki_core::steam_client::{StoreAppInfo, unix_to_ymd};
 
 /// `gaki-cli price APPID [--compare CC,…]`.
 pub(crate) async fn cmd_price(
@@ -154,7 +154,7 @@ pub(crate) async fn cmd_deals(
     start: i32,
     country: Option<String>,
 ) -> Result<()> {
-    use libgaki::steam_client::DealsScope;
+    use gaki_core::steam_client::DealsScope;
     let country = store::resolve_country(country.as_deref())?;
     let scope = match scope {
         crate::cli::DealsScopeArg::DiscountedTopSellers => DealsScope::DiscountedTopSellers,
@@ -264,7 +264,7 @@ pub(crate) async fn cmd_reviews(args: crate::cli::ReviewsArgs) -> Result<()> {
         count,
         cursor,
     } = args;
-    use libgaki::web::discovery::ReviewQuery;
+    use gaki_core::web::discovery::ReviewQuery;
     let query = ReviewQuery {
         filter,
         review_type,

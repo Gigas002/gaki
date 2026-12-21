@@ -5,7 +5,7 @@ use crate::utils::error::TuiError;
 
 /// Open `url` in the default browser; refuses anything but a web address.
 pub fn open(url: &str) -> Result<(), TuiError> {
-    if !libgaki::core::steam_urls::is_web_url(url) {
+    if !gaki_core::core::steam_urls::is_web_url(url) {
         return Err(TuiError::Problem(format!("not a web address: {url}")));
     }
     let uri =

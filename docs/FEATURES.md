@@ -1,14 +1,14 @@
 # Cargo features
 
-Every capability of gaki is a Cargo feature defined in `libgaki`. `gaki-app` and the
-two binaries forward the same names (`library = ["authentication",
-"libgaki/library", "gaki-app/library"]`) and gate their commands, views, key bindings and help text
-on them, so a slim build has nothing it can't run and offers nothing it doesn't
-have.
+Every capability of gaki is a Cargo feature defined in `gaki-core`. `gaki-app` and the two
+binaries forward the same names
+(`library = ["authentication", "gaki-core/library", "gaki-app/library"]`) and gate their
+commands, views, key bindings and help text on them, so a slim build has nothing it can't
+run and offers nothing it doesn't have.
 
 ## The features
 
-| Feature          | Default | Requires         | `libgaki`                                                                                                                      |
+| Feature          | Default | Requires         | `gaki-core`                                                                                                                      |
 | ---------------- | :-----: | ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | _(core)_         | always  | —                | config and profiles, local library scan (ACF), Proton discovery, launch-pipeline stages and runners                            |
 | `authentication` |   on    | —                | login (password, Steam Guard, QR), session store and crypto, keyring, the CM connection                                        |
@@ -136,7 +136,7 @@ Before merging a change to the gates, also check each feature on its own:
 ```sh
 for f in authentication library install cloud collections versioning \
          depot workshop social inventory market store; do
-  cargo clippy -p libgaki -p gaki-app -p gaki-cli --all-targets \
+  cargo clippy -p gaki-core -p gaki-app -p gaki-cli --all-targets \
     --no-default-features --features "$f" -- -D warnings || echo "FAILED: $f"
 done
 for f in install cloud collections versioning depot workshop social \
@@ -148,8 +148,8 @@ done
 
 ## Adding or gating a feature
 
-- Define it in `crates/libgaki/Cargo.toml`, with what it requires and the
-  `dep:` dependencies only it needs. Forward it from `gaki-app` (to libgaki's), from
+- Define it in `crates/gaki-core/Cargo.toml`, with what it requires and the
+  `dep:` dependencies only it needs. Forward it from `gaki-app` (to gaki-core's), from
   `gaki-cli` (to both) and, unless
   it's `authentication` or `library`, from `gaki-tui`.
 - Gate at module boundaries (`#[cfg(feature = "...")]` on `mod`) where the

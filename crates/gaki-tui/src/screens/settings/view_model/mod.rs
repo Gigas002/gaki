@@ -3,10 +3,10 @@
 //! highlighted one's TOML or its editor (Profiles), `config check`'s findings (Check),
 //! the running session daemons (Daemons), or what a clean would delete (Clean).
 
+use gaki_core::core::utils::human_bytes;
 use gaki_tui_ui::atoms::marker::selection_marker;
 use gaki_tui_ui::atoms::text::Seg;
 use gaki_tui_ui::tokens::Tone;
-use libgaki::core::utils::human_bytes;
 
 use super::{
     CheckTab, CleanTab, DaemonsTab, Edit, ProfileField, ProfilesTab, SPECS, SettingsView, Tab,

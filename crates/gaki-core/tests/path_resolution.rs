@@ -1,9 +1,9 @@
 //! Drives the legacy launch path, which needs the `library` feature.
 #![cfg(feature = "library")]
 
-use libgaki::core::config::LauncherConfig;
-use libgaki::core::models::LibraryGame;
-use libgaki::steam_client::{LaunchInfo, LaunchTarget, SteamClient, sanitize_install_dir};
+use gaki_core::core::config::LauncherConfig;
+use gaki_core::core::models::LibraryGame;
+use gaki_core::steam_client::{LaunchInfo, LaunchTarget, SteamClient, sanitize_install_dir};
 use std::collections::HashMap;
 use std::fs;
 use tempfile::tempdir;

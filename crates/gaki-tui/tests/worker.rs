@@ -1,4 +1,4 @@
-//! The `libgaki` worker bridge, against an empty config dir (no network).
+//! The `gaki-core` worker bridge, against an empty config dir (no network).
 
 use std::time::Duration;
 
@@ -10,7 +10,7 @@ const WAIT: Duration = Duration::from_secs(10);
 #[test]
 fn requests_round_trip_without_a_stored_session() {
     let config = tempfile::tempdir().unwrap();
-    assert!(libgaki::core::config::set_config_dir(
+    assert!(gaki_core::core::config::set_config_dir(
         config.path().to_path_buf()
     ));
     let worker = Worker::start().unwrap();

@@ -2,9 +2,9 @@
 #![cfg(feature = "store")]
 
 use gaki_app::store::Listing;
+use gaki_core::steam_client::{StoreAppInfo, StoreEvent};
 use gaki_tui::app::browser::job::Load;
 use gaki_tui::screens::shop::{FriendWishlist, ShopSection, ShopView, WishChange};
-use libgaki::steam_client::{StoreAppInfo, StoreEvent};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 

@@ -5,7 +5,7 @@
 //! change that would break the profile.
 
 use gaki_app::config::{Change, EnvChange, ProfileChange};
-use libgaki::config::{Profile, Runner, ShaderCache, SteamIntegration};
+use gaki_core::config::{Profile, Runner, ShaderCache, SteamIntegration};
 
 use super::{ProfilesTab, SettingsView};
 use crate::app::browser::Browser;

@@ -16,7 +16,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use libgaki::{
+use gaki_core::{
     config::{Catalog, Profile, Runner, Severity, SteamIntegration, expand_tilde},
     core::config::LauncherConfig,
     launch::stages::apply_settings::{SRUMAN, find_in_path},
@@ -103,11 +103,11 @@ pub struct Host<'a> {
 /// Every check, for the user's configuration and this machine.
 pub fn run() -> anyhow::Result<Vec<Finding>> {
     let catalog = Catalog::load_user()?;
-    let home = libgaki::core::config::home_dir()?;
+    let home = gaki_core::core::config::home_dir()?;
     let path = std::env::var_os("PATH");
     let library =
         PathBuf::from(LauncherConfig::from_config(&catalog.config, Some(&home)).steam_library_path);
-    let find_proton = |name: &str| libgaki::core::utils::resolve_runner_opt(name, &library);
+    let find_proton = |name: &str| gaki_core::core::utils::resolve_runner_opt(name, &library);
     let host = Host {
         home: &home,
         path: path.as_deref(),
@@ -122,7 +122,7 @@ pub fn run() -> anyhow::Result<Vec<Finding>> {
         crate::shaders::find_replayer().as_deref(),
     ));
     #[cfg(feature = "authentication")]
-    findings.push(login(&libgaki::auth::stored_account()));
+    findings.push(login(&gaki_core::auth::stored_account()));
     Ok(findings)
 }
 
@@ -200,7 +200,7 @@ fn proton(catalog: &Catalog, host: &Host) -> Vec<Finding> {
         .config
         .default_proton
         .clone()
-        .unwrap_or_else(|| libgaki::core::config::DEFAULT_PROTON.to_owned());
+        .unwrap_or_else(|| gaki_core::core::config::DEFAULT_PROTON.to_owned());
     findings.push(match find_build(&default, host) {
         Ok(dir) => Finding::ok("proton", format!("default `{default}`: {}", dir.display())),
         Err(problem) => Finding::warn("proton", format!("default `{default}` {problem}")).hint(
@@ -236,7 +236,7 @@ fn proton_profiles(catalog: &Catalog) -> impl Iterator<Item = &Profile> {
 
 /// `build`'s directory, which must hold the `proton` script.
 fn find_build(build: &str, host: &Host) -> Result<PathBuf, &'static str> {
-    let is_path = libgaki::config::ProtonSection {
+    let is_path = gaki_core::config::ProtonSection {
         build: Some(build.to_owned()),
     }
     .build_is_path();
@@ -260,7 +260,7 @@ fn wrappers(catalog: &Catalog, host: &Host) -> Vec<Finding> {
     let profiles = catalog
         .profiles
         .iter()
-        .filter(|p| libgaki::config::is_supported(p))
+        .filter(|p| gaki_core::config::is_supported(p))
         .map(|p| (format!("profile `{}`", p.name), &p.wrappers));
     let games = catalog.games.iter().map(|g| {
         let name = g.name.clone().unwrap_or_else(|| g.app_id.to_string());
@@ -393,8 +393,8 @@ fn fossilize(catalog: &Catalog, replayer: Option<&Path>) -> Option<Finding> {
 
 /// Whether a login is stored. Read without the keyring or the network.
 #[cfg(feature = "authentication")]
-fn login(stored: &libgaki::auth::StoredAccount) -> Finding {
-    use libgaki::auth::StoredAccount;
+fn login(stored: &gaki_core::auth::StoredAccount) -> Finding {
+    use gaki_core::auth::StoredAccount;
     match stored {
         StoredAccount::Account(name) => Finding::ok("login", format!("signed in as {name}")),
         StoredAccount::Unknown => Finding::ok("login", "a session is stored"),

@@ -4,7 +4,7 @@
 //! them while it runs loses the change.
 
 use anyhow::Result;
-use libgaki::core::error::{ErrorKind, TypedError};
+use gaki_core::core::error::{ErrorKind, TypedError};
 
 /// Make sure Steam is not running before an edit.
 ///
@@ -12,7 +12,7 @@ use libgaki::core::error::{ErrorKind, TypedError};
 /// first, e.g. to show a message) and `true` is returned so the caller can
 /// [`restart_after_edit`]; without it, the edit is refused.
 pub fn stop_for_edit(restart_steam: bool, on_stop: impl FnOnce()) -> Result<bool> {
-    if !libgaki::core::utils::is_steam_running() {
+    if !gaki_core::core::utils::is_steam_running() {
         return Ok(false);
     }
     if !restart_steam {
@@ -23,18 +23,18 @@ pub fn stop_for_edit(restart_steam: bool, on_stop: impl FnOnce()) -> Result<bool
         .into());
     }
     on_stop();
-    libgaki::core::utils::shutdown_steam(std::time::Duration::from_secs(30))?;
+    gaki_core::core::utils::shutdown_steam(std::time::Duration::from_secs(30))?;
     Ok(true)
 }
 
 /// Stop Steam if `want` and it is running, calling `on_stop` first. Returns
 /// whether it was stopped. Unlike [`stop_for_edit`], a running Steam is fine.
 pub fn stop_if_running(want: bool, on_stop: impl FnOnce()) -> Result<bool> {
-    if !(want && libgaki::core::utils::is_steam_running()) {
+    if !(want && gaki_core::core::utils::is_steam_running()) {
         return Ok(false);
     }
     on_stop();
-    libgaki::core::utils::shutdown_steam(std::time::Duration::from_secs(30))?;
+    gaki_core::core::utils::shutdown_steam(std::time::Duration::from_secs(30))?;
     Ok(true)
 }
 
@@ -42,7 +42,7 @@ pub fn stop_if_running(want: bool, on_stop: impl FnOnce()) -> Result<bool> {
 pub fn restart_after_edit(stopped: bool, on_start: impl FnOnce()) -> Result<()> {
     if stopped {
         on_start();
-        libgaki::core::utils::start_steam_detached()?;
+        gaki_core::core::utils::start_steam_detached()?;
     }
     Ok(())
 }

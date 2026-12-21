@@ -1,7 +1,7 @@
 # gaki-tui
 
 `gaki-tui` is a terminal UI for browsing, installing, updating and launching
-your Steam library. It runs everything in-process through `libgaki`, the same
+your Steam library. It runs everything in-process through `gaki-core`, the same
 library behind [`gaki-cli`](GAKI-CLI.md), so the two share a session, a
 configuration and a launch pipeline.
 
@@ -22,7 +22,7 @@ sign-in page:
 
 - **`Enter`: username and password**, typed in the TUI. If Steam Guard asks
   for a code, you type it on the next screen. The password goes straight to
-  `libgaki`'s login and is cleared from the TUI once sent.
+  `gaki-core`'s login and is cleared from the TUI once sent.
 - **`y`: QR code**, scanned with the Steam Mobile app. Nothing secret is typed
   anywhere.
 

@@ -13,7 +13,7 @@ use std::time::{Duration, SystemTime};
 use anyhow::Result;
 use serde::Serialize;
 
-use libgaki::library::relocate::dir_size;
+use gaki_core::library::relocate::dir_size;
 
 #[cfg(test)]
 mod tests;
@@ -132,7 +132,7 @@ impl Layout {
     /// The user's directories, and the shader cache roots that
     /// `config.toml`, the profiles and `games.toml` name.
     pub fn user() -> Result<Self> {
-        use libgaki::core::config;
+        use gaki_core::core::config;
         let data = config::data_dir()?;
         Ok(Self {
             images: config::image_cache_dir()?,
@@ -148,9 +148,9 @@ impl Layout {
 
 /// The default shader cache root and every one the configuration names.
 fn shader_roots() -> Result<Vec<PathBuf>> {
-    use libgaki::config::{Catalog, ShaderCache, expand_tilde};
-    let home = libgaki::core::config::home_dir()?;
-    let mut roots = vec![libgaki::core::config::shader_cache_dir()?];
+    use gaki_core::config::{Catalog, ShaderCache, expand_tilde};
+    let home = gaki_core::core::config::home_dir()?;
+    let mut roots = vec![gaki_core::core::config::shader_cache_dir()?];
     let catalog = Catalog::load_user()?;
     let named = std::iter::once(catalog.config.shader_cache.as_ref())
         .chain(catalog.profiles.iter().map(|p| p.shader_cache.as_ref()))
@@ -168,8 +168,8 @@ fn shader_roots() -> Result<Vec<PathBuf>> {
 
 /// The apps installed in any Steam library gaki can find.
 pub async fn installed_apps() -> HashSet<u32> {
-    let roots = libgaki::library::all_library_roots().await;
-    libgaki::library::scan_installed_in(&roots)
+    let roots = gaki_core::library::all_library_roots().await;
+    gaki_core::library::scan_installed_in(&roots)
         .await
         .into_keys()
         .collect()
@@ -340,13 +340,13 @@ fn numbered(dir: &Path, suffix: &str) -> Vec<(PathBuf, u32)> {
 }
 
 /// Whether `dir` is a shader cache gaki made: it has one of the folders
-/// [`libgaki::config::ShaderCache::create_dirs`] or Mesa makes. A numbered folder a
+/// [`gaki_core::config::ShaderCache::create_dirs`] or Mesa makes. A numbered folder a
 /// user keeps in the same place is left alone.
 fn is_shader_cache(dir: &Path) -> bool {
     // Mesa makes these inside `MESA_SHADER_CACHE_DIR` itself.
     const MESA: [&str; 2] = ["mesa_shader_cache", "mesa_shader_cache_db"];
     !dir.is_symlink()
-        && (libgaki::config::ShaderCache::env(dir, libgaki::config::Runner::Proton)
+        && (gaki_core::config::ShaderCache::env(dir, gaki_core::config::Runner::Proton)
             .into_iter()
             .any(|(_, path)| path != dir && path.is_dir())
             || MESA.iter().any(|name| dir.join(name).is_dir()))
@@ -367,7 +367,7 @@ fn old_launch_logs(dir: &Path) -> Vec<(PathBuf, Option<u32>)> {
         if !path.is_dir() || path.is_symlink() {
             continue;
         }
-        match libgaki::infra::logging::load_launch_summary(&path) {
+        match gaki_core::infra::logging::load_launch_summary(&path) {
             Ok(summary) => by_game
                 .entry(summary.app_id)
                 .or_default()

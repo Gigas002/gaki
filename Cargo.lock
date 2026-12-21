@@ -995,7 +995,7 @@ name = "gaki-app"
 version = "0.2.1"
 dependencies = [
  "anyhow",
- "libgaki",
+ "gaki-core",
  "rustix 1.1.6",
  "secrecy",
  "serde",
@@ -1015,7 +1015,7 @@ dependencies = [
  "anyhow",
  "clap",
  "gaki-app",
- "libgaki",
+ "gaki-core",
  "qrcode",
  "rpassword",
  "rustix 1.1.6",
@@ -1027,6 +1027,45 @@ dependencies = [
  "tokio-stream",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "gaki-core"
+version = "0.2.1"
+dependencies = [
+ "anyhow",
+ "ashpd",
+ "async-trait",
+ "gaki-steam-cdn",
+ "gaki-steam-vent",
+ "gaki-steam-vent-proto",
+ "hex",
+ "keyring-core",
+ "keyvalues-serde",
+ "libgameprofiles",
+ "protobuf",
+ "protobuf-codegen",
+ "rand 0.10.5",
+ "regex",
+ "reqwest",
+ "rustix 1.1.6",
+ "secrecy",
+ "serde",
+ "serde_json",
+ "sha1",
+ "steam-vdf-parser",
+ "steamid-ng",
+ "sysinfo",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-stream",
+ "toml",
+ "toml_edit",
+ "tracing",
+ "walkdir",
+ "zbus-secret-service-keyring-store",
+ "zip",
 ]
 
 [[package]]
@@ -1115,9 +1154,9 @@ dependencies = [
  "clap",
  "fuzzy-matcher",
  "gaki-app",
+ "gaki-core",
  "gaki-tui-ui",
  "image",
- "libgaki",
  "qrcode",
  "ratatui",
  "serde",
@@ -1688,45 +1727,6 @@ name = "libc"
 version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
-
-[[package]]
-name = "libgaki"
-version = "0.2.1"
-dependencies = [
- "anyhow",
- "ashpd",
- "async-trait",
- "gaki-steam-cdn",
- "gaki-steam-vent",
- "gaki-steam-vent-proto",
- "hex",
- "keyring-core",
- "keyvalues-serde",
- "libgameprofiles",
- "protobuf",
- "protobuf-codegen",
- "rand 0.10.5",
- "regex",
- "reqwest",
- "rustix 1.1.6",
- "secrecy",
- "serde",
- "serde_json",
- "sha1",
- "steam-vdf-parser",
- "steamid-ng",
- "sysinfo",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-stream",
- "toml",
- "toml_edit",
- "tracing",
- "walkdir",
- "zbus-secret-service-keyring-store",
- "zip",
-]
 
 [[package]]
 name = "libgameprofiles"

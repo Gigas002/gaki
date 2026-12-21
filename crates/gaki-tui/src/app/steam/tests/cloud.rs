@@ -1,5 +1,5 @@
 use super::super::sync_problem;
-use libgaki::library::cloud_sync::{SyncFailure, SyncOutcome, SyncSkip};
+use gaki_core::library::cloud_sync::{SyncFailure, SyncOutcome, SyncSkip};
 
 #[test]
 fn a_clean_sync_has_no_problem() {
@@ -44,7 +44,7 @@ fn failures_outrank_skips() {
 #[test]
 fn conflicts_keep_both_copies() {
     let outcome = SyncOutcome {
-        conflicts: vec![libgaki::library::cloud_sync::SyncConflict {
+        conflicts: vec![gaki_core::library::cloud_sync::SyncConflict {
             filename: "a.sav".into(),
             local_path: "/tmp/a.sav".into(),
             local_hash: "1".into(),

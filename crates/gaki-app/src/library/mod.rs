@@ -2,14 +2,14 @@
 //! into one list.
 
 use anyhow::Result;
-use libgaki::core::config::load_library_cache;
-use libgaki::core::error::{ErrorKind, TypedError};
-use libgaki::core::models::LibraryGame;
+use gaki_core::core::config::load_library_cache;
+use gaki_core::core::error::{ErrorKind, TypedError};
+use gaki_core::core::models::LibraryGame;
 #[cfg(feature = "collections")]
-use libgaki::library::collections::CollectionsStore;
-use libgaki::library::layout::Layout;
-use libgaki::library::{build_game_library, scan_installed_app_info};
-use libgaki::steam_client::{AccountData, SharedApp, SteamClient};
+use gaki_core::library::collections::CollectionsStore;
+use gaki_core::library::layout::Layout;
+use gaki_core::library::{build_game_library, scan_installed_app_info};
+use gaki_core::steam_client::{AccountData, SharedApp, SteamClient};
 use std::collections::HashMap;
 #[cfg(feature = "collections")]
 use std::collections::HashSet;
@@ -39,7 +39,7 @@ pub async fn load_library(client: &mut SteamClient) -> Vec<LibraryGame> {
     } else if !cached.is_empty() {
         cached
     } else {
-        libgaki::library::local_library::discover_local_owned_games().await
+        gaki_core::library::local_library::discover_local_owned_games().await
     };
     let installed = scan_installed_app_info().await.unwrap_or_default();
     let mut games = build_game_library(owned, installed).games;
@@ -62,7 +62,7 @@ pub async fn load_library(client: &mut SteamClient) -> Vec<LibraryGame> {
 /// non-installed family-shared entries.
 pub fn merge_family_shared(games: &mut Vec<LibraryGame>, shared: Vec<SharedApp>) {
     for app in shared {
-        if libgaki::library::is_ignored_steam_app(app.app_id, &app.name) {
+        if gaki_core::library::is_ignored_steam_app(app.app_id, &app.name) {
             continue;
         }
         if let Some(existing) = games.iter_mut().find(|g| g.app_id == app.app_id) {
@@ -252,7 +252,7 @@ pub async fn list(client: &mut SteamClient, options: &ListOptions) -> Result<Lis
         if g.is_installed
             && let Some(path) = g.install_path.as_deref()
         {
-            g.platform = libgaki::library::platform::detect_installed_platform(path);
+            g.platform = gaki_core::library::platform::detect_installed_platform(path);
         }
     }
 
@@ -315,7 +315,7 @@ pub async fn account(client: &SteamClient) -> AccountData {
     data
 }
 
-/// A library's layout ([`libgaki::library::layout`]).
+/// A library's layout ([`gaki_core::library::layout`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum LibraryKind {
@@ -380,7 +380,7 @@ impl LibraryFolder {
             })
             .unwrap_or(0);
         Self {
-            free_bytes: libgaki::core::utils::available_space_for(&path),
+            free_bytes: gaki_core::core::utils::available_space_for(&path),
             kind: LibraryKind::of(&path),
             active,
             games,
@@ -393,7 +393,7 @@ impl LibraryFolder {
 /// `steam_library` first, then every other one with a `steamapps`
 /// directory, then gaki's own-layout ones.
 pub async fn folders() -> Vec<LibraryFolder> {
-    let configured = libgaki::core::config::load_launcher_config()
+    let configured = gaki_core::core::config::load_launcher_config()
         .await
         .ok()
         .map(|config| PathBuf::from(config.steam_library_path))
@@ -401,8 +401,8 @@ pub async fn folders() -> Vec<LibraryFolder> {
     let active = configured.is_some();
     install_targets(
         configured,
-        libgaki::library::all_library_roots().await,
-        libgaki::library::layout::gaki_libraries(),
+        gaki_core::library::all_library_roots().await,
+        gaki_core::library::layout::gaki_libraries(),
     )
     .into_iter()
     .enumerate()
@@ -437,7 +437,7 @@ fn install_targets(
 /// `config.toml`'s comments. Games in the others stay where they are and
 /// keep showing. `path` may be a number from [`folders`] (1 is the first).
 pub async fn use_library(path: &str) -> Result<LibraryFolder> {
-    let home = libgaki::core::config::home_dir()?;
+    let home = gaki_core::core::config::home_dir()?;
     let path = match path.trim().parse::<usize>() {
         Ok(n) => {
             let all = folders().await;
@@ -455,7 +455,7 @@ pub async fn use_library(path: &str) -> Result<LibraryFolder> {
                 }
             }
         }
-        Err(_) => libgaki::config::expand_tilde(Path::new(path.trim()), &home),
+        Err(_) => gaki_core::config::expand_tilde(Path::new(path.trim()), &home),
     };
     if !path.is_dir() {
         return Err(TypedError::new(
@@ -472,7 +472,7 @@ pub async fn use_library(path: &str) -> Result<LibraryFolder> {
 /// `path` as `steam_library` in `config.toml` gets it: `~/…` under the
 /// home directory.
 pub fn setting_text(path: &Path) -> String {
-    match libgaki::core::config::home_dir() {
+    match gaki_core::core::config::home_dir() {
         Ok(home) => home_relative(path, &home),
         Err(_) => path.display().to_string(),
     }

@@ -1,13 +1,13 @@
 //! The launch summary a pipeline run writes.
 
 use async_trait::async_trait;
-use libgaki::infra::logging::{LaunchResult, LaunchSession, load_launch_summary};
-use libgaki::launch::pipeline::{LaunchError, LaunchErrorKind, LaunchPipeline, PipelineContext};
+use gaki_core::infra::logging::{LaunchResult, LaunchSession, load_launch_summary};
+use gaki_core::launch::pipeline::{LaunchError, LaunchErrorKind, LaunchPipeline, PipelineContext};
 use tempfile::tempdir;
 
 struct MockSuccessStage(&'static str);
 #[async_trait]
-impl libgaki::launch::pipeline::PipelineStage for MockSuccessStage {
+impl gaki_core::launch::pipeline::PipelineStage for MockSuccessStage {
     fn name(&self) -> &str {
         self.0
     }
@@ -19,7 +19,7 @@ impl libgaki::launch::pipeline::PipelineStage for MockSuccessStage {
 
 struct MockFailStage(&'static str);
 #[async_trait]
-impl libgaki::launch::pipeline::PipelineStage for MockFailStage {
+impl gaki_core::launch::pipeline::PipelineStage for MockFailStage {
     fn name(&self) -> &str {
         self.0
     }

@@ -17,7 +17,7 @@ mod proto;
 mod server;
 mod transport;
 
-pub(crate) use libgaki::core::config::config_dir_override;
+pub(crate) use gaki_core::core::config::config_dir_override;
 pub(crate) use transport::set_endpoint as set_socket;
 
 #[cfg(feature = "social")]
@@ -31,10 +31,10 @@ use std::time::{Duration, Instant, SystemTime};
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
-use libgaki::core::error::ErrorKind;
-use libgaki::steam_client::SteamClient;
+use gaki_core::core::error::ErrorKind;
+use gaki_core::steam_client::SteamClient;
 #[cfg(feature = "social")]
-use libgaki::steam_client::{Friend, Roster};
+use gaki_core::steam_client::{Friend, Roster};
 
 pub use server::run_server;
 
@@ -94,7 +94,7 @@ fn write_daemon_info() {
     };
     let written = transport::version_marker_path()
         .map_err(anyhow::Error::from)
-        .and_then(|path| libgaki::core::store::write(&path, &info));
+        .and_then(|path| gaki_core::core::store::write(&path, &info));
     if let Err(e) = written {
         tracing::warn!("daemon: could not write the version marker: {e:#}");
     }
@@ -102,7 +102,7 @@ fn write_daemon_info() {
 
 /// Read the running daemon's identity marker, if present and parseable.
 fn read_daemon_info() -> Option<DaemonInfo> {
-    libgaki::core::store::read(&transport::version_marker_path().ok()?)
+    gaki_core::core::store::read(&transport::version_marker_path().ok()?)
         .ok()
         .flatten()
 }
@@ -236,11 +236,11 @@ async fn session_mtime() -> Option<SystemTime> {
     let mtime = |path: std::path::PathBuf| async move {
         tokio::fs::metadata(&path).await.ok()?.modified().ok()
     };
-    if let Some(at) = mtime(libgaki::auth::account_path().ok()?).await {
+    if let Some(at) = mtime(gaki_core::auth::account_path().ok()?).await {
         return Some(at);
     }
     mtime(
-        libgaki::core::config::config_dir()
+        gaki_core::core::config::config_dir()
             .ok()?
             .join("session.json"),
     )
@@ -301,7 +301,7 @@ impl DaemonState {
                 }
                 Err(e) => {
                     tracing::warn!("daemon: could not restore shared session: {e:#}");
-                    let c = libgaki::core::error::classify(&e);
+                    let c = gaki_core::core::error::classify(&e);
                     s.record_failure(c.kind, c.retry_after, format!("{e:#}"));
                 }
             },

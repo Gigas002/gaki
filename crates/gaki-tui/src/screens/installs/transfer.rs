@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use libgaki::library::transfer::{ImportPlan, LibraryEntry};
+use gaki_core::library::transfer::{ImportPlan, LibraryEntry};
 
 use super::InstallsTab;
 use crate::app::browser::Browser;
@@ -86,7 +86,7 @@ pub fn entry_label(entry: &LibraryEntry) -> String {
 impl TransferTab {
     /// The typed path with `~` expanded.
     fn file(&self) -> PathBuf {
-        let home = libgaki::core::config::home_dir().unwrap_or_else(|_| PathBuf::from("/"));
+        let home = gaki_core::core::config::home_dir().unwrap_or_else(|_| PathBuf::from("/"));
         expand_dir(&self.path, &home)
     }
 

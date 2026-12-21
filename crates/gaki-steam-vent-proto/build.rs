@@ -1,6 +1,6 @@
 // Based on steam-vent-proto (MIT); see README.md and LICENSE-MIT.
 //! Generate the Steam protobuf bindings from `protos/` at build time, with
-//! pure-Rust rust-protobuf codegen (no protoc), like libgaki's own protos.
+//! pure-Rust rust-protobuf codegen (no protoc), like gaki-core's own protos.
 //!
 //! Port of the upstream steam-vent-proto-build generator: on top of the plain
 //! rust-protobuf output, every file gets

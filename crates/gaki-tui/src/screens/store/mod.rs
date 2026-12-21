@@ -17,7 +17,7 @@ pub mod view;
 pub mod view_model;
 
 use gaki_app::store::{Listing, OwnReview, Prices, ReviewDraft, ReviewWritten};
-use libgaki::web::discovery::{NewsItem, ReviewPage};
+use gaki_core::web::discovery::{NewsItem, ReviewPage};
 
 use ratatui::crossterm::event::KeyCode;
 

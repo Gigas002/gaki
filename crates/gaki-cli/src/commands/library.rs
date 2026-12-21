@@ -1,6 +1,6 @@
 //! `library` command handlers.
 
-use libgaki::core::utils::format_playtime;
+use gaki_core::core::utils::format_playtime;
 
 use crate::commands::common::*;
 
@@ -63,7 +63,7 @@ pub(crate) async fn cmd_list(options: &ListOptions) -> Result<()> {
         };
         let last_played = g.last_played.map_or_else(
             || "-".to_string(),
-            |t| libgaki::steam_client::unix_to_ymd(t as i64),
+            |t| gaki_core::steam_client::unix_to_ymd(t as i64),
         );
         let online_col = if online {
             let value = match g.online_required {
@@ -179,7 +179,7 @@ pub(crate) async fn cmd_libraries_use(library: &str) -> Result<()> {
 
 /// `gaki-cli library export [path] [--all]`.
 pub(crate) async fn cmd_library_export(path: Option<std::path::PathBuf>, all: bool) -> Result<()> {
-    use libgaki::library::transfer;
+    use gaki_core::library::transfer;
 
     let mut client = restored_client().await?;
     let games = library::load_library(&mut client).await;
@@ -205,7 +205,7 @@ pub(crate) async fn cmd_library_import(
     library_dir: Option<String>,
     dry_run: bool,
 ) -> Result<()> {
-    use libgaki::library::transfer::{self, LibraryEntry};
+    use gaki_core::library::transfer::{self, LibraryEntry};
 
     let file = transfer::read(&path)?;
     // A dry run needs only the library, which the caches hold offline.
@@ -270,7 +270,7 @@ pub(crate) async fn cmd_library_import(
 }
 
 #[cfg(feature = "install")]
-fn label(entry: &libgaki::library::transfer::LibraryEntry) -> String {
+fn label(entry: &gaki_core::library::transfer::LibraryEntry) -> String {
     if entry.name.is_empty() {
         format!("app {}", entry.app_id)
     } else {
@@ -280,8 +280,8 @@ fn label(entry: &libgaki::library::transfer::LibraryEntry) -> String {
 
 #[cfg(feature = "install")]
 fn report_skipped(
-    installed: &[libgaki::library::transfer::LibraryEntry],
-    not_owned: &[libgaki::library::transfer::LibraryEntry],
+    installed: &[gaki_core::library::transfer::LibraryEntry],
+    not_owned: &[gaki_core::library::transfer::LibraryEntry],
 ) {
     for entry in installed {
         cli_println!("skip       {} (installed)", label(entry));

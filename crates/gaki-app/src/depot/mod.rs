@@ -7,8 +7,8 @@
 use anyhow::{Context, Result, anyhow, bail};
 use std::path::PathBuf;
 
-pub use libgaki::library::depot_browser::{EntryKind, ManifestFileEntry, download_target};
-use libgaki::steam_client::{DepotManifestInfo, SteamClient};
+pub use gaki_core::library::depot_browser::{EntryKind, ManifestFileEntry, download_target};
+use gaki_core::steam_client::{DepotManifestInfo, SteamClient};
 
 /// Which manifest of a depot.
 #[derive(Debug, Clone, PartialEq, Eq)]

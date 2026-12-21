@@ -18,7 +18,7 @@ pub mod view;
 pub mod view_model;
 
 use gaki_app::store::{Listing, Wishlist};
-use libgaki::steam_client::{DealsScope, StoreAppInfo, StoreEvent};
+use gaki_core::steam_client::{DealsScope, StoreAppInfo, StoreEvent};
 
 use ratatui::crossterm::event::KeyCode;
 

@@ -6,8 +6,8 @@ use gaki_tui_ui::atoms::text::Seg;
 use gaki_tui_ui::tokens::Tone;
 
 use gaki_app::store::{Listing, OwnReview, Prices, ReviewDraft};
-use libgaki::steam_client::unix_to_ymd;
-use libgaki::web::discovery::{NewsItem, ReviewPage};
+use gaki_core::steam_client::unix_to_ymd;
+use gaki_core::web::discovery::{NewsItem, ReviewPage};
 
 use super::{ReviewComposer, Section, StoreView};
 use crate::app::browser::job::Load;

@@ -2,7 +2,7 @@
 
 use anyhow::Result;
 use gaki_app::clean::{self, Kind, Selection};
-use libgaki::core::utils::human_bytes;
+use gaki_core::core::utils::human_bytes;
 
 use crate::commands::common::confirm_write;
 

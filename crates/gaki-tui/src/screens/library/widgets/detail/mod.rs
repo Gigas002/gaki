@@ -3,9 +3,9 @@
 //! bottom-aligned so the cover art fills the space above. The pane paints no
 //! background, so the art behind it shows between the rows.
 
+use gaki_core::core::utils::format_playtime;
+use gaki_core::steam_client::unix_to_ymd;
 use gaki_tui_ui::atoms::text::wrap;
-use libgaki::core::utils::format_playtime;
-use libgaki::steam_client::unix_to_ymd;
 use ratatui::layout::Constraint;
 use ratatui::text::{Line, Span, Text};
 use ratatui::widgets::{Cell, Row, Table};

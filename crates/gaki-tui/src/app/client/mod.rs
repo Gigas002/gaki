@@ -151,7 +151,7 @@ fn write_cache(games: &[Game]) -> Result<(), TuiError> {
     }
     let text =
         toml::to_string(&Borrowed { games }).map_err(|e| TuiError::Problem(e.to_string()))?;
-    libgaki::config::edit::write_atomic(&cache_location()?, &text)
+    gaki_core::config::edit::write_atomic(&cache_location()?, &text)
         .map_err(|e| TuiError::Problem(format!("{e:#}")))
 }
 

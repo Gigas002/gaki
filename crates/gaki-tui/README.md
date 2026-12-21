@@ -4,7 +4,7 @@ The terminal UI: the library browser, its overlays, the sign-in screens and the 
 reads keys, runs the use cases in `gaki-app` on a worker thread, and draws with the
 design system in `gaki-tui-ui`.
 
-May depend on: `gaki-app`, `gaki-tui-ui`, `libgaki`; restricted libraries: `clap`,
+May depend on: `gaki-app`, `gaki-tui-ui`, `gaki-core`; restricted libraries: `clap`,
 `image`, `ratatui`, `toml`, `tracing-subscriber` ([docs/CRATES.md](../../docs/CRATES.md)).
 
 | Module | What |
@@ -16,7 +16,7 @@ May depend on: `gaki-app`, `gaki-tui-ui`, `libgaki`; restricted libraries: `clap
 | `ui` | The frame: which screens draw, and the theme in effect |
 | `utils` | Errors, events, paths, images, HTTP, opening the browser |
 
-Features: `art` (game art in the detail pane), and libgaki's, each forwarding to libgaki
+Features: `art` (game art in the detail pane), and gaki-core's, each forwarding to gaki-core
 and `gaki-app`.
 
 ## Tests

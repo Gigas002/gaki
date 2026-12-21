@@ -2,12 +2,12 @@
 //! authenticated client, and the web-session fallback.
 
 use anyhow::{Context, Result};
-use libgaki::auth::load_session;
-use libgaki::core::error::{ErrorKind, TypedError, classify};
+use gaki_core::auth::load_session;
+use gaki_core::core::error::{ErrorKind, TypedError, classify};
 #[cfg(feature = "social")]
-use libgaki::steam_client::Friend;
-use libgaki::steam_client::SteamClient;
-use libgaki::web::web_session::WebSession;
+use gaki_core::steam_client::Friend;
+use gaki_core::steam_client::SteamClient;
+use gaki_core::web::web_session::WebSession;
 use std::time::Duration;
 
 /// Why restoring the stored session failed, as recorded by whoever tried.
@@ -107,7 +107,11 @@ pub async fn web_session(client: &SteamClient) -> Result<WebSession> {
         .context("the stored session has a web token but no SteamID")?;
     // 60 s of leeway so a token about to lapse doesn't fail mid-command. Opaque
     // tokens carry no readable expiry; Steam rejects those server-side instead.
-    libgaki::web::web_token::check_stored_expiry(token, libgaki::web::web_token::now_unix(), 60)?;
+    gaki_core::web::web_token::check_stored_expiry(
+        token,
+        gaki_core::web::web_token::now_unix(),
+        60,
+    )?;
     WebSession::new(steam_id, token, None)
 }
 
@@ -115,7 +119,7 @@ pub async fn web_session(client: &SteamClient) -> Result<WebSession> {
 /// `me`) to a SteamID64. A name is an `InvalidInput` error: matching friend
 /// names needs the `social` feature (`resolve_user_ident`).
 pub fn resolve_user_id(client: &SteamClient, input: &str) -> Result<u64> {
-    use libgaki::steam_client::ident::{Ident, parse_ident};
+    use gaki_core::steam_client::ident::{Ident, parse_ident};
     match parse_ident(input)? {
         Ident::SteamId(id) => Ok(id),
         Ident::Me => client.steam_id().ok_or_else(|| {
@@ -143,7 +147,7 @@ pub async fn resolve_user_ident(
     input: &str,
     roster: Option<Vec<Friend>>,
 ) -> Result<u64> {
-    use libgaki::steam_client::ident::{Ident, match_friend_name, parse_ident};
+    use gaki_core::steam_client::ident::{Ident, match_friend_name, parse_ident};
     let Ident::Name(name) = parse_ident(input)? else {
         return resolve_user_id(client, input);
     };

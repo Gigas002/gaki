@@ -49,7 +49,7 @@ game ([CONFIG.md](CONFIG.md#profiles)).
 No. gaki-cli is for people at a terminal and has no machine-readable output.
 Steam's Subscriber Agreement forbids bots, scripts and macros
 ([STEAM-RULES.md](STEAM-RULES.md)), so scripting isn't a goal. To build your
-own frontend, use the `libgaki` library, as gaki-tui does.
+own frontend, use the `gaki-core` library, as gaki-tui does.
 
 ## Can I build a smaller gaki?
 

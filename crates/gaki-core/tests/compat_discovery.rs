@@ -2,7 +2,7 @@
 
 #[test]
 fn test_version_parsing() {
-    use libgaki::core::utils::parse_short_version;
+    use gaki_core::core::utils::parse_short_version;
 
     assert_eq!(
         parse_short_version("dxvk (v2.7.1-404-g0bf876eb)"),
@@ -20,7 +20,7 @@ fn test_version_parsing() {
 
 #[test]
 fn test_path_discovery_roots() {
-    use libgaki::core::utils::{ComponentSource, detect_runner_components};
+    use gaki_core::core::utils::{ComponentSource, detect_runner_components};
     use std::fs;
     use tempfile::tempdir;
 
@@ -63,7 +63,7 @@ fn test_path_discovery_roots() {
 /// folders, not just the flat legacy dirs.
 #[test]
 fn test_unified_layout_detection() {
-    use libgaki::core::utils::{ComponentSource, detect_runner_components};
+    use gaki_core::core::utils::{ComponentSource, detect_runner_components};
     use std::fs;
     use tempfile::tempdir;
 
@@ -104,9 +104,9 @@ fn test_unified_layout_detection() {
 /// (which carries no `windows` marker and used to leak through the bitness filter).
 #[test]
 fn test_arch_specific_resolution_excludes_64bit_for_32bit_game() {
-    use libgaki::core::models::{D3D12ProviderPolicy, ExecutableArchitecture};
-    use libgaki::core::utils::{ComponentInfo, ComponentSource, RunnerComponents};
-    use libgaki::launch::dll_provider_resolver::{
+    use gaki_core::core::models::{D3D12ProviderPolicy, ExecutableArchitecture};
+    use gaki_core::core::utils::{ComponentInfo, ComponentSource, RunnerComponents};
+    use gaki_core::launch::dll_provider_resolver::{
         DllProvider, DllProviderResolver, DllResolveRequest,
     };
     use std::fs;

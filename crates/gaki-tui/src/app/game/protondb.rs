@@ -1,8 +1,8 @@
 //! A game's ProtonDB rating, as the detail pane shows it.
 
-use libgaki::web::protondb::Summary;
+use gaki_core::web::protondb::Summary;
 
-/// A game's ProtonDB summary (`libgaki::web::protondb`).
+/// A game's ProtonDB summary (`gaki_core::web::protondb`).
 #[derive(Debug)]
 pub struct ProtonData(Summary);
 

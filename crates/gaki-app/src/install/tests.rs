@@ -145,8 +145,8 @@ fn a_stopped_install_lands_aborted_and_a_failure_interrupted() {
 
 #[test]
 fn an_import_queues_new_entries_and_keeps_existing_ones() {
-    use libgaki::config::Platform;
-    use libgaki::library::transfer::LibraryEntry;
+    use gaki_core::config::Platform;
+    use gaki_core::library::transfer::LibraryEntry;
 
     let entry = |app_id, platform| LibraryEntry {
         app_id,

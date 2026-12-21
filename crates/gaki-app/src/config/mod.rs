@@ -2,14 +2,14 @@
 //!
 //! Global settings live in `config.toml` and per-game ones in `games.toml`;
 //! both are edited in place, keeping the user's comments
-//! ([`libgaki::config::edit`]). [`load`] gives the settings the Steam session,
+//! ([`gaki_core::config::edit`]). [`load`] gives the settings the Steam session,
 //! installs and launches read.
 
 use anyhow::Result;
-use libgaki::config::edit::{self, TomlFile};
-use libgaki::config::{Catalog, Config, Platform, Severity, SteamIntegration, ValidationContext};
-use libgaki::core::config::{LauncherConfig, ProxyConfig, load_launcher_config};
-use libgaki::core::error::{ErrorKind, TypedError};
+use gaki_core::config::edit::{self, TomlFile};
+use gaki_core::config::{Catalog, Config, Platform, Severity, SteamIntegration, ValidationContext};
+use gaki_core::core::config::{LauncherConfig, ProxyConfig, load_launcher_config};
+use gaki_core::core::error::{ErrorKind, TypedError};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
@@ -74,11 +74,11 @@ pub const KEYS: &[(&str, KeyKind)] = &[
 ];
 
 fn config_toml_path() -> Result<PathBuf> {
-    Ok(libgaki::core::config::config_dir()?.join(libgaki::config::CONFIG_FILE))
+    Ok(gaki_core::core::config::config_dir()?.join(gaki_core::config::CONFIG_FILE))
 }
 
 fn games_toml_path() -> Result<PathBuf> {
-    Ok(libgaki::core::config::config_dir()?.join(libgaki::config::GAMES_FILE))
+    Ok(gaki_core::core::config::config_dir()?.join(gaki_core::config::GAMES_FILE))
 }
 
 /// `config.toml` as gaki reads it (defaults for unset keys).
@@ -159,12 +159,12 @@ pub fn set_global(key: &str, value: Option<&str>) -> Result<(Config, bool)> {
     // a profile that exists.
     let mut catalog = Catalog::load_user()?;
     catalog.config = config.clone();
-    let home = libgaki::core::config::home_dir()?;
+    let home = gaki_core::core::config::home_dir()?;
     let errors: Vec<String> = catalog
         .validate(&ValidationContext { home: &home })
         .into_iter()
         .filter(|issue| {
-            issue.severity == Severity::Error && issue.subject == libgaki::config::Subject::Config
+            issue.severity == Severity::Error && issue.subject == gaki_core::config::Subject::Config
         })
         .map(|issue| issue.message)
         .collect();
@@ -178,10 +178,10 @@ pub fn set_global(key: &str, value: Option<&str>) -> Result<(Config, bool)> {
 }
 
 /// Set the Steam presence the daemon announces.
-pub fn set_presence(presence: libgaki::core::config::ChatPresence) -> Result<Config> {
+pub fn set_presence(presence: gaki_core::core::config::ChatPresence) -> Result<Config> {
     let name = match presence {
-        libgaki::core::config::ChatPresence::Online => "online",
-        libgaki::core::config::ChatPresence::Offline => "offline",
+        gaki_core::core::config::ChatPresence::Online => "online",
+        gaki_core::core::config::ChatPresence::Offline => "offline",
     };
     Ok(set_global("presence", Some(name))?.0)
 }
@@ -193,7 +193,7 @@ pub struct CheckReport {
     /// The files that didn't load, with why.
     pub load_errors: Vec<String>,
     /// The issues in the files that did.
-    pub issues: Vec<libgaki::config::Issue>,
+    pub issues: Vec<gaki_core::config::Issue>,
 }
 
 impl CheckReport {
@@ -210,9 +210,9 @@ impl CheckReport {
 /// Load and validate every config file.
 pub fn check() -> Result<CheckReport> {
     let catalog = Catalog::load_user()?;
-    let home = libgaki::core::config::home_dir()?;
+    let home = gaki_core::core::config::home_dir()?;
     let mut issues = catalog.validate(&ValidationContext { home: &home });
-    let config_dir = libgaki::core::config::config_dir()?;
+    let config_dir = gaki_core::core::config::config_dir()?;
     issues.extend(leftover_scripts(&config_dir));
     issues.extend(leftover_json(&config_dir));
     Ok(CheckReport {
@@ -227,7 +227,7 @@ pub fn check() -> Result<CheckReport> {
 
 /// A warning for each `<config dir>/scripts/<app id>.sh`, which gaki no longer
 /// runs: a game's `wrappers` replaced launch scripts.
-pub fn leftover_scripts(config_dir: &std::path::Path) -> Vec<libgaki::config::Issue> {
+pub fn leftover_scripts(config_dir: &std::path::Path) -> Vec<gaki_core::config::Issue> {
     let Ok(entries) = std::fs::read_dir(config_dir.join("scripts")) else {
         return Vec::new();
     };
@@ -243,9 +243,9 @@ pub fn leftover_scripts(config_dir: &std::path::Path) -> Vec<libgaki::config::Is
                 .file_stem()
                 .map(|stem| stem.to_string_lossy().into_owned())
                 .unwrap_or_default();
-            libgaki::config::Issue {
+            gaki_core::config::Issue {
                 severity: Severity::Warning,
-                subject: libgaki::config::Subject::File(path.clone()),
+                subject: gaki_core::config::Subject::File(path.clone()),
                 message: format!(
                     "launch scripts are no longer run; add it to the game's `wrappers` in \
                      games.toml instead (`gaki-cli config game {app_id} --wrapper {}`)",
@@ -258,7 +258,7 @@ pub fn leftover_scripts(config_dir: &std::path::Path) -> Vec<libgaki::config::Is
 
 /// A warning for each old JSON file in `config_dir`, which gaki no longer
 /// reads.
-pub fn leftover_json(config_dir: &std::path::Path) -> Vec<libgaki::config::Issue> {
+pub fn leftover_json(config_dir: &std::path::Path) -> Vec<gaki_core::config::Issue> {
     [
         (
             "config.json",
@@ -287,9 +287,9 @@ pub fn leftover_json(config_dir: &std::path::Path) -> Vec<libgaki::config::Issue
     .into_iter()
     .map(|(name, instead)| (config_dir.join(name), instead))
     .filter(|(path, _)| path.exists())
-    .map(|(path, instead)| libgaki::config::Issue {
+    .map(|(path, instead)| gaki_core::config::Issue {
         severity: Severity::Warning,
-        subject: libgaki::config::Subject::File(path),
+        subject: gaki_core::config::Subject::File(path),
         message: format!("no longer read; {instead}. Delete it once you have moved what you need"),
     })
     .collect()
@@ -299,7 +299,7 @@ pub fn leftover_json(config_dir: &std::path::Path) -> Vec<libgaki::config::Issue
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct ProfileInfo {
     /// The profile's settings.
-    pub profile: libgaki::config::Profile,
+    pub profile: gaki_core::config::Profile,
     /// The profile's file.
     pub path: PathBuf,
     /// Whether it is `default_profile`.
@@ -308,11 +308,11 @@ pub struct ProfileInfo {
     pub games: Vec<GameRef>,
     /// What's wrong with it.
     #[serde(serialize_with = "issue_strings")]
-    pub issues: Vec<libgaki::config::Issue>,
+    pub issues: Vec<gaki_core::config::Issue>,
 }
 
 fn issue_strings<S: serde::Serializer>(
-    issues: &[libgaki::config::Issue],
+    issues: &[gaki_core::config::Issue],
     serializer: S,
 ) -> std::result::Result<S::Ok, S::Error> {
     serializer.collect_seq(issues.iter().map(ToString::to_string))
@@ -339,10 +339,10 @@ impl std::fmt::Display for GameRef {
 /// Every profile, sorted by name, and the directory they come from. Profile
 /// files that failed to load are returned as errors alongside.
 pub fn profiles() -> Result<(PathBuf, Vec<ProfileInfo>, Vec<String>)> {
-    let config_dir = libgaki::core::config::config_dir()?;
-    let home = libgaki::core::config::home_dir()?;
+    let config_dir = gaki_core::core::config::config_dir()?;
+    let home = gaki_core::core::config::home_dir()?;
     let catalog = Catalog::load(&config_dir, &home);
-    let dir = libgaki::config::profiles_dir(&config_dir, &catalog.config, &home);
+    let dir = gaki_core::config::profiles_dir(&config_dir, &catalog.config, &home);
     let ctx = ValidationContext { home: &home };
     let infos = catalog
         .profiles
@@ -358,7 +358,7 @@ pub fn profiles() -> Result<(PathBuf, Vec<ProfileInfo>, Vec<String>)> {
                     name: game.name.clone(),
                 })
                 .collect(),
-            issues: libgaki::config::validate_profile(profile, &ctx),
+            issues: gaki_core::config::validate_profile(profile, &ctx),
             profile: profile.clone(),
         })
         .collect();
@@ -449,7 +449,7 @@ pub async fn update_proxy(change: ProxyChange) -> Result<ProxyConfig> {
         let value = url.trim();
         #[cfg(feature = "authentication")]
         if !value.is_empty() {
-            libgaki::core::net::validate_proxy_url(value)?;
+            gaki_core::core::net::validate_proxy_url(value)?;
         }
         config = set_global("proxy", (!value.is_empty()).then_some(value))?.0;
     }
@@ -462,7 +462,7 @@ pub async fn update_proxy(change: ProxyChange) -> Result<ProxyConfig> {
 
 /// App ids with a `games.toml` entry.
 pub async fn games_with_settings() -> Result<BTreeSet<u32>> {
-    let entries: libgaki::config::GamesFile = TomlFile::open(&games_toml_path()?)?.parse()?;
+    let entries: gaki_core::config::GamesFile = TomlFile::open(&games_toml_path()?)?.parse()?;
     Ok(entries.games.iter().map(|game| game.app_id).collect())
 }
 
@@ -496,7 +496,7 @@ pub struct GameEntryChange {
     /// Its environment variables.
     pub env: EnvChange,
     /// Its shader cache setting.
-    pub shader_cache: Change<libgaki::config::ShaderCache>,
+    pub shader_cache: Change<gaki_core::config::ShaderCache>,
 }
 
 /// An edit of a game's `env`: drop every variable (`clear`), then those in
@@ -580,7 +580,7 @@ pub struct GameEntry {
     /// The game's app ID.
     pub app_id: u32,
     /// The `games.toml` entry; `None` when the game has none.
-    pub entry: Option<libgaki::config::Game>,
+    pub entry: Option<gaki_core::config::Game>,
     /// The profile the game launches with.
     pub profile: Option<String>,
     /// The resolved platform; `None` runs the installed build.
@@ -640,16 +640,16 @@ pub async fn update_game_entry(app_id: u32, change: GameEntryChange) -> Result<(
     }
 
     // Check the whole catalog with the edit applied before writing it.
-    let games: libgaki::config::GamesFile = file.parse()?;
+    let games: gaki_core::config::GamesFile = file.parse()?;
     let mut catalog = Catalog::load_user()?;
     catalog.games = games.games;
-    let home = libgaki::core::config::home_dir()?;
+    let home = gaki_core::core::config::home_dir()?;
     let errors: Vec<String> = catalog
         .validate(&ValidationContext { home: &home })
         .into_iter()
         .filter(|issue| {
             issue.severity == Severity::Error
-                && matches!(&issue.subject, libgaki::config::Subject::Game { app_id: id, .. } if *id == app_id)
+                && matches!(&issue.subject, gaki_core::config::Subject::Game { app_id: id, .. } if *id == app_id)
         })
         .map(|issue| issue.message)
         .collect();
@@ -659,10 +659,10 @@ pub async fn update_game_entry(app_id: u32, change: GameEntryChange) -> Result<(
     if changed {
         file.save()?;
     }
-    let settings = libgaki::settings::resolve(
+    let settings = gaki_core::settings::resolve(
         &catalog,
         app_id,
-        &libgaki::settings::Overrides::default(),
+        &gaki_core::settings::Overrides::default(),
         &home,
     )
     .map_err(|e| TypedError::new(ErrorKind::InvalidInput, e.to_string()))?;
@@ -686,9 +686,11 @@ pub async fn update_game_entry(app_id: u32, change: GameEntryChange) -> Result<(
 
 /// Which platform payloads `app_id` has installed: `(linux, windows)`.
 async fn installed_platforms(app_id: u32) -> Option<(bool, bool)> {
-    let installed = libgaki::library::scan_installed_app_info().await.ok()?;
+    let installed = gaki_core::library::scan_installed_app_info().await.ok()?;
     let info = installed.get(&app_id)?;
-    libgaki::library::platform::detect_installed_platform_set(&info.install_path.to_string_lossy())
+    gaki_core::library::platform::detect_installed_platform_set(
+        &info.install_path.to_string_lossy(),
+    )
 }
 
 mod profiles;

@@ -2,11 +2,11 @@
 //! brackets), the shown section's rows under a header, or why there are none, and the
 //! footer (the wishlist question, the search prompt, or the status and keys).
 
+use gaki_core::steam_client::{StoreEvent, unix_to_ymd};
 use gaki_tui_ui::atoms::marker::selection_marker;
 use gaki_tui_ui::atoms::text::Seg;
 use gaki_tui_ui::molecules::list_panel::{Item, Props};
 use gaki_tui_ui::tokens::Tone;
-use libgaki::steam_client::{StoreEvent, unix_to_ymd};
 
 use super::{GameRow, ShopSection, ShopView, scope_label};
 use crate::app::browser::job::Load;

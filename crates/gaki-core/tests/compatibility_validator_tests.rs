@@ -1,9 +1,9 @@
 //! The launch validators' warnings about graphics layers that conflict.
 
-use libgaki::core::models::UserAppConfig;
-use libgaki::launch::pipeline::PipelineContext;
-use libgaki::launch::validators::LaunchValidator;
-use libgaki::launch::validators::overrides::OverrideConflictValidator;
+use gaki_core::core::models::UserAppConfig;
+use gaki_core::launch::pipeline::PipelineContext;
+use gaki_core::launch::validators::LaunchValidator;
+use gaki_core::launch::validators::overrides::OverrideConflictValidator;
 
 #[tokio::test]
 async fn test_validator_detects_dxvk_conflict() {

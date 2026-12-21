@@ -13,7 +13,7 @@ fn reauth_needs_a_login_and_uses_it_up() {
     let fresh = Mutex::new(None);
     let err = grant(true, &fresh, now).unwrap_err();
     assert_eq!(
-        libgaki::core::error::classify(&err).kind,
+        gaki_core::core::error::classify(&err).kind,
         ErrorKind::AuthRequired
     );
 

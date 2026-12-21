@@ -31,7 +31,7 @@ fn isolate_config() {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create the test config dir");
         // The TUI's cache follows it (`utils::paths::cache_directory`).
-        libgaki::core::config::set_config_dir(dir.clone());
+        gaki_core::core::config::set_config_dir(dir.clone());
         dir
     });
 }
@@ -368,8 +368,8 @@ fn chat_overflow_keeps_newest() {
 
 #[test]
 fn the_profile_overlay_shows_the_user_fields() {
+    use gaki_core::steam_client::UserProfile;
     use gaki_tui::screens::user_profile::ProfileView;
-    use libgaki::steam_client::UserProfile;
     let view = ProfileView::with_profile(UserProfile {
         steam_id: 76561197960287930,
         persona_name: Some("Rabscuttle".into()),

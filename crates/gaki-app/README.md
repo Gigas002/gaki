@@ -1,11 +1,11 @@
 # gaki-app
 
-gaki's use cases: what `gaki-cli` and `gaki-tui` do with libgaki beyond reading input and
+gaki's use cases: what `gaki-cli` and `gaki-tui` do with gaki-core beyond reading input and
 showing results. Each module takes typed arguments and returns typed results; nothing here
 prints, prompts or parses flags, so the two frontends share the behaviour and differ only
 in how they present it.
 
-May depend on: `libgaki`; restricted libraries: `serde_json`, `toml`
+May depend on: `gaki-core`; restricted libraries: `serde_json`, `toml`
 ([docs/CRATES.md](../../docs/CRATES.md)).
 
 | Module | What |
@@ -20,7 +20,7 @@ May depend on: `libgaki`; restricted libraries: `serde_json`, `toml`
 | `social`, `store`, `market` | Friends and chat; the store; the market, inventory and wallet |
 | `daemon`, `progress` | Running `gaki-cli` processes; download progress maths |
 
-Features: the same as libgaki's, each forwarding to it.
+Features: the same as gaki-core's, each forwarding to it.
 
 ## Tests
 

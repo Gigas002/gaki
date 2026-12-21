@@ -14,8 +14,8 @@ onto this repository.
 | `gaki-steam-vent-crypto` | Protocol library | Steam login cryptography: password RSA, Steam Guard TOTP, machine IDs |
 | `gaki-steam-vent` | Protocol library | Steam CM network client: discovery, login, session, RPC |
 | `gaki-steam-cdn` | Protocol library | Steam content delivery: servers, depot keys, manifests, chunks |
-| `libgaki` | Domain and its IO | Steam session and protocol, library, install, cloud, launch pipeline, Proton discovery, the config model (§16) |
-| `gaki-app` | Use cases | The use cases gaki-cli and gaki-tui share: what each does with libgaki beyond reading input and showing results (§16.1), so neither copies the other |
+| `gaki-core` | Domain and its IO | Steam session and protocol, library, install, cloud, launch pipeline, Proton discovery, the config model (§16) |
+| `gaki-app` | Use cases | The use cases gaki-cli and gaki-tui share: what each does with gaki-core beyond reading input and showing results (§16.1), so neither copies the other |
 | `gaki-tui-ui` | Design system | The terminal's look: `tokens/` (the theme and what a theme file may change), `atoms/` (panels, the selection marker), `molecules/` (a paragraph in a panel, the one-line prompt), from plain values |
 | `gaki-cli` | Frontend | Argument parsing, output formatting, the session daemon |
 | `gaki-tui` | Frontend | The terminal UI: the loop, keymap, screens (state, view model, view) and widgets |
@@ -623,10 +623,10 @@ migration to this layout was [`PLAN.md`](PLAN.md)'s phase 10.
 
 The crates, their layers and the target are in §0 and [CRATES.md](CRATES.md).
 
-- `libgaki` and `gaki-app` are the **only** source of logic. The
+- `gaki-core` and `gaki-app` are the **only** source of logic. The
   binaries never shell out to each other or parse each other's output.
 - `gaki-steam-cdn` knows only the CDN protocol. It never reads gaki's config;
-  `libgaki` hands it servers, keys and callbacks.
+  `gaki-core` hands it servers, keys and callbacks.
 - `gaki-cli` and `gaki-tui` must not depend on each other.
 - [`libgameprofiles`](https://github.com/Gigas002/libgameprofiles) is the
   profile format gaki shares with lootrs and sruman: `Profile` and its parts,
@@ -641,14 +641,14 @@ The crates, their layers and the target are in §0 and [CRATES.md](CRATES.md).
 §3 places `config/` in each binary. gaki has two front-ends that must interpret the
 same files the same way, so the TOML types (`config.toml`, `profiles/*.toml`,
 `games.toml`) and the layered merge (game > profile > config > defaults) live in
-`libgaki`. Each binary still owns its own `cli/` and `settings/` modules. Those
+`gaki-core`. Each binary still owns its own `cli/` and `settings/` modules. Those
 modules add the CLI layer on top and hand a fully resolved `Settings` down, so the
 §3.2 rule that only `Settings` crosses the boundary still holds.
 
 ### 16.3 Features
 
-Capabilities are Cargo features defined in `libgaki` and forwarded one-to-one by
-`gaki-app` and both binaries (e.g. `library = ["authentication", "libgaki/library",
+Capabilities are Cargo features defined in `gaki-core` and forwarded one-to-one by
+`gaki-app` and both binaries (e.g. `library = ["authentication", "gaki-core/library",
 "gaki-app/library"]`); `gaki-tui`
 always builds `authentication` and `library`. Binaries gate commands, views, key
 bindings, and help text on the same feature names. `FEATURES.md` has the list,
@@ -656,8 +656,8 @@ the dependency graph, what each feature gates in each binary, and the matrix.
 
 ### 16.4 Async
 
-`libgaki` is async (tokio). `gaki-cli` runs it on a tokio runtime in `main`.
-`gaki-tui` keeps rendering on the UI thread and talks to a `libgaki` worker over
+`gaki-core` is async (tokio). `gaki-cli` runs it on a tokio runtime in `main`.
+`gaki-tui` keeps rendering on the UI thread and talks to a `gaki-core` worker over
 channels; the UI thread never blocks on network or disk I/O.
 
 ### 16.5 Platform and environment

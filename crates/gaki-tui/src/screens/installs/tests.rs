@@ -1,7 +1,7 @@
 use super::transfer::{DEFAULT_PATH, PlanLine, plan_lines};
 use super::*;
-use libgaki::library::backlog::{BacklogEntry, BacklogState};
-use libgaki::library::transfer::{ImportPlan, LibraryEntry};
+use gaki_core::library::backlog::{BacklogEntry, BacklogState};
+use gaki_core::library::transfer::{ImportPlan, LibraryEntry};
 
 fn entry(app_id: u32, state: BacklogState) -> BacklogEntry {
     BacklogEntry {

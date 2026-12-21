@@ -45,7 +45,7 @@ fn a_commented_file_parses_and_keeps_its_comments_on_save() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("config.toml");
     std::fs::write(&path, text).unwrap();
-    libgaki::config::edit::write_serialized(&path, &config).unwrap();
+    gaki_core::config::edit::write_serialized(&path, &config).unwrap();
     let saved = std::fs::read_to_string(&path).unwrap();
     assert_eq!(
         saved,

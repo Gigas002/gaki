@@ -1,8 +1,8 @@
 //! Linking the chosen DLLs into a Wine prefix, and removing the links.
 
-use libgaki::core::models::ExecutableArchitecture;
-use libgaki::core::utils::{cleanup_dll_symlinks, deploy_dll_symlinks};
-use libgaki::launch::dll_provider_resolver::{DllProvider, DllResolution};
+use gaki_core::core::models::ExecutableArchitecture;
+use gaki_core::core::utils::{cleanup_dll_symlinks, deploy_dll_symlinks};
+use gaki_core::launch::dll_provider_resolver::{DllProvider, DllResolution};
 use std::fs;
 use tempfile::tempdir;
 

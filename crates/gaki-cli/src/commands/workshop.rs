@@ -5,8 +5,8 @@ use crate::commands::common::*;
 
 use anyhow::{Result, bail};
 use gaki_app::workshop;
-use libgaki::core::models::WorkshopItem;
-use libgaki::steam_client::SteamClient;
+use gaki_core::core::models::WorkshopItem;
+use gaki_core::steam_client::SteamClient;
 
 /// `workshop browse`: search/browse a game's Workshop to discover items.
 pub(crate) async fn cmd_workshop_browse(
@@ -67,7 +67,7 @@ pub(crate) async fn cmd_workshop_info(ids: Vec<u64>) -> Result<()> {
         cli_println!("Title   : {}", item.title);
         cli_println!("App     : {}", item.app_id);
         cli_println!("Type    : {}", workshop::kind_name(item.kind));
-        if item.kind == libgaki::core::models::WorkshopItemKind::Collection {
+        if item.kind == gaki_core::core::models::WorkshopItemKind::Collection {
             cli_println!("Items   : {}", item.children.len());
         } else {
             cli_println!("Size    : {}", human_bytes(item.file_size));
@@ -135,7 +135,7 @@ where
 /// Download one item; drive progress.
 async fn install_one_workshop_item(
     client: &SteamClient,
-    item: &libgaki::core::models::WorkshopItem,
+    item: &gaki_core::core::models::WorkshopItem,
 ) -> Result<()> {
     workshop::install(client, item, drive_progress_until).await
 }

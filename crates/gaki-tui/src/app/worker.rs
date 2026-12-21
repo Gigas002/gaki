@@ -1,4 +1,4 @@
-//! The async bridge between the synchronous UI loop and `libgaki`.
+//! The async bridge between the synchronous UI loop and `gaki-core`.
 //!
 //! [`Worker`] owns a tokio runtime and one Steam session. The UI thread sends a
 //! [`Request`] with [`Worker::request`], gets a [`Ticket`] back, and picks up the
@@ -22,7 +22,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result};
 use gaki_app::auth::SessionStatus;
-use libgaki::steam_client::SteamClient;
+use gaki_core::steam_client::SteamClient;
 use tokio::runtime::Runtime;
 use tokio::sync::{Mutex, mpsc as async_mpsc};
 
@@ -62,7 +62,7 @@ pub struct Reply {
 /// How long dropping a [`Worker`] waits for in-flight tasks before abandoning them.
 const SHUTDOWN_GRACE: Duration = Duration::from_secs(1);
 
-/// The UI's handle on the `libgaki` worker. Dropping it shuts the worker down.
+/// The UI's handle on the `gaki-core` worker. Dropping it shuts the worker down.
 pub struct Worker {
     runtime: Option<Runtime>,
     session: Session,
@@ -143,7 +143,7 @@ impl Drop for Worker {
 /// the views share it, and with it one Steam session.
 pub fn global() -> &'static Worker {
     static WORKER: OnceLock<Worker> = OnceLock::new();
-    WORKER.get_or_init(|| Worker::start().expect("could not start the libgaki worker"))
+    WORKER.get_or_init(|| Worker::start().expect("could not start the gaki-core worker"))
 }
 
 /// The one Steam session the worker holds. Cloning shares it.

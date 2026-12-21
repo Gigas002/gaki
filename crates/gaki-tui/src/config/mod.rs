@@ -94,7 +94,7 @@ impl Config {
         // Publish only persisted settings. A failed save must not make a toggle
         // appear successful in cached readers while the UI retains its old copy.
         // The file's comments and layout are kept: users edit it by hand.
-        libgaki::config::edit::write_serialized(&config_location()?, self)
+        gaki_core::config::edit::write_serialized(&config_location()?, self)
             .map_err(|e| TuiError::Problem(format!("{e:#}")))?;
         *CACHE.write()? = Some(self.clone());
         Ok(())

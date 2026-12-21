@@ -2,8 +2,8 @@
 //! pushed to or synced with the Steam account.
 
 use anyhow::Result;
-use libgaki::library::collections::{self, Collection, CollectionsStore};
-use libgaki::steam_client::SteamClient;
+use gaki_core::library::collections::{self, Collection, CollectionsStore};
+use gaki_core::steam_client::SteamClient;
 
 /// What kind of collection it is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]

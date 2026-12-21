@@ -58,7 +58,7 @@ pub fn build(browser: &Browser) -> Props {
             lines.push(vec![Seg::new(
                 format!(
                     "Older ids: {}",
-                    libgaki::core::steam_urls::steamdb_depot_url(m.depot_id)
+                    gaki_core::core::steam_urls::steamdb_depot_url(m.depot_id)
                 ),
                 Tone::Dim,
             )]);

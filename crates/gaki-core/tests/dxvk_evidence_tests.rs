@@ -1,6 +1,6 @@
 //! Reading graphics evidence from Wine log lines.
 
-use libgaki::infra::logging::wine_capture::classify_graphics_evidence;
+use gaki_core::infra::logging::wine_capture::classify_graphics_evidence;
 
 #[test]
 fn test_new_dxvk_patterns() {

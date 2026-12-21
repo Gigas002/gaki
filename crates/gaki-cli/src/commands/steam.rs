@@ -5,9 +5,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use libgaki::config::{Catalog, Runner};
-use libgaki::library::shared_prefix::{self, Game, Kept, Prefix, Shared, Want};
-use libgaki::library::steam_home::{Choice, Host, Library, Placed, Plan, Step};
+use gaki_core::config::{Catalog, Runner};
+use gaki_core::library::shared_prefix::{self, Game, Kept, Prefix, Shared, Want};
+use gaki_core::library::steam_home::{Choice, Host, Library, Placed, Plan, Step};
 
 use crate::cli::SteamLayoutArg;
 use crate::commands::common::confirm_write;
@@ -16,10 +16,10 @@ use crate::output::style;
 /// `steam_library`, `~` expanded; `steam relocate` needs it set.
 fn configured_library() -> Result<Option<PathBuf>> {
     let config = gaki_app::config::global()?;
-    let home = libgaki::core::config::home_dir()?;
+    let home = gaki_core::core::config::home_dir()?;
     Ok(config
         .steam_library
-        .map(|path| libgaki::config::expand_tilde(&path, &home)))
+        .map(|path| gaki_core::config::expand_tilde(&path, &home)))
 }
 
 /// `steam status`.
@@ -76,7 +76,7 @@ pub(crate) fn cmd_steam_status() -> Result<()> {
 fn prefix_status() -> Result<()> {
     let prefixes = shared_prefix::Host::locate()?;
     let catalog = Catalog::load_user()?;
-    let home = libgaki::core::config::home_dir()?;
+    let home = gaki_core::core::config::home_dir()?;
     let setting = match &catalog.config.steam_prefix {
         Some(name) if catalog.config.experimental => format!("profile `{name}`"),
         Some(name) => format!(
@@ -94,7 +94,7 @@ fn prefix_status() -> Result<()> {
     // Which profile a link leads to.
     let profile_of = |target: &Path| {
         catalog.profiles.iter().find_map(|profile| {
-            let prefix = libgaki::config::expand_tilde(profile.prefix.as_ref()?, &home);
+            let prefix = gaki_core::config::expand_tilde(profile.prefix.as_ref()?, &home);
             shared_prefix::same_path(&prefix, target).then(|| profile.name.clone())
         })
     };
@@ -148,11 +148,11 @@ fn profile_prefix(catalog: &Catalog, name: &str, steam_root: &Path) -> Result<Op
             profile.runner
         );
     }
-    let home = libgaki::core::config::home_dir()?;
+    let home = gaki_core::core::config::home_dir()?;
     let Some(prefix) = profile
         .prefix
         .as_ref()
-        .map(|prefix| libgaki::config::expand_tilde(prefix, &home))
+        .map(|prefix| gaki_core::config::expand_tilde(prefix, &home))
     else {
         return Ok(None);
     };
@@ -162,7 +162,7 @@ fn profile_prefix(catalog: &Catalog, name: &str, steam_root: &Path) -> Result<Op
         .and_then(|proton| proton.build.clone())
         .or_else(|| catalog.config.default_proton.clone())
         .unwrap_or_else(|| "experimental".to_owned());
-    let mut dir = libgaki::core::utils::resolve_runner_opt(&build, steam_root)
+    let mut dir = gaki_core::core::utils::resolve_runner_opt(&build, steam_root)
         .with_context(|| format!("profile `{name}`'s Proton build `{build}` isn't installed"))?;
     if dir.is_file() {
         dir.pop();
@@ -345,10 +345,10 @@ pub(crate) fn cmd_steam_relocate(
     if dry_run {
         return Ok(());
     }
-    if libgaki::core::utils::is_steam_running() {
+    if gaki_core::core::utils::is_steam_running() {
         bail!("Steam is running; quit it first");
     }
-    if let Some((pid, name)) = libgaki::library::steam_home::busy(
+    if let Some((pid, name)) = gaki_core::library::steam_home::busy(
         first
             .moving()
             .chain(second.moving())
