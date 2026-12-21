@@ -7,6 +7,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The crates moved into `crates/`, each in the folder of its name.
+- **Breaking**: `libgaki` is now `gaki-core` (Rust path `gaki_core`); depend
+  on `gaki-core` instead.
+- Tags no longer publish to crates.io for now: a release is on GitHub only.
+
 ## [0.2.0] - 2026-12-08
 
 ### Changed
