@@ -474,7 +474,9 @@ Recurring defects found by audits of projects built this way. Check new code aga
 ### 10.1 Latest versions
 
 Use the latest stable release of every dependency; versions live in
-`[workspace.dependencies]`. Dependabot proposes updates weekly; apply them once CI passes.
+`[workspace.dependencies]`. Every job starts with `cargo update`, committed on its own as
+`chore: bump deps` when `Cargo.lock` changes. Dependabot proposes updates weekly; apply
+them once CI passes.
 
 ### 10.2 Active crates only
 
