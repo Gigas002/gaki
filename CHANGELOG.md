@@ -13,6 +13,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Breaking**: `libgaki` is now `gaki-core` (Rust path `gaki_core`); depend
   on `gaki-core` instead.
 - Tags no longer publish to crates.io for now: a release is on GitHub only.
+- lzma-rust2 0.27 (VZ chunk decoding unchanged; its fixes are in the multi-threaded
+  encoders) and itertools 0.16.
 
 ## [0.2.0] - 2026-12-08
 
