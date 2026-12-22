@@ -480,6 +480,10 @@ APIs of updated crates are weighed for pros, cons and price, and done only if th
 picks them (AGENTS.md rule 7). Dependabot proposes updates weekly; apply them once CI
 passes.
 
+A requirement names the major only: `"1"`, not `"1.2.3"` or `"1.2"`; before 1.0 it names
+the minor (`"0.32"`), and a `0.0.z` requirement stays as it is. `Cargo.lock` holds the
+exact versions.
+
 ### 10.2 Active crates only
 
 A dependency is acceptable only when **all** of these hold:
