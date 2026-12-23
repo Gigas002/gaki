@@ -7,6 +7,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The keyring store (`zbus-secret-service-keyring-store` 2) comes from crates.io instead of a
+  fork, with the same code.
+
 ## [0.3.0] - 2026-12-22
 
 ### Changed
