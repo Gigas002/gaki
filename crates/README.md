@@ -33,13 +33,17 @@ flowchart TD
         gaki_steam_vent_crypto[gaki-steam-vent-crypto]
         gaki_steam_vent[gaki-steam-vent]
         gaki_steam_cdn[gaki-steam-cdn]
+        gaki_steam_session[gaki-steam-session]
     end
 
     gaki_steam_vent --> gaki_steam_vent_crypto
     gaki_steam_vent --> gaki_steam_vent_proto
     gaki_steam_cdn --> gaki_steam_vent
     gaki_steam_cdn --> gaki_steam_vent_proto
+    gaki_steam_session --> gaki_steam_vent
+    gaki_steam_session --> gaki_steam_vent_proto
     gaki_core --> gaki_steam_cdn
+    gaki_core --> gaki_steam_session
     gaki_core --> gaki_steam_vent
     gaki_core --> gaki_steam_vent_proto
     gaki_app --> gaki_core
@@ -59,7 +63,8 @@ flowchart TD
 | `gaki-steam-vent-crypto` |  |  |  |
 | `gaki-steam-vent` | `gaki-steam-vent-crypto`, `gaki-steam-vent-proto` |  | `reqwest`, `serde_json` |
 | `gaki-steam-cdn` | `gaki-steam-vent`, `gaki-steam-vent-proto` |  | `reqwest` |
-| `gaki-core` | `gaki-steam-cdn`, `gaki-steam-vent`, `gaki-steam-vent-proto` |  | `reqwest`, `serde_json`, `toml` |
+| `gaki-steam-session` | `gaki-steam-vent`, `gaki-steam-vent-proto` |  | `reqwest`, `toml` |
+| `gaki-core` | `gaki-steam-cdn`, `gaki-steam-session`, `gaki-steam-vent`, `gaki-steam-vent-proto` |  | `reqwest`, `serde_json`, `toml` |
 | `gaki-app` | `gaki-core` |  | `serde_json`, `toml` |
 | `gaki-tui-ui` |  |  | `ratatui` |
 | `gaki-cli` | `gaki-app`, `gaki-core` |  | `clap`, `serde_json`, `tracing-subscriber` |
@@ -86,6 +91,7 @@ flowchart TD
 | `gaki-steam-vent-crypto` | Protocol library | Steam login cryptography: password RSA, Steam Guard TOTP, machine IDs | gaki's config or rules |
 | `gaki-steam-vent` | Protocol library | Steam CM network client: discovery, login, session, RPC | gaki's config or rules |
 | `gaki-steam-cdn` | Protocol library | Steam content delivery: servers, depot keys, manifests, chunks | gaki's config or rules |
+| `gaki-steam-session` | Protocol library | Signing in to Steam for any program: password and QR logins, the account file and keyring tokens, resuming and reconnecting | gaki's config or rules, its paths or messages |
 | `gaki-core` | Domain and its IO | Steam session and protocol, library, install, cloud, launch pipeline, Proton discovery, the config model (§16) | logging setup, a frontend's output |
 | `gaki-app` | Use cases | The use cases gaki-cli and gaki-tui share: what each does with gaki-core beyond reading input and showing results (§16.1), so neither copies the other | drawing, argument parsing |
 | `gaki-tui-ui` | Design system | The terminal's look: `tokens/` (the theme), `atoms/`, `molecules/`, from plain values | domain types; it never depends on a workspace crate |

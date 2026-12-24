@@ -1096,6 +1096,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "gaki-steam-session"
+version = "0.3.0"
+dependencies = [
+ "gaki-steam-vent",
+ "gaki-steam-vent-proto",
+ "keyring-core",
+ "rand 0.10.5",
+ "reqwest",
+ "secrecy",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.24",
+ "tokio",
+ "toml",
+ "tracing",
+ "zbus-secret-service-keyring-store",
+]
+
+[[package]]
 name = "gaki-steam-vent"
 version = "0.3.0"
 dependencies = [

@@ -14,6 +14,7 @@ onto this repository.
 | `gaki-steam-vent-crypto` | Protocol library | Steam login cryptography: password RSA, Steam Guard TOTP, machine IDs |
 | `gaki-steam-vent` | Protocol library | Steam CM network client: discovery, login, session, RPC |
 | `gaki-steam-cdn` | Protocol library | Steam content delivery: servers, depot keys, manifests, chunks |
+| `gaki-steam-session` | Protocol library | Signing in to Steam for any program: password and QR logins, the account file and keyring tokens, resuming and reconnecting |
 | `gaki-core` | Domain and its IO | Steam session and protocol, library, install, cloud, launch pipeline, Proton discovery, the config model (§16) |
 | `gaki-app` | Use cases | The use cases gaki-cli and gaki-tui share: what each does with gaki-core beyond reading input and showing results (§16.1), so neither copies the other |
 | `gaki-tui-ui` | Design system | The terminal's look: `tokens/` (the theme and what a theme file may change), `atoms/` (panels, the selection marker), `molecules/` (a paragraph in a panel, the one-line prompt), from plain values |
