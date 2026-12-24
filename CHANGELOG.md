@@ -7,10 +7,24 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `gaki-steam-session`: signing in to Steam, token storage and reconnecting as a crate of its
+  own, for any program.
+- `gaki-steam-stats`: a game's achievements and stats, read-only, with who may set them.
+
 ### Changed
 
+- `gaki-core` signs in and reads achievements through the two new crates;
+  `revoke_refresh_token` takes a `SecretString`, `is_closed_connection_text` is
+  `gaki_steam_session::is_closed_connection`, and `web::cm_list` is gone.
 - The keyring store (`zbus-secret-service-keyring-store` 2) comes from crates.io instead of a
   fork, with the same code.
+
+### Fixed
+
+- An achievement whose unlock time Steam doesn't know shows as unlocked, not locked.
+- A malformed achievement schema can no longer crash gaki by overflowing the stack.
 
 ## [0.3.0] - 2026-12-22
 
