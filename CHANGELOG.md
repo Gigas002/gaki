@@ -7,6 +7,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-24
+
 ### Added
 
 - `gaki-steam-session`: signing in to Steam, token storage and reconnecting as a crate of its
