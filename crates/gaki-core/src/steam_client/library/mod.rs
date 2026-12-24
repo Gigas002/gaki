@@ -387,7 +387,7 @@ impl SteamClient {
             // A long download/update can leave Steam having dropped the CM connection;
             // the launch-metadata request then fails with "closed connection". Rebuild
             // the session from the stored refresh token and retry the request once.
-            Err(err) if Self::is_closed_connection_text(&format!("{err:#}")) => {
+            Err(err) if gaki_steam_session::is_closed_connection(&format!("{err:#}")) => {
                 tracing::warn!(
                     appid,
                     "launch-metadata request hit a closed Steam connection ({err:#}); \

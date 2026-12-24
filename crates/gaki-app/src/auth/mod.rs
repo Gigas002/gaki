@@ -199,7 +199,7 @@ async fn revoke(client: &mut SteamClient) -> Revocation {
         if !client.is_authenticated() {
             client.restore_session().await?;
         }
-        client.revoke_refresh_token(token.expose_secret()).await
+        client.revoke_refresh_token(&token).await
     };
     match tokio::time::timeout(REVOKE_TIMEOUT, attempt).await {
         Ok(Ok(())) => Revocation::Revoked,

@@ -154,3 +154,29 @@ fn kind_serializes_snake_case_for_the_backlog() {
         serde_json::json!("privacy_restricted")
     );
 }
+
+#[cfg(feature = "authentication")]
+#[test]
+fn a_qr_login_that_ends_has_its_own_kind() {
+    use gaki_steam_session::Error;
+    let cases = [
+        (Error::QrExpired, ErrorKind::LoginExpired),
+        (Error::QrDeclined, ErrorKind::LoginDenied),
+        (Error::QrTimeout(Duration::from_secs(1)), ErrorKind::Timeout),
+    ];
+    for (error, kind) in cases {
+        let error = anyhow::Error::new(error).context("QR login");
+        assert_eq!(classify(&error).kind, kind, "{error:#}");
+    }
+}
+
+/// The session crate wraps what steam-vent says; the reason has to stay visible.
+#[cfg(feature = "authentication")]
+#[test]
+fn a_refused_logon_keeps_its_kind_through_the_session_error() {
+    let error = gaki_steam_session::Error::Resume(LoginError::RateLimited.into());
+    assert_eq!(
+        classify(&anyhow::Error::new(error)).kind,
+        ErrorKind::RateLimited
+    );
+}

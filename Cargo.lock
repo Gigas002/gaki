@@ -1037,10 +1037,11 @@ dependencies = [
  "ashpd",
  "async-trait",
  "gaki-steam-cdn",
+ "gaki-steam-session",
+ "gaki-steam-stats",
  "gaki-steam-vent",
  "gaki-steam-vent-proto",
  "hex",
- "keyring-core",
  "keyvalues-serde",
  "libgameprofiles",
  "protobuf",
@@ -1064,7 +1065,6 @@ dependencies = [
  "toml_edit",
  "tracing",
  "walkdir",
- "zbus-secret-service-keyring-store",
  "zip",
 ]
 

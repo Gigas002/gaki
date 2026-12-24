@@ -84,20 +84,6 @@ fn unix_to_ymd_known_dates() {
 }
 
 #[test]
-fn achievement_icon_urls() {
-    assert_eq!(achievement_icon_url(440, ""), "");
-    assert_eq!(
-        achievement_icon_url(440, "abc123.jpg"),
-        "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/440/abc123.jpg"
-    );
-    // An already-absolute URL is passed through unchanged.
-    assert_eq!(
-        achievement_icon_url(440, "https://example.com/i.png"),
-        "https://example.com/i.png"
-    );
-}
-
-#[test]
 fn store_app_type_labels() {
     assert_eq!(
         store_app_type_label(EStoreAppType::k_EStoreAppType_Game),
@@ -668,62 +654,6 @@ fn launch_targets_lists_installed_builds_and_steam_modes() {
 }
 
 #[test]
-fn qr_poll_unscanned_expiry_regenerates() {
-    use client::{QrPollStep, qr_poll_step};
-    assert!(matches!(
-        qr_poll_step(gaki_steam_vent::EResult::Expired, false),
-        Some(QrPollStep::Regenerate)
-    ));
-}
-
-#[test]
-fn qr_poll_scanned_expiry_is_expired() {
-    use client::{QrPollStep, qr_poll_step};
-    match qr_poll_step(gaki_steam_vent::EResult::Expired, true) {
-        Some(QrPollStep::Fail(e)) => {
-            assert_eq!(e.kind, crate::core::error::ErrorKind::LoginExpired)
-        }
-        other => panic!("{other:?}"),
-    }
-}
-
-#[test]
-fn qr_poll_scanned_cancel_is_denied() {
-    use client::{QrPollStep, qr_poll_step};
-    for r in [
-        gaki_steam_vent::EResult::FileNotFound,
-        gaki_steam_vent::EResult::Cancelled,
-    ] {
-        match qr_poll_step(r, true) {
-            Some(QrPollStep::Fail(e)) => {
-                assert_eq!(e.kind, crate::core::error::ErrorKind::LoginDenied)
-            }
-            other => panic!("{r:?}: {other:?}"),
-        }
-    }
-}
-
-// Seen live: ~10 min unscanned.
-#[test]
-fn qr_poll_unscanned_session_end_regenerates() {
-    use client::{QrPollStep, qr_poll_step};
-    for r in [
-        gaki_steam_vent::EResult::FileNotFound,
-        gaki_steam_vent::EResult::Cancelled,
-    ] {
-        assert!(
-            matches!(qr_poll_step(r, false), Some(QrPollStep::Regenerate)),
-            "{r:?}"
-        );
-    }
-}
-
-#[test]
-fn qr_poll_other_results_pass_through() {
-    assert!(client::qr_poll_step(gaki_steam_vent::EResult::Busy, true).is_none());
-}
-
-#[test]
 fn failed_progress_keeps_error_kind() {
     use crate::core::error::{ErrorKind, TypedError};
     use crate::core::models::DownloadProgress;
@@ -837,12 +767,9 @@ fn pics_replies_are_reused_briefly() {
 
 #[test]
 fn logs_on_as_gaki() {
-    // Shown in the account's authorized devices; must say which program it is.
-    assert_eq!(client_info().name, "gaki");
-    assert_eq!(DEVICE_NAME, "gaki");
-    let id = logon_id();
-    assert_ne!(id, 0, "0 is steam-vent's shared default");
-    assert_eq!(logon_id(), id, "one ID per process");
+    // Shown in the account's authorized devices, and the keyring service existing logins
+    // are stored under; must say which program it is, and must not change.
+    assert_eq!(crate::auth::store::APP.name, "gaki");
 }
 
 #[cfg(feature = "library")]
@@ -934,4 +861,32 @@ fn guard_data_without_old_file_is_just_a_path() {
         !cache.exists(),
         "nothing is created until a token is stored"
     );
+}
+
+/// What `fetch_achievements` returns when Steam has no state: a game never run.
+#[cfg(feature = "library")]
+#[test]
+fn achievements_without_a_state_are_locked() {
+    let rarity = gaki_steam_stats::Rarity {
+        api_name: "ACH".into(),
+        name: "Won".into(),
+        description: "Win".into(),
+        hidden: true,
+        icon: "on".into(),
+        icon_locked: "off".into(),
+        global_percent: 12.5,
+    };
+    let all = content::combine(vec![rarity], &gaki_steam_stats::UserStats::default());
+    let [achievement] = &all[..] else {
+        panic!("one achievement")
+    };
+    assert_eq!(
+        (achievement.unlocked, achievement.unlock_time),
+        (false, None)
+    );
+    assert_eq!(achievement.api_name, "ACH");
+    assert_eq!(achievement.icon_unlocked, "on");
+    assert_eq!(achievement.icon_locked, "off");
+    assert_eq!(achievement.global_percent, 12.5);
+    assert!(achievement.hidden);
 }

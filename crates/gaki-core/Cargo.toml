@@ -12,20 +12,19 @@ repository.workspace = true
 default = ["authentication", "library", "install", "cloud", "collections"]
 # Steam login, the session store and the CM connection every online feature uses.
 authentication = [
-    "dep:zbus-secret-service-keyring-store",
-    "dep:keyring-core",
     "dep:keyvalues-serde",
     "dep:protobuf",
     "dep:protobuf-codegen",
     "dep:reqwest",
     "dep:secrecy",
     "dep:steam-vdf-parser",
+    "dep:gaki-steam-session",
     "dep:gaki-steam-vent",
     "dep:gaki-steam-vent-proto",
     "dep:tokio-stream",
 ]
 # Owned apps, appinfo/PICS, tags, achievements, licenses, launching.
-library = ["authentication"]
+library = ["authentication", "dep:gaki-steam-stats"]
 # Install, update, verify, uninstall, move/relink/import, DLC, backlog, official Proton,
 # shader pre-caching (single depot files, hence hex and sha1).
 install = ["library", "dep:gaki-steam-cdn", "dep:hex", "dep:sha1"]
@@ -53,8 +52,6 @@ anyhow.workspace = true
 ashpd.workspace = true
 async-trait.workspace = true
 hex = { workspace = true, optional = true }
-zbus-secret-service-keyring-store = { workspace = true, optional = true }
-keyring-core = { workspace = true, optional = true }
 keyvalues-serde = { workspace = true, optional = true }
 libgameprofiles.workspace = true
 protobuf = { workspace = true, optional = true }
@@ -67,6 +64,8 @@ serde.workspace = true
 serde_json.workspace = true
 sha1 = { workspace = true, optional = true }
 gaki-steam-cdn = { workspace = true, optional = true }
+gaki-steam-session = { workspace = true, optional = true }
+gaki-steam-stats = { workspace = true, optional = true }
 gaki-steam-vent = { workspace = true, optional = true }
 gaki-steam-vent-proto = { workspace = true, optional = true }
 steam-vdf-parser = { workspace = true, optional = true }

@@ -1,5 +1,6 @@
 use super::*;
-use secrecy::ExposeSecret;
+use crate::auth::store::{refresh_token_key, web_token_key};
+use secrecy::{ExposeSecret, SecretString};
 
 /// The unit-test process shares one config dir and one memory store, so the
 /// session tests run as one sequence.
@@ -82,31 +83,4 @@ fn a_token_needs_a_steam_id() {
         ..SessionState::default()
     };
     assert!(rt.block_on(save_session(&session)).is_err());
-}
-
-#[test]
-fn stored_account_prefers_the_persona_name() {
-    let account = |persona: Option<&str>, name: Option<&str>, token: bool| AccountFile {
-        persona_name: persona.map(Into::into),
-        account_name: name.map(Into::into),
-        refresh_token: token,
-        ..AccountFile::default()
-    };
-    assert_eq!(classify(None), StoredAccount::None);
-    assert_eq!(
-        classify(Some(account(Some("P"), Some("a"), true))),
-        StoredAccount::Account("P".into())
-    );
-    assert_eq!(
-        classify(Some(account(Some(" "), Some("a"), true))),
-        StoredAccount::Account("a".into())
-    );
-    assert_eq!(
-        classify(Some(account(None, None, true))),
-        StoredAccount::Unknown
-    );
-    assert_eq!(
-        classify(Some(account(None, None, false))),
-        StoredAccount::None
-    );
 }

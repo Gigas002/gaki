@@ -418,100 +418,24 @@ impl SteamClient {
         Ok(out)
     }
 
-    /// Fetch the logged-in user's achievements for a game, combining the game's
-    /// achievement definitions + global rarity (`Player.GetGameAchievements`) with
-    /// the user's per-achievement unlock state and time (`ClientGetUserStats`,
-    /// whose binary-KV schema maps each achievement to its stat/bit). Achievements
-    /// the user hasn't unlocked are returned with `unlocked = false`.
+    /// The signed-in user's achievements in a game: its definitions and global rarity, with
+    /// the user's unlock state and time. Achievements the user hasn't unlocked are returned
+    /// with `unlocked = false`.
     pub async fn fetch_achievements(&self, appid: u32) -> Result<Vec<GameAchievement>> {
         let connection = self.require_connection()?;
-        let steam_id = self
-            .steam_id()
-            .context("not logged in — achievements need an authenticated session")?;
-
-        // 1. Definitions + global rarity.
-        let mut def_req = CPlayer_GetGameAchievements_Request::new();
-        def_req.set_appid(appid);
-        def_req.set_language(crate::core::STEAM_LANGUAGE.to_string());
-        let def_resp: CPlayer_GetGameAchievements_Response = connection
-            .service_method(def_req)
-            .await
-            .context("Player.GetGameAchievements failed")?;
-
-        // 2. The user's unlock state. A user who never launched the game returns no
-        //    blocks (everything stays locked) — not an error.
-        let mut stats_req = CMsgClientGetUserStats::new();
-        stats_req.set_game_id(u64::from(appid));
-        stats_req.set_steam_id_for_user(steam_id);
-        let stats_resp: CMsgClientGetUserStatsResponse = connection
-            .job(stats_req)
-            .await
-            .context("ClientGetUserStats failed")?;
-
-        // api-name -> (stat_id, bit), parsed from the binary-KV schema.
-        let bit_index = parse_achievement_schema(stats_resp.schema());
-        // Case-insensitive fallback (some games' definition vs schema names differ in case).
-        let bit_index_ci: HashMap<String, (u32, u32)> = bit_index
-            .iter()
-            .map(|(k, v)| (k.to_ascii_lowercase(), *v))
-            .collect();
-        // stat_id -> unlock_time vector (indexed by bit).
-        let mut unlock_by_stat: HashMap<u32, &Vec<u32>> = HashMap::new();
-        for block in &stats_resp.achievement_blocks {
-            unlock_by_stat.insert(block.achievement_id(), &block.unlock_time);
-        }
-        tracing::debug!(
-            appid,
-            eresult = stats_resp.eresult(),
-            schema_bytes = stats_resp.schema().len(),
-            schema_achievements = bit_index.len(),
-            unlock_blocks = unlock_by_stat.len(),
-            "achievements: parsed user-stats schema"
-        );
-        if !stats_resp.schema().is_empty() && bit_index.is_empty() {
-            tracing::warn!(
-                appid,
-                schema_bytes = stats_resp.schema().len(),
-                "achievement schema present but parsed 0 entries; unlock state unavailable"
-            );
-        }
-
-        let mut out = Vec::new();
-        for ach in &def_resp.achievements {
-            let api = ach.internal_name().to_string();
-            let mapped = bit_index
-                .get(&api)
-                .or_else(|| bit_index_ci.get(&api.to_ascii_lowercase()))
-                .copied();
-            let (unlocked, unlock_time) = match mapped {
-                Some((stat_id, bit)) => {
-                    let t = unlock_by_stat
-                        .get(&stat_id)
-                        .and_then(|times| times.get(bit as usize))
-                        .copied()
-                        .unwrap_or(0);
-                    if t > 0 {
-                        (true, Some(t))
-                    } else {
-                        (false, None)
-                    }
-                }
-                None => (false, None),
-            };
-
-            out.push(GameAchievement {
-                name: ach.localized_name().to_string(),
-                description: ach.localized_desc().to_string(),
-                hidden: ach.hidden(),
-                icon_unlocked: achievement_icon_url(appid, ach.icon()),
-                icon_locked: achievement_icon_url(appid, ach.icon_gray()),
-                global_percent: ach.player_percent_unlocked().parse::<f32>().unwrap_or(0.0),
-                unlocked,
-                unlock_time,
-                api_name: api,
-            });
-        }
-        Ok(out)
+        let rarities =
+            gaki_steam_stats::rarities(connection, appid, crate::core::STEAM_LANGUAGE).await?;
+        let stats = match gaki_steam_stats::fetch(connection, appid).await {
+            Ok(stats) => stats,
+            // The request itself failed: the state is unknown, not "all locked".
+            Err(e @ gaki_steam_stats::Error::Request { .. }) => return Err(e.into()),
+            // Steam has none for a game this account never ran.
+            Err(e) => {
+                tracing::warn!(appid, "no unlock state, showing all as locked: {e}");
+                gaki_steam_stats::UserStats::default()
+            }
+        };
+        Ok(combine(rarities, &stats))
     }
 
     /// The key that decrypts `depot_id`.
@@ -633,4 +557,31 @@ impl SteamClient {
         let file = depot_browser::find_file(&manifest, depot_path)?;
         depot_browser::write_file(file, key, dest, overwrite).await
     }
+}
+
+/// Each achievement with whether and when `stats` says it was unlocked.
+pub(crate) fn combine(
+    rarities: Vec<gaki_steam_stats::Rarity>,
+    stats: &gaki_steam_stats::UserStats,
+) -> Vec<GameAchievement> {
+    rarities
+        .into_iter()
+        .map(|rarity| {
+            let unlock = stats
+                .schema
+                .achievement(&rarity.api_name)
+                .and_then(|achievement| stats.unlock(achievement));
+            GameAchievement {
+                api_name: rarity.api_name,
+                name: rarity.name,
+                description: rarity.description,
+                hidden: rarity.hidden,
+                icon_unlocked: rarity.icon,
+                icon_locked: rarity.icon_locked,
+                global_percent: rarity.global_percent,
+                unlocked: unlock.is_some(),
+                unlock_time: unlock.and_then(|unlock| unlock.time),
+            }
+        })
+        .collect()
 }

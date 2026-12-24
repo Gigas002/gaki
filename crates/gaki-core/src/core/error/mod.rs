@@ -120,6 +120,15 @@ pub fn classify(err: &anyhow::Error) -> Classified {
             };
         }
         #[cfg(feature = "authentication")]
+        if let Some(s) = cause.downcast_ref::<gaki_steam_session::Error>()
+            && let Some(kind) = session_kind(s)
+        {
+            return Classified {
+                kind,
+                retry_after: None,
+            };
+        }
+        #[cfg(feature = "authentication")]
         if let Some(n) = cause.downcast_ref::<NetworkError>()
             && let Some(kind) = network_kind(n)
         {
@@ -229,6 +238,18 @@ pub fn eresult_kind(result: EResult) -> Option<ErrorKind> {
         | EResult::TryAnotherCM => ErrorKind::NetworkTimeout,
         _ => return None,
     })
+}
+
+/// Kind of a session error that isn't told by its cause.
+#[cfg(feature = "authentication")]
+fn session_kind(err: &gaki_steam_session::Error) -> Option<ErrorKind> {
+    use gaki_steam_session::Error;
+    match err {
+        Error::QrExpired => Some(ErrorKind::LoginExpired),
+        Error::QrDeclined => Some(ErrorKind::LoginDenied),
+        Error::QrTimeout(_) => Some(ErrorKind::Timeout),
+        _ => None,
+    }
 }
 
 #[cfg(feature = "authentication")]

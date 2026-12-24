@@ -1,5 +1,3 @@
-#[cfg(feature = "authentication")]
-use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -106,27 +104,8 @@ pub struct UserAppConfig {
     pub favorite: bool,
 }
 
-/// The signed-in account and its tokens. The tokens are [`SecretString`]s:
-/// redacted in `Debug`, zeroed when dropped, and never serialized (they are
-/// stored only through [`crate::auth::store`]).
 #[cfg(feature = "authentication")]
-#[derive(Debug, Clone, Default)]
-pub struct SessionState {
-    /// The account name.
-    pub account_name: Option<String>,
-    /// Public display (persona) name, for messages.
-    pub persona_name: Option<String>,
-    /// The account's Steam ID.
-    pub steam_id: Option<u64>,
-    /// The token that renews the session without the password.
-    pub refresh_token: Option<SecretString>,
-    /// The client instance this session was made from.
-    pub client_instance_id: Option<u64>,
-    /// Web-scoped access token pasted from the browser (`login --web-token`).
-    /// Enables the web-surface commands (inventory/wallet/listings) without a
-    /// CM session; short-lived (expiry is inside the JWT). Not a refresh token.
-    pub web_token: Option<SecretString>,
-}
+pub use gaki_steam_session::{QrEvent, SessionState, SteamGuardReq};
 
 /// A game the account owns, from Steam's owned-games list.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -269,31 +248,6 @@ pub struct ManifestSelection {
     pub manifest_id: u64,
     /// The app's info, as VDF text.
     pub appinfo_vdf: String,
-}
-
-/// What Steam Guard asks for to finish signing in.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum SteamGuardReq {
-    /// A code sent by email.
-    EmailCode {
-        /// The address's domain, as a hint where to look.
-        domain_hint: String,
-    },
-    /// A code from the Steam Mobile authenticator.
-    DeviceCode,
-    /// Approval in the Steam Mobile app.
-    DeviceConfirmation,
-}
-
-/// A progress event from the QR login flow, handed to the caller's callback.
-#[derive(Debug, Clone, Copy)]
-pub enum QrEvent<'a> {
-    /// A challenge URL to render as a QR code — emitted initially and again each
-    /// time Steam rotates or regenerates the code.
-    Challenge(&'a str),
-    /// The code was scanned in the Steam Mobile app; Steam is now awaiting the
-    /// user's approval. Emitted once per session.
-    Scanned,
 }
 
 /// Where a download stands.

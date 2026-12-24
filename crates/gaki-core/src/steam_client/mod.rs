@@ -2,7 +2,7 @@ use crate::auth::{delete_session, load_session, save_session};
 use crate::core::config::library_cache_path;
 #[cfg(feature = "library")]
 use crate::core::config::{load_launcher_config, load_library_cache, save_library_cache};
-use crate::core::models::{DepotPlatform, QrEvent, SessionState, SteamGuardReq};
+use crate::core::models::{DepotPlatform, QrEvent, SessionState};
 #[cfg(feature = "library")]
 use crate::core::models::{DlcState, LibraryGame, OwnedGame};
 #[cfg(feature = "install")]
@@ -12,14 +12,12 @@ use crate::core::utils::extract_quoted_values;
 use crate::library::cloud_sync::{CloudClient, CloudPathResolver, UfsSaveSpec, default_cloud_root};
 #[cfg(feature = "install")]
 use crate::library::depot_browser::{self, ManifestFileEntry};
-use crate::web::cm_list::get_cm_endpoints;
 use anyhow::{Context, Result, anyhow, bail};
 #[cfg(feature = "library")]
 use serde::Deserialize;
 use std::collections::HashMap;
 #[cfg(feature = "library")]
 use std::collections::HashSet;
-use std::net::SocketAddr;
 use std::path::Path;
 #[cfg(feature = "library")]
 use std::path::PathBuf;
@@ -30,12 +28,9 @@ use std::str::FromStr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use gaki_steam_vent::auth::{
-    AuthConfirmationHandler, ClientInfo, ConfirmationMethod, DeviceConfirmationHandler,
-    FileGuardDataStore, RefreshToken, UserProvidedAuthConfirmationHandler,
-};
+use gaki_steam_session::{Connector, GuardInput, SignedIn};
+use gaki_steam_vent::ConnectionTrait;
 use gaki_steam_vent::connection::Connection;
-use gaki_steam_vent::{ConnectionError, ConnectionTrait, LoginError, ServerList};
 use gaki_steam_vent_proto::steammessages_clientserver::{
     CMsgClientGetAppOwnershipTicket, CMsgClientRequestEncryptedAppTicket,
 };
@@ -50,10 +45,6 @@ use gaki_steam_vent_proto::steammessages_clientserver_appinfo::{
     cmsg_client_picsproduct_info_request,
 };
 #[cfg(feature = "library")]
-use gaki_steam_vent_proto::steammessages_clientserver_userstats::{
-    CMsgClientGetUserStats, CMsgClientGetUserStatsResponse,
-};
-#[cfg(feature = "library")]
 use gaki_steam_vent_proto::steammessages_contentsystem_steamclient::{
     CContentServerDirectory_GetCDNAuthToken_Request,
     CContentServerDirectory_GetCDNAuthToken_Response,
@@ -62,16 +53,13 @@ use gaki_steam_vent_proto::steammessages_contentsystem_steamclient::{
     CContentServerDirectory_GetServersForSteamPipe_Request,
     CContentServerDirectory_GetServersForSteamPipe_Response,
 };
-use gaki_steam_vent_proto::steammessages_familygroups_steamclient::{
-    CFamilyGroups_GetFamilyGroupForUser_Request, CFamilyGroups_GetFamilyGroupForUser_Response,
-};
 #[cfg(feature = "library")]
 use gaki_steam_vent_proto::steammessages_familygroups_steamclient::{
+    CFamilyGroups_GetFamilyGroupForUser_Request, CFamilyGroups_GetFamilyGroupForUser_Response,
     CFamilyGroups_GetSharedLibraryApps_Request, CFamilyGroups_GetSharedLibraryApps_Response,
 };
 #[cfg(feature = "library")]
 use gaki_steam_vent_proto::steammessages_player_steamclient::{
-    CPlayer_GetGameAchievements_Request, CPlayer_GetGameAchievements_Response,
     CPlayer_GetOwnedGames_Request, CPlayer_GetOwnedGames_Response,
 };
 #[cfg(feature = "library")]
@@ -83,35 +71,8 @@ use gaki_steam_vent_proto::steammessages_storebrowse_steamclient::{
 use protobuf::Message;
 #[cfg(feature = "library")]
 use protobuf::MessageField;
-use tokio::io::{AsyncWriteExt, duplex, sink};
 #[cfg(feature = "install")]
 use tokio::sync::mpsc::Receiver;
-
-/// How long to wait for a single Steam CM connection/refresh-token logon before
-/// giving up on that server. The initial WebSocket handshake has no timeout of
-/// its own, so an unresponsive CM would otherwise block the command forever.
-const CM_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
-
-/// Upper bound on a single liveness probe ([`SteamClient::probe_alive`]). Generous
-/// enough not to false-positive when the connection is merely busy (e.g. during a
-/// heavy download), short enough to detect a dead socket within one probe cycle.
-const PROBE_TIMEOUT: Duration = Duration::from_secs(20);
-
-/// How many CM servers to try before failing. `ServerList::pick_ws` rotates
-/// round-robin, so each attempt hits a different server.
-const CM_CONNECT_ATTEMPTS: usize = 3;
-
-/// The device name gaki logs on as. Steam shows it in the account's list of
-/// authorized devices (Steam Guard), so the user can tell which program holds
-/// a session and revoke it.
-pub(crate) const DEVICE_NAME: &str = "gaki";
-
-/// What gaki tells Steam about itself on a password logon: [`DEVICE_NAME`],
-/// with steam-vent's defaults for the rest (the Steam Client platform type,
-/// which a CM logon needs).
-pub(crate) fn client_info() -> ClientInfo {
-    ClientInfo::new(DEVICE_NAME.to_string())
-}
 
 /// Where Steam Guard machine tokens live: `<cache dir>/machine_tokens.json`.
 ///
@@ -133,91 +94,6 @@ pub(crate) fn guard_data_path(cache_dir: &std::path::Path) -> std::path::PathBuf
         }
     }
     path
-}
-
-/// The logon ID this process sends with every CM logon.
-///
-/// Steam ends an older session when a new logon arrives with the same
-/// account and the same ID. A fixed ID (steam-vent sends 0 by default) makes
-/// the TUI, the daemon and one-off commands kick each other off; a random
-/// nonzero ID per process lets them stay online side by side, as several
-/// Steam clients can.
-pub(crate) fn logon_id() -> u32 {
-    static ID: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
-    *ID.get_or_init(|| rand::random::<u32>().max(1))
-}
-
-/// Authenticate with a stored refresh token, with a per-attempt timeout and
-/// automatic failover to the next CM server.
-///
-/// The refresh-token logon connects to a single WebSocket CM server but never
-/// times out — a stalled CM leaves the whole command hanging. Each call
-/// re-picks a server round-robin, so on timeout/error we simply retry,
-/// advancing to the next one.
-async fn access_with_retry(server_list: &ServerList, refresh_token: &str) -> Result<Connection> {
-    let token = RefreshToken::new(refresh_token.to_string())
-        .context("the saved Steam session is not a valid refresh token; run `gaki-cli login`")?;
-    let mut last_err: Option<anyhow::Error> = None;
-
-    for attempt in 1..=CM_CONNECT_ATTEMPTS {
-        tracing::debug!(
-            attempt,
-            attempts = CM_CONNECT_ATTEMPTS,
-            "Authenticating with stored refresh token ..."
-        );
-        match tokio::time::timeout(
-            CM_CONNECT_TIMEOUT,
-            Connection::login_with_refresh_token_and_logon_id(server_list, &token, logon_id()),
-        )
-        .await
-        {
-            Ok(Ok(connection)) => {
-                tracing::debug!("Refresh-token authentication succeeded");
-                return Ok(connection);
-            }
-            // Retrying these only deepens a lockout.
-            Ok(Err(
-                err @ ConnectionError::LoginError(
-                    LoginError::RateLimited
-                    | LoginError::InvalidCredentials
-                    | LoginError::UnavailableAccount
-                    | LoginError::InvalidSteamId,
-                ),
-            )) => {
-                tracing::warn!("CM logon rejected: {err}; not retrying");
-                return Err(anyhow::Error::new(err).context("refresh token login failed"));
-            }
-            Ok(Err(err)) => {
-                tracing::warn!("CM connect attempt {attempt}/{CM_CONNECT_ATTEMPTS} failed: {err}");
-                last_err = Some(anyhow::Error::new(err));
-            }
-            Err(_) => {
-                tracing::warn!(
-                    "CM connect attempt {attempt}/{CM_CONNECT_ATTEMPTS} timed out after {}s; \
-                     trying next server",
-                    CM_CONNECT_TIMEOUT.as_secs()
-                );
-                last_err = Some(anyhow!(
-                    "Steam CM connection timed out after {}s",
-                    CM_CONNECT_TIMEOUT.as_secs()
-                ));
-            }
-        }
-    }
-
-    Err(last_err.unwrap_or_else(|| anyhow!("failed to connect to any Steam CM server")))
-        .context("refresh token login failed")
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum LoginState {
-    Connected,
-    AwaitingCredentialSession,
-    AwaitingGuardConfirmation,
-    AwaitingPollResult,
-    AwaitingAccessTokenLogon,
-    Complete,
-    Offline,
 }
 
 pub use crate::core::models::{LaunchInfo, LaunchTarget};
@@ -569,14 +445,7 @@ pub struct LaunchOptionInfo {
     pub launch_type: String,
 }
 
-/// What Steam Guard asks for to finish a sign-in.
-#[derive(Debug, Clone)]
-pub struct ConfirmationPrompt {
-    /// What it asks for.
-    pub requirement: SteamGuardReq,
-    /// Steam's details, like the email address's domain.
-    pub details: String,
-}
+pub use gaki_steam_session::ConfirmationPrompt;
 
 /// The signed-in account's details.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -629,10 +498,8 @@ pub struct SharedApp {
 #[derive(Clone)]
 pub struct SteamClient {
     connection: Option<Connection>,
-    state: LoginState,
-    connected_at: Option<Instant>,
-    active_cm: Option<SocketAddr>,
-    server_list: Option<ServerList>,
+    connector: Connector,
+    offline: bool,
     pending_confirmations: Vec<ConfirmationPrompt>,
     /// Why the last session restore failed.
     restore_error: Option<Arc<anyhow::Error>>,
@@ -1332,96 +1199,6 @@ async fn update_libraryfolders_for(from_lib: &Path, to_lib: &Path, appid: u32, i
     }
 }
 
-/// Build the full Steam Community CDN URL for an achievement icon hash. Returns
-/// it unchanged if it's already a URL, and empty for an empty hash.
-#[cfg(feature = "library")]
-fn achievement_icon_url(appid: u32, icon: &str) -> String {
-    if icon.is_empty() {
-        String::new()
-    } else if icon.starts_with("http") {
-        icon.to_string()
-    } else {
-        format!(
-            "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/{appid}/{icon}"
-        )
-    }
-}
-
-/// Parse the binary-KV achievement schema from a `ClientGetUserStats` response
-/// into a map of achievement api-name → `(stat_id, bit)`, so the user's unlock
-/// blocks (keyed by stat id, indexed by bit) can be matched to each achievement.
-///
-/// Schema shape: `<appid> { stats { <statid> { type "4" bits { <bit> { name
-/// "ACH_…" … } } } } }` — `type == 4` marks an achievement bitfield stat.
-#[cfg(feature = "library")]
-fn parse_achievement_schema(schema: &[u8]) -> HashMap<String, (u32, u32)> {
-    if schema.is_empty() {
-        return HashMap::new();
-    }
-    // The binary-KV parser recurses one frame per nesting level; a malformed or
-    // misaligned blob can recurse on a run of zero bytes and overflow the stack.
-    // Parse on a thread with a generous stack so it can never crash the process.
-    let bytes = schema.to_vec();
-    std::thread::Builder::new()
-        .name("ach-schema-parse".to_string())
-        .stack_size(16 * 1024 * 1024)
-        .spawn(move || parse_achievement_schema_inner(&bytes))
-        .ok()
-        .and_then(|handle| handle.join().ok())
-        .unwrap_or_default()
-}
-
-/// Inner schema parse. Parses the blob directly as binary KeyValues (no
-/// appinfo-style offset scanning, which could feed the parser misaligned data).
-#[cfg(feature = "library")]
-fn parse_achievement_schema_inner(schema: &[u8]) -> HashMap<String, (u32, u32)> {
-    let mut map = HashMap::new();
-    let Ok(vdf) = steam_vdf_parser::parse_binary(schema) else {
-        return map;
-    };
-    let Some(root) = vdf.as_obj() else {
-        return map;
-    };
-    // `stats` is directly under the appid-keyed root (or one level deeper).
-    let stats = root.get("stats").and_then(|v| v.as_obj()).or_else(|| {
-        root.values()
-            .next()
-            .and_then(|v| v.as_obj())
-            .and_then(|o| o.get("stats"))
-            .and_then(|v| v.as_obj())
-    });
-    let Some(stats) = stats else {
-        return map;
-    };
-
-    for (stat_key, stat_val) in stats.iter() {
-        let Ok(stat_id) = stat_key.parse::<u32>() else {
-            continue;
-        };
-        let Some(stat_obj) = stat_val.as_obj() else {
-            continue;
-        };
-        // Achievement-bitfield stats are exactly those carrying a `bits` table.
-        // (Don't filter on `type`: in binary KV it's an integer, not "4".)
-        let Some(bits) = stat_obj.get("bits").and_then(|v| v.as_obj()) else {
-            continue;
-        };
-        for (bit_key, bit_val) in bits.iter() {
-            let Ok(bit) = bit_key.parse::<u32>() else {
-                continue;
-            };
-            if let Some(name) = bit_val
-                .as_obj()
-                .and_then(|o| o.get("name"))
-                .and_then(|v| v.as_str())
-            {
-                map.insert(name.to_string(), (stat_id, bit));
-            }
-        }
-    }
-    map
-}
-
 /// Platform-matched non-DLC depot rows.
 #[cfg(feature = "library")]
 pub(crate) fn platform_depot_rows<'a, 'text>(
@@ -1491,23 +1268,6 @@ pub fn should_keep_depot(oslist: Option<&str>, target: DepotPlatform) -> bool {
             }
             None => true,
         },
-    }
-}
-
-fn map_confirmation(method: &ConfirmationMethod) -> ConfirmationPrompt {
-    let details = method.confirmation_details().to_string();
-    let requirement = match method.confirmation_type() {
-        "email" => SteamGuardReq::EmailCode {
-            domain_hint: details.clone(),
-        },
-        "device code" => SteamGuardReq::DeviceCode,
-        "device confirmation" => SteamGuardReq::DeviceConfirmation,
-        _ => SteamGuardReq::DeviceConfirmation,
-    };
-
-    ConfirmationPrompt {
-        requirement,
-        details,
     }
 }
 
