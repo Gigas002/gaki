@@ -992,7 +992,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-app"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "gaki-core",
@@ -1010,7 +1010,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-cli"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -1031,7 +1031,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-core"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "ashpd",
@@ -1070,7 +1070,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-steam-cdn"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "aes",
  "base64 0.23.1",
@@ -1097,7 +1097,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-steam-session"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "gaki-steam-vent",
  "gaki-steam-vent-proto",
@@ -1116,7 +1116,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-steam-stats"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "gaki-steam-vent",
  "gaki-steam-vent-proto",
@@ -1127,7 +1127,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-steam-vent"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -1155,7 +1155,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-steam-vent-crypto"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "base64 0.23.1",
  "hex",
@@ -1168,7 +1168,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-steam-vent-proto"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "protobuf",
  "protobuf-codegen",
@@ -1177,7 +1177,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-tui"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "ashpd",
@@ -1199,7 +1199,7 @@ dependencies = [
 
 [[package]]
 name = "gaki-tui-ui"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "ratatui",
  "serde",
