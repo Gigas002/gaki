@@ -337,3 +337,32 @@ versions; the manifests change for a new major. **Alternatives**: full `x.y.z`
 requirements (every update edits the manifests). **Cost**: the manifests no longer state
 the lowest version the code works with; a minimal-versions resolution could pick a release
 without an API the code uses.
+
+## 2026-12-24 Sessions and stats as crates of their own
+
+### `gaki-steam-session` and `gaki-steam-stats`
+
+**Decision** (the user): signing in, token storage and reconnecting move from gaki-core into
+`gaki-steam-session`; reading achievements and stats into `gaki-steam-stats`. gaki-core uses
+both and keeps what is gaki's: where its files are, the old `session.json`, offline mode. A
+program names itself with an `App` (keyring service, device name, the login command its
+messages name), so another one signs in on its own and never touches gaki's login.
+**Why**: other programs, cheevo first, need a Steam session and a game's achievements
+without gaki's config, library and installs. **Alternatives**: depending on gaki-core (its
+paths, keyring items and dependencies come along), a copy in each program (two token stores
+to keep safe). **Cost**: two crates more to build and document.
+
+### Stats are read-only here
+
+**Decision** (the user): `gaki-steam-stats` reads schemas, permissions, unlocks and values,
+and has no way to set any. **Why**: gaki never sets achievements or stats
+([STEAM-RULES.md](STEAM-RULES.md)); a crate that can't is easier to trust than a rule.
+**Alternatives**: a write behind a feature (one flag away from breaking the rule).
+
+### The schema's nesting is checked before it is parsed
+
+**Decision**: `Schema::parse` walks the binary KeyValues once without recursing and refuses
+more than 32 levels. **Why**: `steam-vdf-parser` recurses once per level, and a run of zero
+bytes opens a level every two; the thread with a 16 MiB stack that gaki-core parsed on still
+overflowed, which aborts the process. **Alternatives**: a larger stack (moves the limit), a
+parser of our own (more code than the check).

@@ -1115,6 +1115,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "gaki-steam-stats"
+version = "0.3.0"
+dependencies = [
+ "gaki-steam-vent",
+ "gaki-steam-vent-proto",
+ "steam-vdf-parser",
+ "thiserror 2.0.24",
+ "tracing",
+]
+
+[[package]]
 name = "gaki-steam-vent"
 version = "0.3.0"
 dependencies = [

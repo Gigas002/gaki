@@ -149,6 +149,7 @@ The full review, with every feature rated and the clauses quoted, is in
 | `gaki-steam-vent`        | The Steam CM network client: login, session, RPC, friend chat                      |
 | `gaki-steam-cdn`         | The depot download engine `gaki-core` installs with: manifests, depot keys, chunks |
 | `gaki-steam-session`     | Steam sign-in for any client: password and QR logins, token storage, reconnecting  |
+| `gaki-steam-stats`       | A game's achievements and stats, read-only                                         |
 | `gaki-cli`               | The `gaki-cli` command, a thin layer over `gaki-app` and `gaki-core`               |
 | `gaki-tui-ui`            | The terminal UI's look: the theme, panels and prompts, from plain values           |
 | `gaki-tui`               | The `gaki-tui` terminal UI, a thin layer over `gaki-app` and `gaki-core`           |

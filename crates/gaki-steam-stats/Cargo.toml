@@ -1,0 +1,18 @@
+[package]
+name = "gaki-steam-stats"
+description = "Read-only Steam achievements and stats: schema, permissions, unlock state, values"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+
+[dependencies]
+gaki-steam-vent.workspace = true
+gaki-steam-vent-proto.workspace = true
+steam-vdf-parser.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
