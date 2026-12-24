@@ -11,6 +11,6 @@ mod schema;
 mod state;
 
 pub use error::Error;
-pub use fetch::{Rarity, fetch, icon_url, rarities};
+pub use fetch::{Rarity, fetch, icon_url, rarities, read};
 pub use schema::{Achievement, Localized, Permission, Schema, Stat, StatKind};
 pub use state::{StatValue, Unlock, UserStats};

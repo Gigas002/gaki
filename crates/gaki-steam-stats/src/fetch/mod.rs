@@ -28,7 +28,8 @@ pub async fn fetch(connection: &Connection, app_id: u32) -> Result<UserStats, Er
     read(app_id, &response)
 }
 
-fn read(app_id: u32, response: &CMsgClientGetUserStatsResponse) -> Result<UserStats, Error> {
+/// The schema and state in Steam's answer about `app_id`, as [`fetch`] reads it.
+pub fn read(app_id: u32, response: &CMsgClientGetUserStatsResponse) -> Result<UserStats, Error> {
     tracing::debug!(
         app_id,
         result = response.eresult(),
